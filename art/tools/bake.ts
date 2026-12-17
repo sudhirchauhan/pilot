@@ -50,9 +50,25 @@ export function bake() {
     validatePack(pack);
     const root = "backend/static/dist/art/" + pack.id + "/";
     mkdirSync(root, { recursive: true });
-    function render(id: string, source: string) {
+    function render(id: string, source: string, sheet = false) {
       const png = new Resvg(source).render();
       assert(png.width <= 2048 && png.height <= 2048);
+      if (sheet) {
+        // Check actual pixels as valid SVG can still draw outside the page.
+        const pixels = png.pixels;
+        const [width, height] = profile.frame;
+        for (let y = 0; y < png.height; y += height) {
+          for (let x = 0; x < png.width; x += width) {
+            let visible = 0;
+            for (let j = y; j < y + height; j++) {
+              for (let i = x; i < x + width; i++) {
+                if (pixels[(j * png.width + i) * 4 + 3] > 100) visible++;
+              }
+            }
+            assert(visible > 50, `Empty sprite in ${id} at ${x}, ${y}`);
+          }
+        }
+      }
       writeFileSync(root + id + ".png", png.asPng());
     }
     for (const scene of [
@@ -73,7 +89,7 @@ export function bake() {
           assert(body, role + "/" + clip);
           return group(
             (i + profile.anchor[0]) * width,
-            (j + profile.anchor[1]) * height,
+            ((j % 10) + profile.anchor[1]) * height,
             1,
             body,
           );
@@ -88,6 +104,7 @@ export function bake() {
             height * Math.min(10, rows.length - i),
             rows.slice(i, i + 10).join(""),
           ),
+          true,
         );
     }
   }
