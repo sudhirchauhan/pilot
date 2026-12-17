@@ -62,16 +62,19 @@ test.beforeEach(async ({ page }) => {
   );
   await click(page, "Start as guest");
   await expect(page.locator("aside")).toContainText("City gate");
+  await expect(page.locator("canvas")).toHaveAttribute("data-scene", "gate", {
+    timeout: 15000,
+  });
   await expect
     .poll(() =>
       page
         .locator("canvas")
         .evaluate(
           (el: HTMLCanvasElement) =>
-            el.getContext("2d")!.getImageData(100, 100, 1, 1).data[3],
+            el.getContext("2d")!.getImageData(100, 100, 1, 1).data[1],
         ),
     )
-    .toBe(255);
+    .toBeGreaterThan(0);
 });
 test("B08 explorer, quiet meeting and home", async ({ page }) => {
   await click(

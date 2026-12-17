@@ -50,6 +50,8 @@ cover();
 const link = connect(async (active) => {
   const token = ++session;
   game.hidden = true;
+  delete canvas.dataset.scene;
+  get("app").after(get("status"));
   get("app").hidden = false;
   stop();
   freeze();
@@ -75,6 +77,7 @@ const link = connect(async (active) => {
     game.hidden = false;
     get("app").hidden = true;
     nav.innerHTML = toolbar();
+    get("road").before(get("status"));
     draw();
   } catch {
     if (token === session) link.saveFailed();

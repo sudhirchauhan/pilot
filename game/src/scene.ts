@@ -46,6 +46,8 @@ export async function show(
   const id = serial,
     pack = w.settings.alternate ? lotus : sun,
     d = w.place;
+  // Keep the cover visible until the first complete frame for this district.
+  if (canvas.dataset.scene !== d) canvas.setAttribute("aria-busy", "true");
   if (!renderer) {
     renderer = new CanvasRenderer();
     await renderer.init({ canvas, width: 1200, height: 740 });
@@ -300,6 +302,8 @@ export async function show(
     n++;
   }
   tick();
+  canvas.dataset.scene = d;
+  canvas.removeAttribute("aria-busy");
   if (!still) timer = window.setInterval(tick, 1000 / profile.fps);
 }
 export function gallery(alternate: boolean) {
