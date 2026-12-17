@@ -1,0 +1,14 @@
+{
+  "id": "sarayu-1",
+  "projection": "orthographic",
+  "elevation": 18,
+  "azimuth": 0,
+  "grid": 120,
+  "light": "upper left, warm morning",
+  "viewport": [1200, 740],
+  "anchor": [0.5, 0.94],
+  "frame": [160, 192],
+  "frames": 8,
+  "fps": 10,
+  "facings": ["left", "right"]
+}

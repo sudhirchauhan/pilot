@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "districts": {
+    "gate": {
+      "name": "City gate",
+      "object": "Visitor board",
+      "host": "Guard",
+      "discovery": "Silk banner",
+      "fact": "Banners catch the wind above the city walls.",
+      "exits": ["avenue"],
+      "actions": ["say"]
+    },
+    "avenue": {
+      "name": "Royal avenue",
+      "object": "Flower bed",
+      "host": "Gardener",
+      "discovery": "Carved arch",
+      "fact": "Look for lotus petals carved into the sandstone.",
+      "exits": ["gate", "market", "garden", "court"],
+      "actions": ["plant", "replace", "next", "back"]
+    },
+    "market": {
+      "name": "Marketplace",
+      "object": "Order board",
+      "host": "Merchant",
+      "discovery": "Clay pots",
+      "fact": "Potters shape clay on a spinning wheel.",
+      "exits": ["avenue"],
+      "actions": ["load", "go", "deliver"]
+    },
+    "garden": {
+      "name": "Mango garden",
+      "object": "Water cart",
+      "host": "Gardener",
+      "discovery": "Fallen mango",
+      "fact": "A mango grows around one large seed. Take this fruit home to display it.",
+      "exits": ["avenue"],
+      "actions": ["water", "next", "back", "fork"]
+    },
+    "court": {
+      "name": "Royal courtyard",
+      "object": "Creation table",
+      "host": "Rama",
+      "discovery": "Sarayu vista",
+      "fact": "Beyond the palace, the Sarayu flows beside the city.",
+      "exits": ["avenue"],
+      "actions": ["light", "decorate"]
+    }
+  },
+  "greetings": ["Namaste, Ayodhya!", "Hello, travellers!", "Welcome, friends!"],
+  "flowers": [
+    ["yellow", "red", "yellow", "red"],
+    ["red", "white", "red"],
+    ["yellow", "red", "white", "yellow", "red", "white"]
+  ],
+  "deliveries": [["rice"], ["mangoes", "rice"], ["pots", "mangoes", "rice"]],
+  "trees": [3, 4, 5],
+  "receivers": {
+    "rice": "Grain stall",
+    "mangoes": "Palace kitchen",
+    "pots": "Garden shed",
+    "flowers": "Royal avenue",
+    "silk": "Weaver",
+    "moved": "East stall",
+    "origin": "Market cart"
+  },
+  "changes": {
+    "avenue": {
+      "id": "UC-FLOWER",
+      "category": "availability",
+      "fact": "The yellow basket is empty. The market has a refill.",
+      "help": "Use white in a free design or collect yellow at the market."
+    },
+    "market": {
+      "id": "UC-DELIVERY",
+      "category": "routine",
+      "fact": "The receiver moved to the East stall.",
+      "help": "Follow the new sign or restore the original stall."
+    },
+    "garden": {
+      "id": "UC-GARDEN",
+      "category": "route",
+      "fact": "The path between trees 1 and 2 is under repair.",
+      "help": "Use the fork via the well or restore the path."
+    }
+  },
+  "topics": [
+    ["gate", "greeted", "Welcome back! The city is open to you."],
+    [
+      "gate",
+      "always",
+      "Follow the avenue to the garden, market and palace. The Sarayu flows beyond the city."
+    ],
+    [
+      "avenue",
+      "supplied",
+      "Your blue flowers have arrived. They are ready to plant."
+    ],
+    [
+      "avenue",
+      "started",
+      "Your flowers are still here. Choose a space to keep planting."
+    ],
+    ["avenue", "always", "Plant any colours you like or follow the pattern."],
+    [
+      "market",
+      "escorted",
+      "Thank you for showing me the way! The basket labels show where to go."
+    ],
+    [
+      "market",
+      "always",
+      "Match each basket label to a receiver. You can bring a basket back at any time."
+    ],
+    [
+      "garden",
+      "done",
+      "Every tree has water. You can still explore the grove."
+    ],
+    [
+      "garden",
+      "always",
+      "Water each dry tree once. Use the well path to visit the trees in a different order."
+    ],
+    ["court", "invited", "Welcome, explorer. What would you like to share?"],
+    [
+      "court",
+      "always",
+      "You can make a gift here anytime. Check your journal for the invitation."
+    ]
+  ]
+}

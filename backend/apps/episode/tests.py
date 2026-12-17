@@ -30,3 +30,11 @@ class GuestTests(SimpleTestCase):
         self.assertEqual(response["X-Play-Nonce"], nonce)
         self.assertIn("no-store", response["Cache-Control"])
         self.assertFalse(response.cookies)
+
+    def test_health(self):
+        """Render readiness must not issue a guest confirmation."""
+        response = self.client.get("/health/")
+        self.assertEqual(response.content, b"ok")
+        self.assertNotIn("X-Play-Nonce", response)
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertEqual(self.client.post("/health/").status_code, 405)

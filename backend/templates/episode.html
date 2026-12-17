@@ -3,26 +3,42 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Explore Ayodhya | Code Yatra · Episode 1</title>
-  <meta name="description" content="Discover a city inspired by the Ramayana. Meet the gate guard and learn how to give step-by-step instructions in Code Yatra.">
+  <meta name="description" content="Explore a Ramayana-inspired city, guide a delivery cart, water mango trees and learn to code with visual blocks in Code Yatra.">
   <link rel="canonical" href="{{ canonical }}">
-  <link rel="stylesheet" href="{% static 'episode.css' %}">
-  <script type="module" src="{% static 'launch.js' %}"></script>
+  <link rel="icon" href="{% static 'dist/art/sun/cover.png' %}">
+  <link rel="stylesheet" href="{% static 'dist/style.css' %}">
+  <script type="module" src="{% static 'dist/episode.js' %}"></script>
 </head>
 <body>
-  <main>
-    <header>Code Yatra <span>Episode 01</span></header>
-    <h1>Explore Ayodhya</h1>
-    <p>Beyond the city gate, a gardener needs your help. Plan a row of flowers one instruction at a time in this adventure inspired by the Ramayana.</p>
-    <section aria-label="Guest play">
-      <h2 hidden>City gate</h2>
-      <p role="status" aria-atomic="true">Stay connected to the internet to play. No account needed.</p>
-      <div id="journey" hidden></div>
-      <noscript>Turn on JavaScript to start.</noscript>
-      <button id="launch" data-check="{% url 'confirm' %}" disabled>Start as guest</button>
-      <button id="exit" hidden>Exit</button>
+  <header>
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+        <path d="M24 36Q7 22 24 3Q41 22 24 36" fill="#db7037"/>
+        <path d="M19 37Q2 34 3 12Q12 15 13 19Q11 28 19 37M29 37Q46 34 45 12Q36 15 35 19Q37 28 29 37" fill="#e99c35"/>
+        <path d="M22 41Q6 47 0 30Q9 38 22 41M26 41Q42 47 48 30Q39 38 26 41"/>
+      </svg>Code Yatra
+    </div>
+    <nav aria-label="Game controls" id="nav"></nav>
+  </header>
+  <main id="app">
+    <section class="cover">
+      <div id="vista" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="intro">
+        <div class="kicker">Episode 01</div>
+        <h1>Explore<br>Ayodhya</h1>
+        <p>Follow the flower-lined streets, help the people of Ayodhya and bring the city to life with code.</p>
+        <button id="launch" class="primary" data-check="{% url 'confirm' %}" disabled>Start as guest</button>
+        <button id="exit" hidden>Exit</button>
+        <small>Internet required · Play as a guest</small>
+      </div>
     </section>
+    <div class="privacy">Progress stays in this browser on this device. Clearing site data removes your save.</div>
+    <noscript>Enable JavaScript and connect to the internet to play.</noscript>
   </main>
+  <section id="journey" hidden aria-label="City exploration"></section>
+  <div id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog aria-labelledby="title" id="modal"></dialog>
 </body>
 </html>

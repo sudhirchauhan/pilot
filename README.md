@@ -2,7 +2,7 @@
 
 Children explore a Ramayana-inspired city, help its residents and see how a sequence of instructions changes the world. The proposed pilot supports ages 6–16 and requires a live connection throughout play.
 
-**Status** — M0 in progress. The text-based gate and flower activity saves progress in this browser. Animated art is pending.
+**Status** — The M1 web pilot includes five connected districts, visual block programs, local checkpoints and two animated art packs. Text editors are planned for M2.
 
 - [Project plan and next task](PROJECT.md)
 - [Episode guide, draft v0.5](PRD.md)
@@ -23,47 +23,53 @@ Children explore a Ramayana-inspired city, help its residents and see how a sequ
 
 ## Local development
 
-From the repository root with Python 3.12 and Bash, run
+Use Python 3.12, Node 24, npm and Bash. From the repository root run
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+npm ci
+npm run build
 export DJANGO_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_hex(40))')
 DJANGO_DEBUG=1 python backend/manage.py runserver 127.0.0.1:3000
 ```
 
-Open http://127.0.0.1:3000/ and press Tab then Enter. Stop the server with Ctrl+C. No Render credentials are needed. Keep the virtual environment active and the secret exported for tests.
+Open http://127.0.0.1:3000/ and choose **Start as guest**. The shortcut `./dev.sh` builds and runs the app with a temporary development key. Use Ctrl+C to stop it. Rebuild after editing game code or artwork. Vite leaves the cover image URLs intact because the validation step generates those files after bundling.
 
 ## Verification
 
-Install the browser once with `python -m playwright install chromium` or use an existing Chromium with `export CHROMIUM_PATH=/usr/bin/chromium`.
+Keep the virtual environment active and the key exported. Use an existing Chromium with `export CHROMIUM_PATH=/usr/bin/chromium` or install the browsers with `python -m playwright install chromium` and `npx playwright install chromium`.
 
 ```bash
+npm run build
+npm test
 python backend/manage.py check
 python backend/manage.py makemigrations --check --dry-run
 python backend/manage.py migrate --check
 python backend/manage.py test apps.episode tests/e2e
+npm run e2e
 ```
 
-The browser suite starts its own local server. A guest needs a live response to launch, retry and resume. While connected, the page checks again five seconds after each success. Leaving the tab pauses the session. An offline first visit without a loaded page still relies on the browser's error screen.
+The build simulates solutions for the complete finite set of authored variants before baking both packs. Invalid content stops the build. The simulation tests use edition 1 and seeds 0–2. The Playwright journeys seed isolated browser databases with seed 0 and start their own server. Set `EPISODE_URL` to run those journeys against a deployed pilot.
 
-## Try the gate and avenue
+## Play the episode
 
-With Python 3.12 and Bash, run `./dev.sh` from the repository root and visit http://127.0.0.1:3000/ on the same computer. Use a fresh browser profile for a clean start. Use Tab and Enter or tap buttons.
+1. Greet the guard or skip, then walk to the avenue. Use the map, arrow keys, tap or labelled controls. Try the banner or another discovery.
+2. Choose **Program → Use example → Preview**, then **Step** or **Run**. Fill a flower bed, deliver the required baskets or water the trees. At least one of two completed activities must include a successful program. Save a finished flower design to copy it in the courtyard.
+3. In Settings choose U0 for stability, U1 to approve each change or U2 for surprises. Save a flower plan or plan a garden route and leave the district, or accept a market order before loading. Restore original conditions at any time during an active change.
+4. In the courtyard, save a gift and meet Rama or skip dialogue in either order. Select **Finish** to celebrate. Home and the journal remain available.
 
-1. Start as guest, inspect the banner, greet or skip, then walk to the avenue.
-2. Preview the plan. The bed stays empty. Step plants yellow and leaves two yellow flowers in stock.
-3. Reload and start as guest again. The first flower remains. Switch tabs and return, then choose Retry and Resume.
-4. Choose Try U1 and Accept change. Run leaves the row unchanged because yellow is unavailable. Set the third instruction to White and run again for Yellow, Red, White.
-5. Restore plan and run for Yellow, Red, Yellow. Start another row to test Keep baskets or plant directly.
+Changes commit one instruction at a time to IndexedDB. The guest save is specific to the browser and origin. Existing M0 guest data on the same origin is imported once without assuming program evidence. A separate deployment has a separate save. Closing the tab or losing the service stops execution. After a connection failure choose **Retry → Resume** and restart the remaining instructions yourself. A fresh offline visit requires the browser to load the site first.
 
-Progress uses one versioned localStorage entry per browser origin. Clearing site data removes it. Run `node game/tests/journey.test.mjs` with Node 24 for the simulation tests.
+## Art
+
+PixiJS renders depth-sorted sprites on a fixed two-direction promenade. Switch between Sun and Lotus under **Settings → Lotus art pack**. Open **Animation preview** there to inspect each loop and its contact sheet. The [art ledger](THIRD_PARTY_ASSETS.md) describes the profile, sources and build. The pilot uses stylized illustrations. Final art direction, cultural review and baseline-device testing remain open.
 
 ## Render web service
 
-Use Python 3.12 with a generated DJANGO_SECRET_KEY stored in Render. Render supplies RENDER_EXTERNAL_HOSTNAME and PORT. Keep DJANGO_DEBUG unset.
+Use a Python 3.12 service with Node 24 available at build time. Set a generated `DJANGO_SECRET_KEY` in Render. Render supplies `RENDER_EXTERNAL_HOSTNAME` and `PORT`. Keep `DJANGO_DEBUG` unset.
 
-- Build with `pip install -r requirements-render.txt && python backend/manage.py collectstatic --noinput`.
+- Build with `pip install -r requirements-render.txt && npm ci --include=dev && npm run build && python backend/manage.py collectstatic --noinput`.
 - Start with `gunicorn --chdir backend wsgi:application --bind 0.0.0.0:$PORT`.
-- Verify the guest flow on the assigned HTTPS origin. Browser saves remain specific to each origin.
+- Configure `/health/` for readiness. Verify the guest journey on the assigned HTTPS origin.

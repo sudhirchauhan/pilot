@@ -1,0 +1,44 @@
+[
+  {
+    "path": "tools/city.ts",
+    "rights": "original",
+    "license": "LicenseRef-Project",
+    "bundle": true,
+    "hash": "fba1562eaabff2e468eb260a47477089751402759dd8fbc3c52d0c9d2361ed58"
+  },
+  {
+    "path": "tools/rig.ts",
+    "rights": "original",
+    "license": "LicenseRef-Project",
+    "bundle": true,
+    "hash": "85337d0d58434e70eb895b784de3d813f63546e070caf654906ca014b228f064"
+  },
+  {
+    "path": "packs/sun.json",
+    "rights": "original",
+    "license": "LicenseRef-Project",
+    "bundle": true,
+    "hash": "aac3b0cac3e2c5908fc9996718696e4fee12f5671f5f86cc3a5db9f93bb3671f"
+  },
+  {
+    "path": "packs/lotus.json",
+    "rights": "original",
+    "license": "LicenseRef-Project",
+    "bundle": true,
+    "hash": "f7f696f06cd5fcca5e5d48bf3a9121b2588ada8019b541a3283aee1eddd29d00"
+  },
+  {
+    "path": "profiles/art_profile.json",
+    "rights": "original",
+    "license": "LicenseRef-Project",
+    "bundle": true,
+    "hash": "6e3071e547e6d6674a0b08ff14478dc0b0dc149f655a56b379f4a5bde200e6f5"
+  },
+  {
+    "path": "contracts/clips.json",
+    "rights": "original",
+    "license": "LicenseRef-Project",
+    "bundle": true,
+    "hash": "212b02f117ac6aaef2b2269ed5115d414b26d2d54c622e44827fc13632e0a835"
+  }
+]

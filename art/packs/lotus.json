@@ -1,0 +1,16 @@
+{
+  "id": "lotus",
+  "profile": "sarayu-1",
+  "anchor": [0.5, 0.94],
+  "stone": "#da8170",
+  "wood": "#693d56",
+  "cloth": "#0b7775",
+  "trim": "#ffe8a8",
+  "roles": {
+    "explorer": ["#853b75", "#fad46a", "turban"],
+    "guard": ["#134964", "#f59242", "braid"],
+    "gardener": ["#216854", "#eba83f", "turban"],
+    "merchant": ["#a43f54", "#ffcd76", "braid"],
+    "rama": ["#c86a18", "#6c3057", "crown"]
+  }
+}

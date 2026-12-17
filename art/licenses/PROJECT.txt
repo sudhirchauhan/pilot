@@ -1,0 +1,5 @@
+LicenseRef-Project
+
+Original art sources and their rendered derivatives are part of the Code Yatra
+episode. This record documents their use in this project. It grants no separate
+open-content licence for reuse outside the project.

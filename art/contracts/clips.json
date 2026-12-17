@@ -1,0 +1,46 @@
+{
+  "explorer": [
+    "idle",
+    "walk",
+    "turn",
+    "greet",
+    "inspect",
+    "reach",
+    "carryIdle",
+    "carryWalk",
+    "place",
+    "water",
+    "sit",
+    "celebrate"
+  ],
+  "guard": ["idle", "walk", "greet", "point", "operate"],
+  "gardener": ["idle", "walk", "greet", "kneel", "plant", "water", "point"],
+  "merchant": ["idle", "walk", "greet", "point", "pickUp", "carry", "handOver"],
+  "rama": ["idle", "walk", "greet", "listen", "gesture"],
+  "gate": ["closed", "opening", "open", "closing"],
+  "cart": [
+    "idle",
+    "rolling",
+    "turning",
+    "loading",
+    "unloading",
+    "watering",
+    "empty"
+  ],
+  "bed": ["empty", "yellow", "red", "white", "blue", "bloom"],
+  "tree": ["dry", "watered", "water"],
+  "basket": [
+    "empty",
+    "loaded",
+    "carried",
+    "placed",
+    "rice",
+    "mangoes",
+    "flowers",
+    "silk"
+  ],
+  "pot": ["empty", "loaded", "carried", "placed"],
+  "banner": ["still", "wave"],
+  "lamp": ["off", "on", "lighting"],
+  "river": ["still", "flow"]
+}

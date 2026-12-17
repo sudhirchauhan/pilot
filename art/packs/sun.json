@@ -1,0 +1,16 @@
+{
+  "id": "sun",
+  "profile": "sarayu-1",
+  "anchor": [0.5, 0.94],
+  "stone": "#ec9857",
+  "wood": "#903e32",
+  "cloth": "#bb382b",
+  "trim": "#ffd479",
+  "roles": {
+    "explorer": ["#087f79", "#ffaf41", "braid"],
+    "guard": ["#933a31", "#fbb74b", "turban"],
+    "gardener": ["#bc4e2c", "#84a439", "braid"],
+    "merchant": ["#65428a", "#ffbe46", "turban"],
+    "rama": ["#eb8b19", "#177568", "crown"]
+  }
+}

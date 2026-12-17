@@ -8,6 +8,8 @@ fi
 if ! .venv/bin/python -c 'import django; assert django.get_version() == "5.2.20"' 2>/dev/null; then
   .venv/bin/python -m pip install -r requirements.txt
 fi
+if [[ ! -d node_modules ]]; then npm ci; fi
+npm run build
 export DJANGO_SECRET_KEY
 DJANGO_SECRET_KEY=$(.venv/bin/python -c 'import secrets; print(secrets.token_hex(40))')
 export DJANGO_DEBUG=1

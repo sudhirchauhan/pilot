@@ -24,7 +24,8 @@ class LaunchTests(StaticLiveServerTestCase):
         expect(self.page).to_have_title("Explore Ayodhya | Code Yatra · Episode 1")
         expect(self.page.locator('meta[name=description]')).to_have_count(1)
         expect(self.page.locator('link[rel=canonical]')).to_have_attribute("href", self.live_server_url + "/")
-        self.page.keyboard.press("Tab")
+        for _ in range(3):
+            self.page.keyboard.press("Tab")
         expect(self.button).to_be_focused()
         self.page.keyboard.press("Enter")
         expect(self.gate).to_be_visible()
@@ -36,7 +37,7 @@ class LaunchTests(StaticLiveServerTestCase):
         expect(self.gate).to_be_hidden()
         self.button.press("Enter")
         expect(self.gate).to_be_visible()
-        self.page.get_by_text("Exit").press("Enter")
+        self.page.get_by_role("button", name="Exit").press("Enter")
         expect(self.button).to_have_text("Start as guest")
 
     def test_cached_page(self):
@@ -86,42 +87,49 @@ class LaunchTests(StaticLiveServerTestCase):
         """Walk, preview, change stock, restore and reconnect after a step."""
         def choose(name):
             """Activate a named control by keyboard."""
-            self.page.get_by_role("button", name=name, exact=True).press("Enter")
+            self.page.get_by_role("button", name=name, exact=True).press("Enter", timeout=5000)
 
         choose("Start as guest")
-        choose("Inspect banner")
+        choose("Silk banner")
         choose("Greet guard")
         choose("Walk to avenue")
-        choose("Inspect bed")
+        choose("Program")
+        choose("Use example")
         choose("Preview")
-        expect(self.page.get_by_text("Preview · Yellow → Red → Yellow")).to_be_visible()
+        expect(self.page.locator("dialog")).to_contain_text("Your world is unchanged")
+        choose("Close")
         choose("Step")
+        expect(self.page.locator("li.current")).to_contain_text("Move forward")
         self.page.context.set_offline(True)
         expect(self.button).to_have_text("Retry")
         self.page.context.set_offline(False)
         choose("Retry")
         choose("Resume")
-        expect(self.page.get_by_text("Flower bed · Yellow → Empty → Empty")).to_be_visible()
+        expect(self.page.locator("li.current")).to_contain_text("Move forward")
         self.page.reload()
         choose("Start as guest")
-        expect(self.page.get_by_text("Baskets · Yellow 2")).to_be_visible()
-        choose("Try U1")
+        choose("Program")
+        expect(self.page.locator("li.current")).to_contain_text("Move forward")
+        choose("Close editor")
+        choose("Settings")
+        choose("U1 Announced")
+        choose("Close")
+        choose("Save plan")
+        choose("City gate")
         choose("Accept change")
-        choose("Run")
-        expect(self.page.get_by_text("Flower bed · Yellow → Empty → Empty")).to_be_visible()
-        self.page.locator("#edit2").select_option("White")
-        choose("Run")
-        expect(self.page.get_by_text("Flower bed · Yellow → Red → White")).to_be_visible()
-        choose("Restore plan")
-        choose("Run")
-        expect(self.page.get_by_text("Flower bed · Yellow → Red → Yellow")).to_be_visible()
-        choose("Walk to gate")
-        expect(self.page.get_by_text("Journal · City banner discovered")).to_be_visible()
+        choose("Walk to avenue")
+        expect(self.page.locator("aside")).to_contain_text("yellow · 0")
+        choose("Restore original")
+        expect(self.page.locator("aside")).not_to_contain_text("yellow · 0")
+        choose("Journal")
+        expect(self.page.locator("dialog")).to_contain_text("Silk banner")
 
     def test_skip(self):
         """Skip greeting and decline a change on a narrow viewport."""
         self.page.set_viewport_size({"width": 375, "height": 700})
-        for label in ["Start as guest", "Skip greeting", "Walk to avenue", "Try U1",
-                      "Keep baskets", "Yellow", "Run"]:
+        for label in ["Start as guest", "Skip greeting", "Walk to avenue", "Settings",
+                      "U1 Announced", "Close", "Save plan", "City gate", "Keep original",
+                      "Walk to avenue", "yellow · 6"]:
             self.page.get_by_role("button", name=label, exact=True).click()
-        expect(self.page.get_by_text("Flower bed · Yellow → Red → Yellow")).to_be_visible()
+        expect(self.page.locator("aside")).to_contain_text("1 yellow")
+        expect(self.page.locator("aside")).to_contain_text("yellow · 5")

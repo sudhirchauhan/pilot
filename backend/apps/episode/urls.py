@@ -30,7 +30,15 @@ def confirm(request):
     return HttpResponse(status=204, headers={"X-Play-Nonce": nonce})
 
 
+@require_GET
+@never_cache
+def health(request):
+    """Report process readiness without issuing a play confirmation."""
+    return HttpResponse("ok", content_type="text/plain")
+
+
 urlpatterns = [
     path("", episode, name="episode"),
+    path("health/", health, name="health"),
     path("play/check/", confirm, name="confirm"),
 ]

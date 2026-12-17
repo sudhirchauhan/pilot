@@ -26,7 +26,7 @@ if render_host:
 DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE / "local.sqlite3"}}
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [BASE / "templates"]}]
 STATIC_URL = "/static/"
-STATICFILES_DIRS = [BASE / "static", ("src", BASE.parent / "game/src"), ("content", BASE.parent / "game/content")]
+STATICFILES_DIRS = [BASE / "static"]
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

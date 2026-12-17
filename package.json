@@ -1,0 +1,24 @@
+{
+  "name": "code-yatra",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && npm run validate",
+    "validate": "tsx game/validate.ts",
+    "test": "vitest run game/tests",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "24.19.5",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  },
+  "dependencies": {
+    "pixi.js": "8.23.0"
+  }
+}

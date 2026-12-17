@@ -1,12 +1,12 @@
 # Explore Ayodhya · Project plan
 
-**Current state** — M0 guest launch implemented. Online-only play is required. Remaining architecture and milestones are proposals for [PRD v0.5](PRD.md). Licensing and playtests are pending.
+**Current state** — M1 web pilot implemented against [PRD v0.5](PRD.md). Online-only play is required. Independent art and cultural review, device profiling and playtests are pending.
 
 ## Product review
 
 The first test of the idea is whether a child can predict what a flower instruction will do, see it happen and recover when a colour changes. Build that interaction before expanding the city. A network failure must never look like a learning challenge or consume a change allowance.
 
-The draft names three editors and four learning bands. Treat Hybrid as a visual preset with editable values. Follow EP1-06 for now. Exploration stays open after greeting or skip, while the finale invitation requires two distinct participation quests and successful program evidence in at least one. Confirm that condition before M1 because the guide also discusses optional coding.
+The draft names three editors and four learning bands. Treat Hybrid as a visual preset with editable values. Follow EP1-06 for now. Exploration stays open after greeting or skip, while the finale invitation requires two distinct participation quests and successful program evidence in at least one. M1 follows the explicit EP1-06 criterion pending product review.
 
 ## Proposed architecture
 
@@ -36,11 +36,15 @@ The connection check enforces the intended browser experience. It cannot prevent
 
 **Implemented and tested** — Text-based gate and avenue navigation, inspection, greeting or skip, direct planting, preview, step, run, optional U1 stock change, decline and restore. Browser tests cover disconnect between steps and same-browser reload. The prototype uses localStorage and atomic runs.
 
-**Next task** — Establish camera and rights records, demonstrate animated assets and the two-pack swap. Add timed movement and interruptible program execution with transactional checkpoints, then verify remaining NET and ART criteria.
+**Superseded in M1** — IndexedDB checkpoints replace the original localStorage save. See the [original art ledger](THIRD_PARTY_ASSETS.md) for pack details.
 
 ### M1 · Complete the episode
 
-Add market delivery, garden watering and courtyard creation. Validate three variants per quest across four templates. Verify linked flower delivery credits stock once, saved patterns reach the courtyard and the player triggers the finale. Add journal, Home, map, U2 and the three required changes to flowers, delivery and garden routes. Exercise B08 paths, B09 branches, interrupted saves and full alternate-pack coverage.
+**Implemented** — Five districts, four templates, 12 authored variants, map, journal, Home and opt-in U0–U2 settings. The shared simulation drives object controls and visual programs. Both packs use the same sprite rig, role contract and camera. The art is stylized and the walk path uses two facings. ART-01, ART-06 and ART-09 still need visual and device review.
+
+**Verified locally** — [Setup and commands](README.md) cover deterministic goals and recoveries, service failure, explicit resume, guest reload and the three B08 routes through Finish. The builder path runs with the alternate pack and verifies a single flower receipt and copied design. This is engineering evidence, not user testing.
+
+**Next task** — Keep the block trace as the reference when implementing M2. Schedule independent artwork and cultural review before pilot sessions.
 
 ### M2 · Equivalent programming modes
 
