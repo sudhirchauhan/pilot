@@ -1,6 +1,6 @@
 # Explore Ayodhya · Project plan
 
-**Current state** — Repository initialized. Online-only play is required. Architecture and milestones below are proposals for [PRD v0.5](PRD.md). Implementation, licensing and playtests have yet to start.
+**Current state** — M0 guest launch implemented. Online-only play is required. Remaining architecture and milestones are proposals for [PRD v0.5](PRD.md). Licensing and playtests are pending.
 
 ## Product review
 
@@ -32,9 +32,11 @@ The connection check enforces the intended browser experience. It cannot prevent
 
 ### M0 · Gate and avenue
 
-**Next task** — Build the Django episode page and guest launch check. Document pinned setup and test commands. Verify public metadata, keyboard launch, cached-page denial, service failure and explicit resume with browser tests.
+**Verified** — Django episode page and guest launch. Chromium covers metadata, keyboard launch, offline denial on a loaded page, stale responses, timeout, service failure, explicit resume and exit. See [setup and tests](README.md).
 
-Then implement walk, inspect, greeting or skip, and a visual flower program with step and preview. Exercise U0 and U1 stock changes, decline and restore. Disconnect mid-run and verify NET-01–05. In parallel with design work, establish the camera profile and per-file rights records. Demonstrate an animated sample and swap explorer, NPC and prop by manifest while preserving results (ART-01, 03, 10). Do this before expanding the map.
+**Implemented and tested** — Text-based gate and avenue navigation, inspection, greeting or skip, direct planting, preview, step, run, optional U1 stock change, decline and restore. Browser tests cover disconnect between steps and same-browser reload. The prototype uses localStorage and atomic runs.
+
+**Next task** — Establish camera and rights records, demonstrate animated assets and the two-pack swap. Add timed movement and interruptible program execution with transactional checkpoints, then verify remaining NET and ART criteria.
 
 ### M1 · Complete the episode
 

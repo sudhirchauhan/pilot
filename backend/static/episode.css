@@ -1,0 +1,40 @@
+body {
+  margin: 0;
+  background: linear-gradient(145deg, #fffaf0, #ffdfab);
+  color: #42261b;
+  font: 1.15rem/1.55 system-ui, sans-serif;
+  min-height: 100vh;
+}
+main { max-width: 42rem; margin: auto; padding: 7vh 6vw; }
+header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid #ad5123;
+  padding-bottom: 1rem;
+  color: #893710;
+  font-weight: bold;
+}
+h1 { font: bold clamp(2.6rem, 8vw, 5rem)/1 Georgia, serif; margin: 10vh 0 1rem; }
+section { margin-top: 2rem; padding: 1.5rem; background: #fffcf6; border-radius: 1rem; }
+h2, section p { margin-top: 0; }
+button {
+  background: #155747;
+  color: white;
+  border: 0;
+  border-radius: .65rem;
+  font: inherit;
+  font-weight: bold;
+  padding: .8rem 1.4rem;
+  cursor: pointer;
+}
+#exit { background: transparent; color: #155747; }
+button:focus-visible { outline: 4px solid #a4410b; outline-offset: 3px; }
+button[aria-disabled=true] { cursor: default; }
+main:has(#journey:not([hidden])) { padding-top: 1rem; }
+main:has(#journey:not([hidden])) > :is(h1, p) { display: none; }
+#journey button { margin: .3rem .4rem .3rem 0; padding: .65rem .9rem; }
+#journey p, h3 { margin: .8rem 0; }
+#journey fieldset { border: 1px solid #ba9574; border-radius: .6rem; margin: .6rem 0; }
+#journey label { display: inline-block; margin: .25rem .6rem .25rem 0; }
+select { font: inherit; color: inherit; padding: .55rem; background: white; border-radius: .4rem; }
+#back, #inspect, #offer, #restore { background: #854215; }

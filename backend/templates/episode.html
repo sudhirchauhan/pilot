@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore Ayodhya | Code Yatra · Episode 1</title>
+  <meta name="description" content="Discover a city inspired by the Ramayana. Meet the gate guard and learn how to give step-by-step instructions in Code Yatra.">
+  <link rel="canonical" href="{{ canonical }}">
+  <link rel="stylesheet" href="{% static 'episode.css' %}">
+  <script type="module" src="{% static 'launch.js' %}"></script>
+</head>
+<body>
+  <main>
+    <header>Code Yatra <span>Episode 01</span></header>
+    <h1>Explore Ayodhya</h1>
+    <p>Beyond the city gate, a gardener needs your help. Plan a row of flowers one instruction at a time in this adventure inspired by the Ramayana.</p>
+    <section aria-label="Guest play">
+      <h2 hidden>City gate</h2>
+      <p role="status" aria-atomic="true">Stay connected to the internet to play. No account needed.</p>
+      <div id="journey" hidden></div>
+      <noscript>Turn on JavaScript to start.</noscript>
+      <button id="launch" data-check="{% url 'confirm' %}" disabled>Start as guest</button>
+      <button id="exit" hidden>Exit</button>
+    </section>
+  </main>
+</body>
+</html>
