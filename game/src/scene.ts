@@ -1,5 +1,12 @@
 import "pixi.js/unsafe-eval";
-import { CanvasRenderer, Container, Rectangle, Sprite, Texture } from "pixi.js";
+import {
+  CanvasRenderer,
+  Container,
+  Rectangle,
+  Sprite,
+  Texture,
+  Graphics,
+} from "pixi.js";
 import profile from "../../art/profiles/art_profile.json";
 import clips from "../../art/contracts/clips.json";
 import sun from "../../art/packs/sun.json";
@@ -41,6 +48,7 @@ export async function show(
   w: World,
   action = "",
   old?: World,
+  editing = false,
 ) {
   freeze();
   const id = serial,
@@ -119,6 +127,17 @@ export async function show(
     }),
   );
   stage.addChild(scenery);
+  function highlight(x: number, y: number, radius: number) {
+    if (!editing) return;
+    const ring = new Graphics();
+    for (const [width, color] of [
+      [13, 0xffffff],
+      [6, 0x09675b],
+    ])
+      ring.ellipse(x, y, radius, 32).stroke({ width, color });
+    ring.zIndex = y - 55;
+    stage.addChild(ring);
+  }
   const moved = old?.place === d && old.x !== w.x;
   const gesture: Record<string, string> = {
     say: "greet",
@@ -164,6 +183,7 @@ export async function show(
     add(npc, act[action] || "idle", 925, 504, 0.88, "idle");
   }
   if (d === "gate") {
+    highlight(600, 478, 105);
     add(
       "gate",
       w.entered ? (old && !old.entered ? "opening" : "open") : "closed",
@@ -193,6 +213,7 @@ export async function show(
       );
     }
     const treeX = (i: number) => (i ? 600 + (i - (n + 1) / 2) * 168 : 108);
+    highlight(treeX(w.tree), 630, 85);
     const prev = old?.place === d ? old.tree : w.tree;
     add(
       "cart",
@@ -218,6 +239,7 @@ export async function show(
     };
     const x = stalls[w.location],
       from = old?.place === d ? stalls[old.location] : x;
+    highlight(x, 627, 100);
     const moving = from !== x;
     add(
       "cart",
@@ -253,6 +275,7 @@ export async function show(
         : d === "court" && w.draft.length
           ? w.draft
           : w.gift;
+    if (d === "court") highlight(600, 640, Math.max(70, row.length * 67));
     row.forEach((c, i) => {
       const x = 600 + (i - (row.length - 1) / 2) * 131;
       if (c === "lamp")
@@ -267,6 +290,7 @@ export async function show(
           c || "empty",
         );
       if (d === "avenue" && i === w.cell) {
+        highlight(x, 635, 65);
         const from = old?.place === d ? x + (old.cell - i) * 131 : x;
         add(
           "cart",

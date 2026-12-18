@@ -115,43 +115,12 @@ export function facts(w: World) {
       return "Rest and revisit your creations";
   }
 }
-export function panel(w: World, editing: boolean, running: boolean) {
+export function panel(w: World) {
   const d = w.place;
   if (d === "home")
     return `<h2>Home nook</h2><p>${facts(w)}</p><h3>My designs</h3><p>${row(w.design) || "Save a flower bed in Royal avenue."}</p><p>${row(w.gift) || "Make a gift in the courtyard."}</p>${w.discoveries.includes("garden") ? "<p>Fallen mango · Collected</p>" : ""}${primary("Return to " + name(w.previous), "visit", w.previous)}`;
   const data = city.districts[d];
-  const header = `<div class="kicker">${editing ? "Program" : data.object}</div><h2 tabindex="-1">${name(d)}</h2>`;
-  if (editing) {
-    const { blocks, pc } = w.programs[d];
-    const sequence = blocks
-      .map(
-        (b, i) =>
-          `<li class="${i === pc ? "current" : ""}">${escape(label(b))}${!running && i >= pc ? button("Remove " + (i + 1), "remove", String(i)) : ""}</li>`,
-      )
-      .join("");
-    return (
-      header +
-      `<p>${escape(facts(w))}</p>${list(running ? primary("Stop", "stop") : primary("Run", "run") + button("Step", "step") + button("Preview", "preview") + button("Close editor", "closeEditor"))}
- <ol>${sequence}</ol>${
-   running
-     ? ""
-     : list(
-         button("Use example", "example") +
-           button("Clear", "clear") +
-           menu("Reset", "reset"),
-       ) +
-       (blocks.length
-         ? ""
-         : "<p>Tap blocks in order or try an example. Preview, then Run to see what happens.</p>") +
-       "<h3>Add a block</h3>" +
-       list(
-         palette(w)
-           .map((b, i) => button(label(b), "add", String(i)))
-           .join(""),
-       )
- }`
-    );
-  }
+  const header = `<div class="kicker">${data.object}</div><h2 tabindex="-1">${name(d)}</h2>`;
   const body = { gate, market, garden, avenue: flowerBed, court: courtyard }[d](
     w,
   );

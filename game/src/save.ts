@@ -1,3 +1,4 @@
+import type { Book } from "./drafts";
 import { createWorld, city, type World, colors, type Block } from "./world";
 
 let database: IDBDatabase;
@@ -80,7 +81,11 @@ export async function load() {
 }
 
 /** Check the action ID inside the write transaction to reject stale tabs. */
-export function commit(w: World, live: () => boolean) {
+export function commit(
+  w: World,
+  live: () => boolean,
+  editor?: { revision: number; reset: boolean },
+) {
   return new Promise<void>((resolve, reject) => {
     const tx = database.transaction("checkpoint", "readwrite");
     pending = tx;
@@ -91,7 +96,18 @@ export function commit(w: World, live: () => boolean) {
         tx.abort();
         return;
       }
-      store.put(w, "guest");
+      if (editor) {
+        const key = "editor:" + w.place;
+        const stored = store.get(key);
+        stored.onsuccess = () => {
+          if ((stored.result?.revision ?? 0) !== editor.revision || !live()) {
+            tx.abort();
+            return;
+          }
+          if (editor.reset) store.delete(key);
+          store.put(w, "guest");
+        };
+      } else store.put(w, "guest");
     };
     tx.oncomplete = () => {
       pending = undefined;
@@ -101,5 +117,49 @@ export function commit(w: World, live: () => boolean) {
       pending = undefined;
       reject(tx.error);
     };
+  });
+}
+
+/** M1 saves have no editor keys. Reading them needs no schema upgrade. */
+export function loadBooks() {
+  return new Promise<Record<string, Book>>((resolve, reject) => {
+    const tx = database.transaction("checkpoint");
+    const all: Record<string, Book> = {};
+    const cursor = tx.objectStore("checkpoint").openCursor();
+    cursor.onsuccess = () => {
+      const item = cursor.result;
+      if (!item) return;
+      if (typeof item.key === "string" && item.key.startsWith("editor:"))
+        all[item.key.slice(7)] = item.value;
+      item.continue();
+    };
+    tx.oncomplete = () => resolve(all);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+/** Draft writes can finish offline. They never authorize or replay game actions. */
+export function saveBook(w: World, book: Book) {
+  const snapshot = structuredClone(book);
+  const key = "editor:" + w.place;
+  book.revision++;
+  return new Promise<void>((resolve, reject) => {
+    const tx = database.transaction("checkpoint", "readwrite");
+    const store = tx.objectStore("checkpoint");
+    const guest = store.get("guest"),
+      prior = store.get(key);
+    prior.onsuccess = () => {
+      if (
+        guest.result?.revision !== w.revision ||
+        (prior.result?.revision ?? 0) !== snapshot.revision
+      ) {
+        tx.abort();
+        return;
+      }
+      snapshot.revision++;
+      store.put(snapshot, key);
+    };
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
   });
 }

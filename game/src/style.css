@@ -561,3 +561,508 @@ canvas[aria-busy] {
   border-radius: 24px;
   pointer-events: none;
 }
+
+/* Keep the world and the selected object's instructions visible together. */
+#journey.editing {
+  grid-template-columns: minmax(0, 1.4fr) minmax(420px, 1fr);
+  gap: 26px;
+}
+.editing aside {
+  min-width: 0;
+  max-height: calc(100dvh - 116px);
+  position: relative;
+  padding-bottom: 0;
+  scroll-padding: 12px 0 90px;
+}
+.editing .world {
+  min-width: 0;
+}
+.spread,
+.modes,
+.controls,
+.targets,
+.sequence li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.spread {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.spread h2 {
+  font-size: clamp(30px, 3vw, 40px);
+}
+.spread h3,
+.spread label {
+  font-size: 1.06rem;
+  font-weight: 700;
+  margin: 0;
+}
+.quiet {
+  background: none;
+  border: 0;
+  padding: 6px;
+  color: var(--main);
+}
+.fold {
+  display: none;
+}
+.modes {
+  background: #f1ebdb;
+  padding: 4px;
+  border-radius: 16px;
+  gap: 3px;
+  margin: 0 0 14px;
+}
+.modes button {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 8px 4px;
+}
+.modes [aria-pressed="true"] {
+  background: var(--main);
+  color: white;
+}
+button:disabled {
+  background: #e2e6dc;
+  color: #4e6159;
+  cursor: default;
+  border-color: transparent;
+}
+.modes button:disabled {
+  opacity: 0.8;
+}
+.summary {
+  font-size: 0.94rem;
+  margin-bottom: 6px;
+}
+.controls {
+  border-top: 1px solid var(--border);
+  padding: 14px 0 18px;
+  margin-top: 14px;
+  bottom: 0;
+  box-shadow: 0 -8px 12px var(--paper);
+  z-index: 1;
+}
+.controls button {
+  flex: 1;
+  padding: 12px 5px;
+  font-size: 1rem;
+}
+.controls button:first-child {
+  flex: 1.35;
+}
+.controls button::before {
+  margin-right: 7px;
+  font-size: 0.9em;
+}
+.controls [data-cmd="run"]::before {
+  content: "";
+  display: inline-block;
+  border: 6px solid transparent;
+  border-left: 10px solid currentColor;
+  border-right: 0;
+}
+.controls [data-cmd="step"]::before {
+  content: "▷|" / "";
+}
+.controls [data-cmd="stop"]::before {
+  content: "■" / "";
+}
+.sequence {
+  padding: 0;
+  margin: 8px 0;
+  counter-reset: step;
+}
+.sequence li {
+  padding: 5px 10px 5px 15px;
+  border: 1px solid #e9d6ad;
+  border-radius: 13px;
+  background: #f9edcf;
+  margin: 6px 0;
+  min-height: 50px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sequence li:has(select) {
+  flex-wrap: wrap;
+}
+.sequence li.current {
+  border-color: #a35919;
+  box-shadow: inset 4px 0 #ae5e19;
+}
+.sequence li span {
+  color: #506257;
+  font-weight: 500;
+}
+.sequence select {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 5px;
+  max-width: calc(100% - 82px);
+}
+.remove {
+  margin-left: auto;
+  font-size: 1.4rem;
+  background: none;
+  border: none;
+  padding: 3px;
+  width: 44px;
+}
+[role="switch"] i {
+  display: inline-block;
+  border-radius: 25px;
+  background: #687b71;
+  width: 40px;
+  padding: 3px;
+  vertical-align: middle;
+}
+[role="switch"] i::after {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: white;
+}
+[aria-checked="true"] i {
+  background: var(--main);
+}
+[aria-checked="true"] i::after {
+  margin-left: auto;
+}
+.editing details {
+  margin: 4px 0;
+  padding: 0;
+}
+.editing summary {
+  background: none;
+}
+.editing details button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#feedback {
+  overflow-wrap: anywhere;
+}
+#feedback small {
+  margin: 10px 0;
+}
+.suggestion {
+  padding: 14px 17px;
+  color: #783d11;
+  background: #fdf0d2;
+  margin-top: 12px;
+  border-radius: 14px;
+}
+.suggestion .actions {
+  margin-bottom: 0;
+}
+.listing,
+.inputBox {
+  background: #fffefa;
+  border: 1px solid #ccbfa4;
+  border-radius: 15px;
+  margin: 9px 0;
+  font:
+    1rem/1.85 "DejaVu Sans Mono",
+    monospace;
+  overflow: auto;
+}
+.listing {
+  padding: 9px 0;
+  max-height: 230px;
+  color: #304780;
+  font-size: 0.93rem;
+}
+.listing div {
+  white-space: pre;
+  min-width: max-content;
+  padding-right: 12px;
+}
+.listing span,
+.numbers div {
+  display: inline-block;
+  width: 2.7rem;
+  text-align: right;
+  color: #597167;
+  padding-right: 10px;
+  border-right: 1px solid var(--border);
+  margin-right: 12px;
+}
+.listing em {
+  color: #94431e;
+  font-style: normal;
+}
+.mark {
+  box-shadow: inset 4px 0 #c87526;
+  background: #ffebbf;
+}
+.nextLine {
+  background: #d5f1dd;
+  box-shadow: inset 4px 0 var(--main);
+}
+.inputBox {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+.inputBox:focus-within,
+select:focus-visible {
+  outline: 3px solid #2366bc;
+  outline-offset: 2px;
+}
+#source {
+  font: inherit;
+  line-height: inherit;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  outline: none;
+  resize: vertical;
+  min-height: 6em;
+  display: block;
+  padding: 10px 8px 10px 3.4rem;
+  width: 100%;
+  position: relative;
+  tab-size: 4;
+}
+.numbers {
+  position: absolute;
+  inset: 0;
+  padding: 10px 0 32px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.numbers div {
+  display: block;
+  width: 100%;
+  padding: 0 0 0 10px;
+  text-align: left;
+  border-right: none;
+}
+#goal:not(:empty) {
+  padding: 18px 4px 14px;
+  border-bottom: 1px solid var(--border);
+}
+#goal h3 {
+  font:
+    normal 1.6rem Georgia,
+    serif;
+  margin: 9px 0 14px;
+}
+.targets {
+  flex-wrap: wrap;
+}
+.targets span {
+  padding: 11px 8px;
+  text-align: center;
+  flex: auto;
+  font-size: 0.92rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.targets .here {
+  border: 2px solid var(--main);
+  background: #e4f3e9;
+  padding: 10px 7px;
+}
+@media (max-width: 930px) {
+  #journey.editing {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .editing aside {
+    max-height: none;
+    padding: 16px 14px 0;
+    overflow: visible;
+  }
+
+  .editing canvas {
+    max-height: 32dvh;
+    object-fit: contain;
+  }
+  .editing .markers,
+  .editing #road,
+  .editing #goal,
+  .editing .summary:empty {
+    display: none;
+  }
+  .editing .stage {
+    width: min(100%, 47dvh);
+    max-height: 22dvh;
+    display: flex;
+    align-items: center;
+  }
+  .editing .summary {
+    font-size: 0.88rem;
+    margin: 4px 0 10px;
+  }
+  .fold {
+    display: inline-block;
+  }
+  .spread h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .editing .kicker {
+    font-size: 11px;
+  }
+  .editing button,
+  .editing summary {
+    font-size: 0.91rem;
+  }
+  .editing .quiet {
+    padding: 5px;
+  }
+  .editing .controls {
+    gap: 6px;
+    bottom: 0;
+  }
+  .editing .controls button {
+    padding: 11px 3px;
+  }
+  .editing .controls button:first-child {
+    flex: 1;
+  }
+  .editing .controls button::before {
+    margin-right: 4px;
+  }
+  .editing .listing,
+  .editing .inputBox {
+    font-size: 16px;
+  }
+  .editing #source {
+    padding-left: 2.55rem;
+  }
+  .editing .numbers div {
+    padding-left: 6px;
+  }
+  .editing .listing span {
+    width: 1.8rem;
+    margin-right: 6px;
+  }
+  .editing .suggestion {
+    padding: 12px;
+  }
+  .editing #changes:not(:empty) {
+    margin-top: 8px;
+  }
+  .editing .spread > div:last-child:not(:first-child) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .editing .spread {
+    gap: 3px;
+  }
+}
+
+.mobileMenu {
+  display: none;
+}
+.sequence li[data-motion] {
+  background: #dff0ee;
+  border-color: #c4dddc;
+}
+.editorExtras:has(details:first-child) {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.editorExtras:has(details:first-child) details {
+  border: none;
+  margin: 0;
+}
+.editorExtras details[open] {
+  flex: 1 1 100%;
+}
+.summary {
+  color: #4c6359;
+}
+@media (max-width: 930px) {
+  body:has(#journey.editing:not([hidden])) header {
+    min-height: 64px;
+    padding: 8px 0;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  body:has(#journey.editing:not([hidden]))
+    nav
+    button:not(.mobileMenu, [data-value="pause"]) {
+    display: none;
+  }
+  body:has(#journey.editing:not([hidden])) nav button.mobileMenu {
+    display: inline-flex;
+  }
+  .editing .stage canvas {
+    flex-shrink: 0;
+  }
+  .editing .controls {
+    margin-top: 4px;
+    padding: 9px 0;
+    background: var(--paper);
+  }
+  .editing .modes {
+    margin-bottom: 7px;
+  }
+  .editing .inputBox {
+    margin: 4px 0;
+  }
+  .editing #feedback small {
+    margin: 6px 0;
+  }
+  .editing #feedback .suggestion {
+    margin: 7px 0;
+    font-size: 0.94rem;
+  }
+  .editing .suggestion .actions {
+    margin-top: 7px;
+  }
+  .editing .editorExtras summary {
+    min-height: 44px;
+  }
+  .editing .world #status:not(:empty) {
+    padding: 5px 12px;
+    margin: 5px 0 0;
+  }
+  .editing .listing {
+    font-size: 0.86rem;
+  }
+  .editing #source {
+    scroll-margin-bottom: 82px;
+  }
+}
+@media (min-width: 931px) {
+  .editing .summary {
+    display: none;
+  }
+}
+
+.ready {
+  margin-top: 12px;
+  background: #e2f2e5;
+  color: #105449;
+  padding: 13px 16px;
+  border-radius: 14px;
+}
+.editing .spread:first-child {
+  align-items: flex-start;
+}
+.editing .spread:first-child > div:last-child {
+  padding-top: 2px;
+}
+.editing .controls {
+  flex-wrap: wrap;
+}
+.editing aside button:focus-visible {
+  outline-offset: 1px;
+}

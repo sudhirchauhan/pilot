@@ -3,7 +3,6 @@ import {
   type World,
   type District,
   type Settings,
-  type Block,
   city,
   name,
   invited,
@@ -11,8 +10,11 @@ import {
   complete,
 } from "./world";
 import { dispatch, preview, type Action, type Result } from "./engine";
-import { palette, example } from "./blocks";
-import { load, commit, interrupt } from "./save";
+import { Editor } from "./editor";
+import { goal } from "./editorView";
+import { type Book, newBook } from "./drafts";
+import { cancelCompile } from "./compiler";
+import { load, commit, interrupt, loadBooks } from "./save";
 import {
   button,
   dialog,
@@ -29,16 +31,18 @@ const get = (id: string) => document.getElementById(id)!;
 const dialogBox = get("modal") as HTMLDialogElement,
   game = get("journey"),
   nav = get("nav");
-game.innerHTML = `<div class="world"><div class="stage"><canvas width="1200" height="740" tabindex="0" aria-label="City road. Walk with left and right arrows or tap the scene."></canvas><div class="markers"></div></div><div id="road"></div><div id="changes"></div></div><aside></aside>`;
+game.innerHTML = `<div class="world"><div class="stage"><canvas width="1200" height="740" tabindex="0" aria-label="City road. Walk with left and right arrows or tap the scene."></canvas><div class="markers"></div></div><div id="goal"></div><div id="road"></div><div id="changes"></div></div><aside></aside>`;
 const canvas = game.querySelector("canvas")!,
   aside = game.querySelector("aside")!;
 let w: World,
   editing = false,
   running = false,
-  busy = false,
+  busy: Promise<void> | undefined,
   session = 0,
   job = 0,
   muted = true;
+let books: Record<string, Book> = {},
+  editor: Editor | undefined;
 let requestedMute: boolean | undefined;
 let lastEditor = "",
   audio: AudioContext | undefined;
@@ -56,11 +60,14 @@ const link = connect(async (active) => {
   stop();
   freeze();
   interrupt();
+  cancelCompile();
+  editor = undefined;
   dialogBox.close();
   cover();
   if (!active) return;
   try {
     const saved = await load();
+    const drafts = await loadBooks();
     if (token !== session || !link.live()) return;
     if (requestedMute !== undefined && saved.settings.mute !== requestedMute) {
       const updated = dispatch(saved, [
@@ -73,10 +80,12 @@ const link = connect(async (active) => {
     } else w = saved;
     requestedMute = undefined;
     muted = w.settings.mute;
-    editing = lastEditor === w.place;
+    books = drafts;
+    mode(lastEditor === w.place);
     game.hidden = false;
     get("app").hidden = true;
-    nav.innerHTML = toolbar();
+    nav.innerHTML =
+      toolbar() + button("Menu", "menu", "navigation", "mobileMenu");
     get("road").before(get("status"));
     draw();
   } catch {
@@ -89,7 +98,7 @@ function stop() {
 }
 function art(op = "", before?: World) {
   if (!game.hidden && !dialogBox.open)
-    show(canvas, w, op, before).catch((error) => {
+    show(canvas, w, op, before, editing).catch((error) => {
       console.error(error);
       get("status").textContent =
         "Art unavailable. You can still use the labelled controls.";
@@ -106,7 +115,10 @@ function draw(op = "", old?: World) {
   const selected = document.activeElement as HTMLElement;
   const focus = selected?.dataset.cmd,
     arg = selected?.dataset.value;
-  aside.innerHTML = panel(w, editing, running);
+  game.classList.toggle("editing", editing);
+  get("goal").innerHTML = editing && d !== "home" ? goal(w, d) : "";
+  if (editor) editor.render(running);
+  else aside.innerHTML = panel(w);
   const data = home ? null : city.districts[d];
   game.querySelector(".markers")!.innerHTML = data
     ? button(data.discovery, "discover") +
@@ -176,6 +188,24 @@ function dismiss() {
   if (!game.hidden) draw();
 }
 function mode(on: boolean) {
+  cancelCompile();
+  editor = undefined;
+  const d = w.place;
+  if (on && d !== "home") {
+    const token = session;
+    const book = (books[d] ??= newBook(w.programs[d].blocks));
+    editor = new Editor(
+      d,
+      aside,
+      () => w,
+      () => draw(),
+      popup,
+      () => {
+        if (token === session) link.saveFailed();
+      },
+      book,
+    );
+  }
   editing = on;
   lastEditor = on ? w.place : "";
 }
@@ -217,24 +247,37 @@ function recover(r: Result) {
   );
 }
 /** Commit a single instruction. Runs schedule the next step only after storage succeeds. */
-async function act(input: Action) {
+async function act(input: Action, base = w) {
   if (busy || !link.live()) return false;
-  const r = dispatch(w, input);
+  const r = dispatch(base, input);
   if (r.reason) {
     stop();
+    if (input[0] === "step" && editor?.failure(r)) {
+      draw();
+      return false;
+    }
     draw();
     recover(r);
     return false;
   }
   const token = session;
-  busy = true;
+  const inputField = aside.querySelector<HTMLTextAreaElement>("textarea");
+  if (inputField) inputField.readOnly = true;
   try {
-    await commit(r.world, link.live);
+    const reset = input[0] === "reset" || input[0] === "variant";
+    const guard = reset || input[0] === "step" || input[0] === "edit";
+    busy = commit(
+      r.world,
+      link.live,
+      guard ? { revision: books[w.place]?.revision ?? 0, reset } : undefined,
+    );
+    await busy;
+    if (reset && token === session) delete books[w.place];
   } catch {
     if (token === session) link.saveFailed();
     return false;
   } finally {
-    busy = false;
+    busy = undefined;
   }
   if (token !== session || !link.live()) return false;
   const old = w;
@@ -246,6 +289,7 @@ async function act(input: Action) {
     window.scrollTo(0, 0);
   }
   if (w.place !== "home" && w.programs[w.place].pc === 0) running = false;
+  editor?.clearFailure();
   get("status").textContent = r.message;
   draw(r.event?.action, old);
   if (w.completed.length > old.completed.length || w.finished !== old.finished)
@@ -270,7 +314,7 @@ async function handle(cmd: string, value: string) {
   if (cmd === "help")
     return popup(
       "How to play",
-      "<p>Stay connected and start as a guest. Tap a landmark or use Tab and Enter. Walk with the arrow keys. The map leads to every district after you greet the guard or skip.</p><p>Choose Program, add blocks or use an example. Preview before you run. Help in two districts, using a program in one, then create a gift and visit Rama.</p>",
+      "<p>Stay connected and start as a guest. Tap a landmark or use Tab and Enter. Walk with the arrow keys. The map leads to every district after you greet the guard or skip.</p><p>Choose Program, then Blocks, Forgiving or Python. Use Commands or try an example. Preview before you run. Help in two districts, using a program in one, then create a gift and visit Rama.</p>",
     );
   if (cmd === "mute") {
     muted = !muted;
@@ -284,13 +328,29 @@ async function handle(cmd: string, value: string) {
     draw();
     return;
   }
-  if (busy) return;
+  if (busy) {
+    // A quick navigation after confirming a change must see the saved choice.
+    if (cmd !== "visit") return;
+    const id = session,
+      place = w.place;
+    try {
+      await busy;
+    } catch {
+      return;
+    }
+    if (session !== id || w.place !== place || !link.live()) return;
+  }
   const d = w.place;
+  if (cmd === "menu" && value === "navigation") return popup("Menu", toolbar());
   if (cmd === "menu") {
     popup(...dialog(w, value));
     return;
   }
   if (dialogBox.open) dialogBox.close();
+  if (cmd === "collapse" && editor) {
+    editor.handle(cmd, value);
+    return;
+  }
   stop();
   if (["toggle", "frequency", "level"].includes(cmd)) {
     const key = (cmd === "toggle" ? value : cmd) as keyof Settings;
@@ -308,6 +368,11 @@ async function handle(cmd: string, value: string) {
   }
   if (cmd === "object" || cmd === "closeEditor" || cmd === "editor") {
     mode(cmd === "editor");
+    if (editing) {
+      aside.scrollTop = 0;
+      get("status").textContent = "";
+      if (matchMedia("(max-width:930px)").matches) window.scrollTo(0, 0);
+    }
     draw();
     focusPanel();
     if (cmd === "object") get("status").textContent = facts(w);
@@ -334,32 +399,34 @@ async function handle(cmd: string, value: string) {
   }
   if (cmd === "left" || cmd === "right")
     return act(["walk", String(w.x + (cmd === "left" ? -5 : 5))]);
-  if (d !== "home") {
-    const draft = w.programs[d];
-    if (cmd === "preview")
-      return popup(
-        "Preview",
-        "<p>" +
-          escape(preview(w)) +
-          "</p><small>Your world is unchanged.</small>",
-      );
-    if (["add", "remove", "clear", "example"].includes(cmd)) {
-      const blocks: Block[] =
-        cmd === "example"
-          ? example(w)
-          : cmd === "clear"
-            ? []
-            : draft.blocks.slice(draft.pc);
-      if (cmd === "add") blocks.push(palette(w)[Number(value)]);
-      if (cmd === "remove") blocks.splice(Number(value) - draft.pc, 1);
-      return act(["edit", blocks]);
+  if (editor && d !== "home") {
+    if (editor.handle(cmd, value)) return;
+    if (cmd === "restart") {
+      const blocks = editor.restart();
+      if (blocks) return act(["edit", blocks]);
+      return;
     }
-    if (cmd === "run") {
+    if (["run", "step", "preview"].includes(cmd)) {
+      const base = editor.prepare();
+      if (!base) return;
+      if (cmd === "preview") {
+        const result = preview(base, (r, pc) => editor?.failure(r, pc));
+        draw();
+        return popup(
+          "Preview",
+          "<p>" +
+            escape(result) +
+            "</p><small>Your world is unchanged.</small>",
+        );
+      }
+      if (cmd === "step") return act(["step"], base);
       const token = job;
       running = true;
       draw();
+      let next = base;
       while (token === job && running) {
-        if (!(await act(["step"])) || !running) break;
+        if (!(await act(["step"], next)) || !running) break;
+        next = w;
         await new Promise((resolve) =>
           setTimeout(resolve, w.settings.slow ? 1450 : 850),
         );
@@ -367,8 +434,14 @@ async function handle(cmd: string, value: string) {
       return;
     }
   }
+  if ((cmd === "visit" || cmd === "confirm") && editing) mode(false);
   return act([cmd, value] as Action);
 }
+aside.addEventListener("change", (event) => {
+  const select = event.target;
+  if (!busy && !running && select instanceof HTMLSelectElement && link.live())
+    editor?.select(Number(select.dataset.index), select.value);
+});
 document.addEventListener("click", (e) => {
   const b = (e.target as Element).closest("button");
   if (b?.dataset.cmd) void handle(b.dataset.cmd, b.dataset.value || "");
@@ -382,6 +455,10 @@ document.addEventListener("keydown", (e) => {
     !game.hidden &&
     !dialogBox.open &&
     !running &&
+    !(
+      e.target instanceof Element &&
+      e.target.closest("textarea, input, select, [contenteditable]")
+    ) &&
     ["ArrowLeft", "ArrowRight"].includes(e.key)
   ) {
     e.preventDefault();

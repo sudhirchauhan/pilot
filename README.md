@@ -2,7 +2,7 @@
 
 Children explore a Ramayana-inspired city, help its residents and see how a sequence of instructions changes the world. The proposed pilot supports ages 6–16 and requires a live connection throughout play.
 
-**Status** — The M1 web pilot includes five connected districts, visual block programs, local checkpoints and two animated art packs. Text editors are planned for M2.
+**Status** — The M2 web pilot includes Blocks, Forgiving and restricted Python across five connected districts, with local checkpoints and two animated art packs.
 
 - [Project plan and next task](PROJECT.md)
 - [Episode guide, draft v0.5](PRD.md)
@@ -61,6 +61,37 @@ The build simulates solutions for the complete finite set of authored variants b
 4. In the courtyard, save a gift and meet Rama or skip dialogue in either order. Select **Finish** to celebrate. Home and the journal remain available.
 
 Changes commit one instruction at a time to IndexedDB. The guest save is specific to the browser and origin. Existing M0 guest data on the same origin is imported once without assuming program evidence. A separate deployment has a separate save. Closing the tab or losing the service stops execution. After a connection failure choose **Retry → Resume** and restart the remaining instructions yourself. A fresh offline visit requires the browser to load the site first.
+
+## Write the same program three ways
+
+Choose **Program** at a district object. Start in **Blocks**, change values with the menus and turn on **Show Python** to see the matching calls. In **Forgiving**, review the proposed interpretation and explicitly accept or edit each repair. **Python** requires exact calls. Open **Commands** for the available values. Each example in the table is a separate line.
+
+| Object | Forgiving | Python |
+| --- | --- | --- |
+| Visitor board | `print Namaste, Ayodhya!` | `print("Namaste, Ayodhya!")` |
+| Flower bed | `plant yellow`, `replace with red` | `place_flower("yellow")`, `replace_flower("red")` |
+| Flower bed or water cart | `move forward 2`, `move back` | `move_forward(2)`, `move_back()` |
+| Order board | `pick up rice`, `go to grain stall`, `deliver` | `pick_up("rice")`, `go_to("grain_stall")`, `deliver()` |
+| Water cart | `water tree`, `via well`, `to tree 2` | `water_tree()`, `via_well()`, `to_tree(2)` |
+| Creation table | `light lamp` or `add white` | `light_next_lamp()` or `add_flower("white")` |
+
+For a three-tree garden with an open path, start at tree 1 and try this Python program.
+
+```python
+# Stop beside the last tree.
+for i in range(2):
+    water_tree()
+    move_forward()
+water_tree()
+```
+
+In Forgiving, use `repeat 2:` with indented commands. Both modes accept comments and one level of counted loops. Use positive integers, spaces for indentation, and the listed greetings and values. The loop counter cannot be referenced in commands. An isolated browser worker parses this small language into M1 actions. It never runs the text as JavaScript or general Python. Imports, attribute access, arbitrary expressions, file operations and network calls are unavailable. Each check allows 8 KiB of UTF-8 input, 50 total loop iterations and 100 actions after expansion. Each movement step counts. A stalled worker stops after 5 seconds of startup or 250 ms of checking. These limits exclude animation and pauses.
+
+**Preview** simulates a copy. **Step** commits one action and **Run** continues until completion, Stop, Pause or a blocked step. Settings includes Slow programs. After a pause, choose Resume and then Run or Step. A failed step keeps earlier work. If a changed route blocks the cart at tree 1, inspect the highlighted line and try the well or restore the path.
+
+Drafts stay in this browser. M1 checkpoints open at the saved step. Switching modes expands repeats in Blocks and preserves the original text. If two versions differ, choose which to use. **More → Restore previous text** recovers the last replaced text after conversion. Changing a completed step requires a choice before continuing. A new program starts from the current scene. **More → Reset activity** clears that district's draft and restarts the activity while keeping stamps, saved creations and other districts intact.
+
+To repeat only the M2 tests after building, run `npx vitest run game/tests/language.test.ts` or `npm run e2e -- --grep M2`. The simulation suite compares editor results for edition 1, seeds 0–2, and each combination of the three practice events, U0–U2 and three modes.
 
 ## Art
 

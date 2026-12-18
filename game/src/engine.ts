@@ -436,12 +436,13 @@ export function dispatch(before: World, input: Action): Result {
 }
 
 /** Preview shares live validation but never publishes its scratch checkpoint. */
-export function preview(w: World) {
+export function preview(w: World, onFailure?: (r: Result, pc: number) => void) {
   if (w.place === "home") return "";
   let next = w;
   const lines: string[] = [];
   do {
     const r = dispatch(next, ["step"]);
+    if (r.reason) onFailure?.(r, next.programs[w.place].pc);
     lines.push(r.message);
     next = r.world;
     if (r.reason) break;

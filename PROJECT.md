@@ -1,6 +1,6 @@
 # Explore Ayodhya · Project plan
 
-**Current state** — M1 web pilot implemented against [PRD v0.5](PRD.md). Online-only play is required. Independent art and cultural review, device profiling and playtests are pending.
+**Current state** — M2 web pilot implemented against [PRD v0.5](PRD.md). Online-only play is required. Independent art and cultural review, device profiling and playtests are pending.
 
 ## Product review
 
@@ -44,11 +44,13 @@ The connection check enforces the intended browser experience. It cannot prevent
 
 **Verified locally** — [Setup and commands](README.md) cover deterministic goals and recoveries, service failure, explicit resume, guest reload and the three B08 routes through Finish. The builder path runs with the alternate pack and verifies a single flower receipt and copied design. This is engineering evidence, not user testing.
 
-**Next task** — Keep the block trace as the reference when implementing M2. Schedule independent artwork and cultural review before pilot sessions.
-
 ### M2 · Equivalent programming modes
 
-Add forgiving input with visible repairs and restricted Python with line hints. Compare canonical traces and final state across all editors. Test malformed input, blocked paths, budget exhaustion, isolation and reset. Run the event matrix across all levels and editors (UC-01–10).
+**Implemented** — Blocks with editable parameters and an optional Python view, Forgiving with confirmed repairs, and restricted Python with line and iteration feedback. All three use the same action dispatcher. The worker accepts only the [documented language](README.md#write-the-same-program-three-ways). Raw drafts are stored separately from the guest checkpoint. Changing an already executed step requires a deliberate choice.
+
+**Verification** — Edition 1 uses seeds 0–2. The [editor tests](game/tests/language.test.ts) compare action lists, events, previews and final states, including 81 editor, level, change and seed combinations. The [browser journeys](tests/e2e/episode.spec.ts) cover draft recovery, M1 saves, a conflicting tab write, worker timeout, mobile controls and editing after a blocked path. Physical keyboards, on-screen keyboards and screen readers on the target tablets still need device review.
+
+**Next task** — Agree on baseline devices and reviewers for M3. Check accessibility, art, cultural context and comprehension with the reviewers before supervised pilot sessions.
 
 ### M3 · Inclusive pilot
 
