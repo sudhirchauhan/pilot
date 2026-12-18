@@ -64,3 +64,21 @@ class TurnTests(SimpleTestCase):
             response = client.post("/turn/", data, headers=headers)
             self.assertEqual(response.json(), {"draft": "Where are the flowers?"})
             self.assertEqual(post.call_count, 1)
+
+    def test_turn_context(self):
+        """Only trusted scene vocabulary may enter the classifier instructions."""
+        from unittest.mock import patch
+        from . import services
+
+        cache.clear()
+        data = {"locale": "hi", "scene": "Malati", "text": "कितने फूल?",
+                "activity": "bloom", "milestone": "one"}
+        with patch.object(services, "enabled", return_value=True), patch.object(services, "_post") as post:
+            post.return_value = {"choices": [{"message": {"content": "help"}}]}
+            headers = {"X-Voice-Consent": "yes"}
+            response = self.client.post("/turn/", data, headers=headers)
+            self.assertEqual(response.json()["intent"], "help")
+            self.assertIn(b"scene fact: bloom", post.call_args.args[1])
+            data["activity"] = "change_rules"
+            self.assertEqual(self.client.post("/turn/", data, headers=headers).status_code, 400)
+            post.assert_called_once()

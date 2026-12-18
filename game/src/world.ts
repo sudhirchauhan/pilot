@@ -1,5 +1,11 @@
+import { speaking } from "./voice";
+import "@babylonjs/core/Culling/ray";
+import { equipment } from "./interaction";
+import { flowerX, treeZ, siteX } from "./space";
+import { Texture } from "@babylonjs/core/Materials/Textures/texture";
+import { rig } from "./rig";
 import { gate } from "./gate";
-import { resident, palm } from "./resident";
+import { resident } from "./resident";
 import { Sculpt, palette } from "./sculpt";
 import "@babylonjs/core/Materials/standardMaterial";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
@@ -15,7 +21,7 @@ import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { Scene } from "@babylonjs/core/scene";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import places from "../content/places.json";
-import { State, goal, order } from "./game";
+import { State, goal } from "./game";
 
 export function world(
   canvas: HTMLCanvasElement,
@@ -42,6 +48,21 @@ export function world(
     dark = "#753c34",
     green = "#327457",
     blue = "#19737d";
+  const materials = new Map<string, StandardMaterial>();
+  function finish(name: string, u: number, v: number, tint: string) {
+    const key = [name, u, v, tint].join(":");
+    if (!materials.has(key)) {
+      const mat = new StandardMaterial(key, scene);
+      const map = new Texture("/static/avenue/" + name + ".jpg", scene);
+      map.uScale = u;
+      map.vScale = v;
+      mat.diffuseTexture = map;
+      mat.diffuseColor = Color3.FromHexString(tint).scale(1.3);
+      mat.specularColor = Color3.Black();
+      materials.set(key, mat);
+    }
+    return materials.get(key)!;
+  }
   const mats = new Map<string, StandardMaterial>();
   function shape(
     x: number,
@@ -69,11 +90,32 @@ export function world(
       mats.set(c, mat);
     }
     m.material = mats.get(c)!;
+    if (c === sandstone)
+      m.material = finish(
+        "sandstone_blocks_05",
+        Math.max(1, w / 2),
+        Math.max(0.4, h / 2),
+        "#ffba8c",
+      );
+    if (c === cream && round !== 1)
+      m.material = finish(
+        "clay_plaster",
+        Math.max(1, w / 3),
+        Math.max(1, h / 3),
+        "#ffe0a8",
+      );
+    if (c === dark && round === 2)
+      m.material = finish("bark_brown_01", 1, 2, "#ffddbb");
     if (parent) m.parent = parent;
     return m;
   }
   shape(0, -0.12, 16, 40, 0.22, 62, "#adad66");
-  shape(0, -0.05, 16, 7, 0.1, 60, "#e4b77d");
+  shape(0, -0.05, 16, 7, 0.1, 60, "#e4b77d").material = finish(
+    "patterned_paving",
+    17,
+    2,
+    "#ffedcf",
+  );
 
   function tower(x: number, z: number, h: number) {
     shape(x, h / 2, z, 3, h, 3, sandstone);
@@ -137,64 +179,74 @@ export function world(
     const root = new TransformNode("resident", scene);
     root.position.set(+x, 0, +z);
     actors.push(root);
-    actorsUpdate.push(resident(root, surface, pack, i));
+    const fallback = new TransformNode("standby", scene);
+    fallback.parent = root;
+    const slot = actorsUpdate.length;
+    const placeholder = resident(fallback, surface, pack, i);
+    actorsUpdate.push((state, dt, reduced, speaking) =>
+      placeholder(
+        {
+          ...state,
+          x: state.x - root.position.x,
+          z: state.z - root.position.z,
+        },
+        dt,
+        reduced,
+        speaking,
+      ),
+    );
+    if (i < 2)
+      void rig(root, pack.models[i], i)
+        .then((animate) => {
+          fallback.dispose();
+          root.setEnabled(true);
+          actorsUpdate[slot] = animate;
+          canvas.dataset["rig" + i] = pack.models[i];
+        })
+        .catch(() => {
+          canvas.dataset["rig" + i] = "fallback";
+        });
     shadows.push(shape(+x, 0.019, +z, 0.82, 0.012, 0.55, "#a07151", 1));
   }
-  const wrist = new TransformNode("reach", scene);
-  wrist.parent = camera;
-  const hand = new Sculpt();
-  palm(hand, pack.skin, 1);
-  hand.profile(0, 0, 0, pack.sleeve, [
-    [0, 0.033],
-    [0.05, 0.044],
-    [0.36, 0.07],
-  ]);
-  hand.oval(0, 0.035, 0, 0.047, 0.013, 0.047, pack.trim);
-  hand.build("hand", wrist, surface);
-  wrist.rotation.x = -1.29;
-  wrist.rotation.z = -0.18;
-  let last = "",
-    reach = 1;
+  const tools = equipment(camera, surface, pack, s);
+  shape(1.7, 0.27, 12, 0.74, 0.54, 0.74, dark);
   const barrier = shape(0.88, 0.6, 20.4, 1.1, 1.2, 0.25, dark);
   const counter = shape(-2.7, 0.3, 16, 2, 0.6, 2, dark);
   const canopy = shape(-2.7, 2.5, 16, 2, 0.18, 2, blue);
   shape(-1.7, 0.25, 5.9, 2, 0.5, 0.8, dark);
   const blooms = Array.from({ length: goal(s).flowers }, (_, i) =>
-    ["#ffcc10", "#da3031", "#ffffff"].map((c) =>
-      shape(
-        -2.4 + (i * 1.6) / (goal(s).flowers - 1),
-        0.62,
+    ["#ffcc10", "#da3031", "#ffffff"].map((c) => {
+      const bloom = new Sculpt();
+      for (let n = 0; n < 9; n++) {
+        const a = (n * Math.PI * 2) / 9;
+        bloom.oval(
+          0.081 * Math.cos(a),
+          0.01,
+          0.081 * Math.sin(a),
+          0.055,
+          0.058,
+          0.055,
+          c,
+        );
+      }
+      bloom.oval(0, 0.04, 0, 0.065, 0.055, 0.065, "#df7921");
+      bloom.profile(0, 0, 0, green, [
+        [-0.18, 0.011],
+        [0, 0.011],
+      ]);
+      return bloom.build(
+        "bloom",
+        new TransformNode("flower", scene),
+        surface,
+        flowerX(s, i),
+        0.69,
         5.9,
-        0.41,
-        0.4,
-        0.41,
-        c,
-        1,
-      ),
-    ),
+      );
+    }),
   );
-  const rice = shape(1.7, 0.45, 12, 0.9, 0.9, 0.9, cream, 2);
   const trees = Array.from({ length: goal(s).trees }, (_, i) => {
-    shape(
-      2.5,
-      0.6,
-      20 + (i * 2) / (goal(s).trees - 1),
-      0.15,
-      1.2,
-      0.15,
-      dark,
-      2,
-    );
-    return shape(
-      2.5,
-      1.3,
-      20 + (i * 2) / (goal(s).trees - 1),
-      0.9,
-      1,
-      0.9,
-      green,
-      1,
-    );
+    shape(2.5, 0.6, treeZ(s, i), 0.15, 1.2, 0.15, dark, 2);
+    return shape(2.5, 1.3, treeZ(s, i), 0.9, 1, 0.9, green, 1);
   });
   for (const i of [5, 6, 8])
     shape(+places[i][2], 0.45, +places[i][3], 1, 0.9, 1, sandstone);
@@ -219,23 +271,18 @@ export function world(
       swing(clock);
     }
     for (const animate of actorsUpdate)
-      animate(s, dt, reduced.matches, !!window.speechSynthesis?.speaking);
-    const signature = [s.rice, s.water, s.bed.length, s.lamp].join(":");
-    if (last && signature !== last && !reduced.matches) reach = 0;
-    last = signature;
-    reach = Math.min(1, reach + dt * 1.6);
-    const extend = Math.sin(reach * Math.PI);
-    wrist.position.set(0.155, -0.33 + extend * 0.22, 0.33 + extend * 0.18);
-    wrist.setEnabled(reach < 1);
+      animate(s, dt, reduced.matches, speaking());
+    tools.tick(dt, reduced.matches);
     blooms.forEach((row, i) =>
-      row.forEach((m, j) =>
-        m.setEnabled(s.bed[i] === ["yellow", "red", "white"][j]),
-      ),
+      row.forEach((m, j) => {
+        const visible = s.bed[i] === ["yellow", "red", "white"][j];
+        m.setEnabled(visible);
+        if (visible)
+          m.position.copyFrom(
+            tools.placement(i, new Vector3(flowerX(s, i), 0.69, 5.9)),
+          );
+      }),
     );
-    rice.setEnabled(s.rice % 2 === 0);
-    rice.material = mats.get(order(s) === "mango" ? gold : cream)!;
-    rice.position.z = !order(s) ? 16 : 12;
-    rice.position.x = !order(s) ? direction * 2.65 : 1.7;
     trees.forEach((m, i) => (m.scaling.y = i < s.water ? 1.8 : 1));
     lamp.setEnabled(s.lamp);
     scene.render();
@@ -262,4 +309,19 @@ export function world(
     }
   });
   window.addEventListener("resize", () => engine.resize());
+  return {
+    play: tools.play,
+    hit: (x: number, y: number, i: number) => {
+      if (i < 0) return false;
+      const pick = scene.pick(x, y);
+      const point = pick.pickedPoint;
+      if (!point || pick.distance > 3.25 || point.y < 0.05) return false;
+      const [, , , z] = places[i];
+      const within = (cx: number, cz: number, r: number) =>
+        Math.hypot(point.x - cx, point.z - cz) < r;
+      if (i === 1 && within(-1.7, 5.9, 1.1)) return true;
+      if (i === 4) return point.x > 1.95 && Math.abs(point.z - 21) < 1.6;
+      return within(siteX(s, i), +z, 0.78);
+    },
+  };
 }

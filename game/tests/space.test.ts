@@ -1,0 +1,33 @@
+import { test, expect } from "vitest";
+import { contact, move, blocked } from "../src/space";
+import { fresh, act, commands } from "../src/game";
+test("walking slides alongside the bed, respects the gate, and can take the west route", () => {
+  const s = fresh();
+  move(s, 2.3, 0);
+  move(s, 0, 10);
+  expect(s.z).toBeLessThan(-2);
+  move(s, -2.3, 0);
+  move(s, 0, 8 - s.z);
+  expect(s.z).toBeCloseTo(8);
+  expect(blocked(s, -1, 5.9)).toBe(true);
+  s.changed.push(4);
+  move(s, 1, 0);
+  move(s, 0, 14);
+  expect(s.z).toBeLessThan(20.1);
+  move(s, -1.5, 0);
+  move(s, 0, 2);
+  expect(s.z).toBeGreaterThan(21.5);
+});
+test("use committed slot, route change and order identity to choose contact points", () => {
+  const s = fresh(1);
+  act(s, 1, commands[1], true);
+  expect(contact(s, commands[1])).toEqual([-2.4, 0.69, 5.9]);
+  s.changed.push(3);
+  s.x = 1;
+  act(s, 2, commands[4], false);
+  act(s, 3, commands[5], false);
+  expect(contact(s, commands[5])![0]).toBeGreaterThan(0);
+  act(s, 2, commands[8], false);
+  act(s, 6, commands[5], false);
+  expect(contact(s, commands[5])![2]).toBe(30);
+});

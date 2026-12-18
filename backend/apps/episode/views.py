@@ -69,7 +69,13 @@ def turn(request):
             return JsonResponse({"draft": services.transcribe(clip.read(), locale)})
         text = request.POST.get("text", "").strip()
         if not clip and 0 < len(text) <= 240:
-            return JsonResponse({"intent": services.classify(text, scene, locale)})
+            activity = request.POST.get("activity", "guard")
+            milestone = request.POST.get("milestone", "progress")
+            if activity not in {"guard", "plant", "shortage", "bloom", "market", "carried",
+                                "received", "mango", "invited", "participate"} or milestone not in {
+                                    "progress", "one", "code", "ready"}:
+                return JsonResponse({"detail": "Invalid context"}, status=400)
+            return JsonResponse({"intent": services.classify(text, scene, locale, activity, milestone)})
     except (OSError, KeyError, IndexError, TypeError, ValueError):
         return JsonResponse({"intent": "fallback"}, status=503)
     return JsonResponse({"detail": "Invalid turn"}, status=400)

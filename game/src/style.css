@@ -262,3 +262,40 @@ output {
     font-size: 2rem;
   }
 }
+#conversation {
+  width: min(94vw, 32rem);
+}
+#topics,
+#playback {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin: 0.65rem 0;
+  align-items: center;
+}
+#conversation button {
+  font-size: 0.92rem;
+  padding: 0.65rem 0.9rem;
+}
+#listen {
+  background: #ffcc74;
+  color: #352513;
+}
+#voiceStatus {
+  display: block;
+  letter-spacing: normal;
+  font-weight: 400;
+  margin: 1rem 0;
+}
+.locked::after {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  background: white;
+  box-shadow: 0 0 0 2px #122f32;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+}

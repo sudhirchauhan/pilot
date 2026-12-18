@@ -8,7 +8,11 @@
     "skin": "#ac5837",
     "license": "avenue-original",
     "wraps": 4,
-    "lampSides": 8
+    "lampSides": 8,
+    "models": [
+      "dawn-jayanta.glb",
+      "dawn-malati.glb"
+    ]
   },
   "lotus": {
     "guard": "#92334a",
@@ -19,6 +23,10 @@
     "skin": "#844029",
     "license": "avenue-original",
     "wraps": 3,
-    "lampSides": 16
+    "lampSides": 16,
+    "models": [
+      "lotus-jayanta.glb",
+      "lotus-malati.glb"
+    ]
   }
 }

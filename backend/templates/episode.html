@@ -56,7 +56,11 @@
       {% csrf_token %}
       <h2 id="speaker"></h2>
       <p id="reply" role="status"></p>
-      <button id="listen"></button>
+      <div id="topics"><button id="hello"></button><button id="help"></button><button id="progress"></button></div>
+      <div id="playback"><button id="listen"></button><button id="silence"></button>
+        <input type="range" id="volume" min="0" max="100" aria-label="Voice volume / आवाज़">
+      </div>
+      <small id="voiceStatus" role="status"></small>
       <section id="remote" hidden>
         <p><label><input id="consent" type="checkbox"><span id="notice"></span></label></p>
         <input id="question" maxlength="240" aria-label="Question / सवाल">

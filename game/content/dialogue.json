@@ -1,0 +1,18 @@
+{
+ "welcome":["Welcome to Ayodhya!","अयोध्या में आपका स्वागत है।"],
+ "guard":["Follow the avenue to Malati's flower bed. You can walk past me whenever you like.","आगे मालती की क्यारी है। आप जब चाहें आगे जा सकते हैं।"],
+ "plant":["Try planting flowers here. You can also give the helper a pattern using code.","यहाँ फूल लगाकर देखिए। आप कोड से भी सहायक को फूलों का क्रम बता सकते हैं।"],
+ "shortage":["There are red and white flowers today. Which would you like?","आज लाल और सफ़ेद फूल हैं। आपको कौन सा पसंद है?"],
+ "bloom":["Every space has a flower. Your design is saved.","हर जगह एक फूल है। आपकी सजावट सहेज ली गई है।"],
+ "market":["Bring a rice basket from the market to the blue stall.","बाज़ार से चावल की टोकरी नीली दुकान पर लाएँ।"],
+ "carried":["You have the rice. You can give it to me here.","चावल आपके पास हैं। आप मुझे यहाँ दे सकते हैं।"],
+ "received":["Thank you for bringing the rice!","चावल लाने के लिए धन्यवाद।"],
+ "mango":["Take the mangoes to Kalyani in the courtyard.","आम आँगन में कल्याणी के पास ले जाएँ।"],
+ "invited":["Welcome. You may greet me silently and light a lamp nearby.","स्वागत है। आप बिना बोले अभिवादन कर सकते हैं और पास में दीप जला सकते हैं।"],
+ "participate":["Help with two different activities. Try using code for at least one.","दो अलग कामों में मदद करें। कम से कम एक में कोड का प्रयोग करके देखें।"],
+ "progress":["You can help with flowers, deliveries or watering.","आप फूल लगाने, सामान पहुँचाने या पानी देने में मदद कर सकते हैं।"],
+ "one":["One activity is complete. You can choose another.","एक काम पूरा हो गया है। अब कोई दूसरा काम चुन सकते हैं।"],
+ "code":["You have completed two activities. Try planting a new pattern with code.","आपने दो काम पूरे किए हैं। अब कोड से फूलों का नया पैटर्न बनाकर देखिए।"],
+ "ready":["Your invitation is ready. Visit the courtyard when you like.","आपका निमंत्रण तैयार है। जब चाहें आँगन में आएँ।"],
+ "fallback":["I can talk about your visit. Ask me how to help.","हम आपकी यात्रा की बात कर सकते हैं। पूछिए कि कैसे मदद करें।"]
+}

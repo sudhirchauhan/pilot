@@ -36,7 +36,7 @@ LOCAL_DEV=1 .venv/bin/python -m django runserver 127.0.0.1:8000 --settings=backe
 
 Visit http://127.0.0.1:8000/ with WebGL and IndexedDB enabled. Rebuild after client edits. Local development serves static files via Django. Do not expose debug mode publicly.
 
-Walk forward with W or the up button. Drag or use left and right arrow keys to turn. Use E to interact and C to program. At Malati, run a flower command and plant the remaining flowers manually. Pick up rice, deliver it at the blue stall, then continue to the lamp, Rama and the ledger. Watering may substitute for either activity. Pause with Escape. Progress is stored in this browser.
+Walk forward with W or the up button. Drag or use the arrow keys to turn and look up or down. L toggles mouse capture on supporting browsers. Escape releases it. Click a nearby visible object or use the interaction button. Use E to interact and C to program. At Malati, run a flower command and plant the remaining flowers manually. Pick up rice, deliver it at the blue stall, then continue to the lamp, Rama and the ledger. Watering may substitute for either activity. Pause with Escape. Progress is stored in this browser.
 
 ## Verification
 
@@ -52,7 +52,7 @@ Set CHROMIUM to your Chromium binary. Playwright starts a separate development s
 
 ## Dialogue development
 
-Talk at a resident to read a local caption. Read aloud uses an installed local speech voice when available. Development only, for consenting adult testers with non-sensitive input, set YATRA_VOICE=1 and supply OPENAI_API_KEY in the Django process environment. Keep both unset for ordinary testing. The optional YATRA_MODEL defaults to gpt-4o-mini. Never commit provider credentials.
+Talk at a resident to read a local caption. Read aloud plays a bundled synthetic English or Hindi line. Select Hello, How can I help?, or My progress. Stop interrupts playback. These controls work with remote voice disabled. Development only, for consenting adult testers with non-sensitive input, set YATRA_VOICE=1 and supply OPENAI_API_KEY in the Django process environment. Keep both unset for ordinary testing. The optional YATRA_MODEL defaults to gpt-4o-mini. Never commit provider credentials.
 
 With explicit consent, Record sends up to eight seconds of WebM audio to OpenAI for transcription. Review the draft and press Send to classify the intent. A validated intent selects an authored response. These calls may incur charges. Closing a turn cancels local work but cannot recall already sent data. Do not enable this adapter for children until permission and retention controls have been reviewed.
 
@@ -72,4 +72,12 @@ Open `/` for Dawn or `/?pack=lotus` for Lotus. Both use the same visit checkpoin
 
 For local frame sampling add `?profile` or `?pack=lotus&profile`. Inspect the canvas data-fps and data-render-size attributes in browser developer tools. These report the previous two seconds of rendering, including startup in the first interval. Nothing is uploaded. Compare after warmup at the same viewport and resolution.
 
-The [art register](art/licenses/avenue-original.md) lists the procedural sources. Run `npm test` to validate both palettes and `npm run e2e -- --workers=1` after building to exercise the pack switch alongside the gameplay journeys.
+The [art register](art/licenses/avenue-original.md) lists original geometry and links to the surface rights record. See the [audio register](art/licenses/dialogue.md) for voice provenance. Run `npm test` to validate both palettes and `npm run e2e -- --workers=1` after building to exercise the pack switch alongside the gameplay journeys.
+
+### Rebuilding artwork and dialogue
+
+The release contains four GLBs, four CC0 surface textures and 32 synthetic clips under backend/static. The prebuild check rejects missing or changed registered files and incomplete character rigs. No Blender, voice keys or synthesis software are needed to launch the game.
+
+- Use `npm run art` to regenerate the two guard and two gardener rigs. The GLB nodes use metres. Moving parts rotate around rigid joints. Greet, offer and idle animate both shoulders and elbows. Head, eye and mouth nodes remain available to the runtime.
+- To regenerate the dialogue on Linux, install FFmpeg and `espeakng-loader==0.2.4` in a development environment and run `python art/tools/speech.py` with that environment active.
+- Review any changed assets and their source records. Only then run `python art/tools/register.py` followed by `npm run build` and inspect the manifest diff. Never regenerate checksums as part of deployment.

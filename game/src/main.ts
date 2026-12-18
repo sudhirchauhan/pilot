@@ -1,3 +1,4 @@
+import { move, siteX, blocked } from "./space";
 import { talk, closeTurn, conversation } from "./voice";
 import "./style.css";
 import {
@@ -23,12 +24,15 @@ const start = el<HTMLButtonElement>("start"),
   block = el<HTMLSelectElement>("block"),
   canvas = el<HTMLCanvasElement>("world");
 const visit = Number(new URLSearchParams(location.search).get("visit"));
+let view: ReturnType<typeof world>;
 const s = fresh([2, 3].includes(visit) ? visit - 1 : 0);
 const slot = "v" + (s.visit + 1);
 const route = el<HTMLSelectElement>("visit");
 route.selectedIndex = s.visit;
 route.onchange = () => {
-  location.search = "?visit=" + (route.selectedIndex + 1);
+  const params = new URLSearchParams(location.search);
+  params.set("visit", String(route.selectedIndex + 1));
+  location.search = params.toString();
 };
 const t = (a: string, b: string) => (s.hi ? b : a);
 let db: IDBDatabase,
@@ -53,6 +57,7 @@ function stop() {
   timer = 0;
 }
 function pause(message = "") {
+  if (document.pointerLockElement) document.exitPointerLock();
   closeTurn();
   book.close();
   live = false;
@@ -271,11 +276,14 @@ function use() {
     return;
   }
   if (at === 0) {
+    view.play("namaste");
     el("caption").textContent = goal(s).gate[Number(s.hi)];
     return;
   }
   try {
-    act(s, at, at === 7 || at === 8 ? "" : command(), false);
+    const action = at === 7 || at === 8 ? "" : command();
+    act(s, at, action, false);
+    view.play(action);
     save();
     show();
     el("caption").textContent =
@@ -297,6 +305,7 @@ function openCode() {
   s.draft = s.drafts[at] ?? command();
   draft.value = s.draft;
   el("result").textContent = "";
+  if (document.pointerLockElement) document.exitPointerLock();
   editor.showModal();
 }
 function execute(preview = false) {
@@ -326,6 +335,7 @@ function execute(preview = false) {
     }
     if (index >= lines.length) index = 0;
     const output = act(s, at, lines[index], true);
+    view.play(lines[index]);
     index++;
     save();
     show();
@@ -419,24 +429,15 @@ function frame(dt: number) {
   const forward = held("w") - held("s"),
     side = held("d") - held("a"),
     speed = (dt * 3.6) / Math.max(1, Math.hypot(forward, side));
-  const z = s.z + speed * (forward * Math.cos(s.yaw) - side * Math.sin(s.yaw));
-  s.z = Math.min(41, Math.max(-9, z));
-  s.x = Math.min(
-    1.22,
-    Math.max(
-      -1.22,
-      s.x + speed * (forward * Math.sin(s.yaw) + side * Math.cos(s.yaw)),
-    ),
+  move(
+    s,
+    speed * (forward * Math.sin(s.yaw) + side * Math.cos(s.yaw)),
+    speed * (forward * Math.cos(s.yaw) - side * Math.sin(s.yaw)),
   );
-  if (s.changed.includes(4) && s.z > 19.9 && s.z < 20.9 && s.x > 0.15)
-    s.x = 0.15;
   const next = places.findIndex((p, i) =>
     i === 4 && s.changed.includes(4)
       ? Math.abs(s.z - 21) < 1.6
-      : Math.hypot(
-          (i === 3 && s.changed.includes(3) ? 1.7 : +p[2]) - s.x,
-          +p[3] - s.z,
-        ) < 2.54,
+      : Math.hypot(siteX(s, i) - s.x, +p[3] - s.z) < 2.54,
   );
   if (next !== at) {
     at = next;
@@ -459,7 +460,8 @@ async function boot() {
     req.onerror = () => reject(req.error);
   });
   if (stored?.v === 1) Object.assign(s, stored);
-  world(canvas, s, frame);
+  if (blocked(s, s.x, s.z)) s.x = 0;
+  view = world(canvas, s, frame);
   labels();
   start.disabled = false;
   level.onchange = () => {
@@ -540,6 +542,13 @@ async function boot() {
     const k = e.key.toLowerCase();
     keys.add(k);
     if (e.repeat) return;
+    if (k === "l" && canvas.requestPointerLock) {
+      if (document.pointerLockElement) document.exitPointerLock();
+      else
+        Promise.resolve(canvas.requestPointerLock()).catch(() => {
+          el("caption").textContent = t("Drag to look", "देखने के लिए खींचें");
+        });
+    }
     if (k === "e") use();
     if (k === "c") openCode();
     if (k === "escape") pause();
@@ -562,12 +571,18 @@ async function boot() {
     last = 0,
     drag = 0;
   canvas.onpointerdown = (e) => {
+    if (document.pointerLockElement === canvas) return;
     canvas.setPointerCapture(e.pointerId);
     last = e.clientX;
     lastY = e.clientY;
     drag = 0;
   };
   canvas.onpointermove = (e) => {
+    if (ready() && document.pointerLockElement === canvas) {
+      s.pitch = Math.max(-1, Math.min(1, s.pitch + e.movementY * 0.003));
+      s.yaw += e.movementX * 0.003;
+      return;
+    }
     if (ready() && canvas.hasPointerCapture(e.pointerId)) {
       s.pitch = Math.max(
         -1,
@@ -580,8 +595,17 @@ async function boot() {
       last = e.clientX;
     }
   };
-  canvas.onpointerup = () => {
-    if (drag < 5) use();
+  canvas.onpointerup = (e) => {
+    if (document.pointerLockElement === canvas) {
+      if (view.hit(canvas.clientWidth / 2, canvas.clientHeight / 2, at)) use();
+    } else if (drag < 5 && view.hit(e.offsetX, e.offsetY, at)) use();
+  };
+  document.onpointerlockchange = () => {
+    keys.clear();
+    document.body.classList.toggle(
+      "locked",
+      document.pointerLockElement === canvas,
+    );
   };
   window.onoffline = offline;
   window.onblur = () => {

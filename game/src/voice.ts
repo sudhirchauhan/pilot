@@ -1,5 +1,6 @@
+import phrases from "../content/dialogue.json";
 import places from "../content/places.json";
-import { State, invited, goal } from "./game";
+import { State, invited, goal, order } from "./game";
 const get = (id: string) => document.getElementById(id) as HTMLInputElement;
 export const conversation =
   document.querySelector<HTMLDialogElement>("#conversation")!;
@@ -8,6 +9,15 @@ const consent = get("consent"),
   record = get("record"),
   send = get("send"),
   reply = get("reply");
+const audio = new Audio();
+function quiet() {
+  audio.pause();
+  audio.currentTime = 0;
+  window.speechSynthesis?.cancel();
+}
+export function speaking() {
+  return !audio.paused || !!window.speechSynthesis?.speaking;
+}
 let recorder: MediaRecorder | undefined,
   abort: AbortController | undefined,
   generation = 0,
@@ -22,7 +32,7 @@ function cancel() {
   generation++;
   abort?.abort();
   release();
-  window.speechSynthesis?.cancel();
+  quiet();
   question.value = "";
   consent.checked = false;
 }
@@ -36,68 +46,75 @@ export function talk(at: number, s: State, ready: () => boolean) {
   const t = (a: string, b: string) => (s.hi ? b : a);
   const actor = places[at];
   const locale = t("en", "hi");
-  const hint =
-    at === 0
-      ? goal(s).gate[Number(s.hi)]
-      : at === 1
-        ? t("Plant flowers", "फूल लगाएँ") +
-          " · " +
-          s.bed.length +
-          "/" +
-          goal(s).flowers
-        : String(actor[4 + Number(s.hi)]);
-  const progress =
-    t("Flowers", "फूल") +
-    " " +
-    s.bed.length +
-    "/" +
-    goal(s).flowers +
-    " · " +
-    t("Delivery", "वितरण") +
-    " " +
-    s.rice +
-    "/" +
-    goal(s).orders.length * 2 +
-    " · " +
-    t("Trees", "पेड़") +
-    " " +
-    s.water +
-    "/" +
-    goal(s).trees;
-  const lines = {
-    welcome: t("Welcome to Ayodhya!", "अयोध्या में स्वागत है!"),
+  const completed = [
+    s.bed.length === goal(s).flowers,
+    s.rice === 2 * goal(s).orders.length,
+    s.water === goal(s).trees,
+  ].filter(Boolean).length;
+  const topics = {
+    welcome: "welcome",
     help:
-      at === 7 && invited(s)
-        ? t("You are invited.", "आप आमंत्रित हैं।")
-        : at === 1 && s.changed.includes(1)
-          ? t("Choose red or white.", "लाल या सफ़ेद चुनें।")
-          : at === 3 && s.rice >= 2
-            ? t("Rice delivered.", "चावल मिल गए।")
-            : hint,
-    progress,
-    fallback:
-      t("I can help with this visit. ", "मैं इस यात्रा में मदद कर सकता हूँ। ") +
-      progress,
+      at === 0
+        ? "guard"
+        : at === 1
+          ? s.bed.length === goal(s).flowers
+            ? "bloom"
+            : s.changed.includes(1)
+              ? "shortage"
+              : "plant"
+          : at === 3
+            ? order(s) === "mango"
+              ? "mango"
+              : s.rice % 2
+                ? "carried"
+                : s.rice
+                  ? "received"
+                  : "market"
+            : invited(s)
+              ? "invited"
+              : "participate",
+    progress: invited(s)
+      ? "ready"
+      : (["progress", "one", "code", "code"] as const)[completed],
+    fallback: "fallback",
+  } as const;
+  let phrase: keyof typeof phrases = topics.help;
+  const volume = get("volume");
+  const status = get("voiceStatus");
+  volume.value = localStorage.getItem("voiceVolume") ?? "85";
+  audio.volume = Number(volume.value) / 100;
+  volume.oninput = () => {
+    audio.volume = Number(volume.value) / 100;
+    localStorage.setItem("voiceVolume", volume.value);
   };
+  function select(intent: keyof typeof topics) {
+    quiet();
+    phrase = topics[intent];
+    reply.textContent = phrases[phrase][Number(s.hi)];
+    status.textContent = t(
+      "Synthetic voice · audio stays on this device",
+      "कृत्रिम आवाज़ · ऑडियो इसी उपकरण पर चलता है",
+    );
+  }
   get("speaker").textContent = String(actor[Number(s.hi)]);
-  reply.textContent = lines.help;
+  select("help");
+  get("hello").textContent = t("Hello", "नमस्ते");
+  get("help").textContent = t("How can I help?", "कैसे मदद करूँ?");
+  get("progress").textContent = t("My progress", "मेरी प्रगति");
+  get("hello").onclick = () => select("welcome");
+  get("help").onclick = () => select("help");
+  get("progress").onclick = () => select("progress");
+  get("silence").textContent = t("Stop", "रोकें");
+  get("silence").onclick = quiet;
   const listen = get("listen");
   listen.textContent = t("Read aloud", "सुनें");
-  listen.hidden = !window.speechSynthesis;
   listen.onclick = () => {
-    const voice = speechSynthesis
-      .getVoices()
-      .find((v) => v.localService && v.lang.startsWith(locale));
-    if (!voice) {
-      reply.textContent =
-        t("No local voice. ", "स्थानीय आवाज़ उपलब्ध नहीं है। ") + lines.help;
-      return;
-    }
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(reply.textContent!);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-    speechSynthesis.speak(utterance);
+    quiet();
+    audio.src = "/static/speech/" + locale + "-" + phrase + ".mp3";
+    audio.play().catch((e) => {
+      if (e.name !== "AbortError")
+        status.textContent = t("Audio unavailable.", "आवाज़ उपलब्ध नहीं है।");
+    });
   };
   get("remote").hidden = conversation.dataset.enabled !== "yes";
   get("notice").textContent = t(
@@ -123,12 +140,15 @@ export function talk(at: number, s: State, ready: () => boolean) {
     const data = new FormData();
     data.set("scene", String(actor[0]));
     data.set("locale", locale);
+    data.set("milestone", topics.progress);
+    data.set("activity", topics.help);
     if (clip) data.set("clip", clip, "turn.webm");
     else if (question.value.trim()) data.set("text", question.value);
     else return;
     abort = new AbortController();
     record.disabled = send.disabled = true;
-    reply.textContent = t("Listening…", "सुन रहे हैं…");
+    quiet();
+    status.textContent = t("Processing…", "कृपया प्रतीक्षा करें…");
     const controller = abort;
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
@@ -148,16 +168,23 @@ export function talk(at: number, s: State, ready: () => boolean) {
       if (id !== generation || !conversation.open || !ready()) return;
       if (clip && typeof result.draft === "string") {
         question.value = result.draft;
-        reply.textContent = t(
+        status.textContent = t(
           "Check the words before sending.",
           "भेजने से पहले जाँचें।",
         );
-      } else
-        reply.textContent = Object.hasOwn(lines, result.intent)
-          ? lines[result.intent as keyof typeof lines]
-          : lines.fallback;
+      } else {
+        select(
+          typeof result.intent === "string" &&
+            Object.hasOwn(topics, result.intent)
+            ? (result.intent as keyof typeof topics)
+            : "fallback",
+        );
+      }
     } catch {
-      if (id === generation) reply.textContent = lines.fallback;
+      if (id === generation) {
+        select("help");
+        status.textContent = t("Using local dialogue.", "स्थानीय संवाद उपलब्ध हैं।");
+      }
     } finally {
       clearTimeout(timeout);
       if (id === generation) reset();
@@ -169,6 +196,7 @@ export function talk(at: number, s: State, ready: () => boolean) {
       release();
       return;
     }
+    quiet();
     const id = ++generation;
     record.disabled = send.disabled = true;
     try {
@@ -191,6 +219,15 @@ export function talk(at: number, s: State, ready: () => boolean) {
           void submit(new Blob(chunks, { type: "audio/webm" }));
         }
       };
+      stream.getAudioTracks().forEach(
+        (track) =>
+          (track.onended = () => {
+            if (id === generation) {
+              cancel();
+              reset();
+            }
+          }),
+      );
       recorder.start();
       record.textContent = t("● Stop and transcribe", "● रोकें और लिखें");
       record.disabled = false;
@@ -199,7 +236,11 @@ export function talk(at: number, s: State, ready: () => boolean) {
       if (id === generation) {
         release();
         reset();
-        reply.textContent = lines.help;
+        select("help");
+        status.textContent = t(
+          "Microphone unavailable. Type or use the topics.",
+          "माइक उपलब्ध नहीं है। लिखें या विषय चुनें।",
+        );
       }
     }
   };

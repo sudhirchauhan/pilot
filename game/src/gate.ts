@@ -184,28 +184,6 @@ export function gate(parent: TransformNode, mat: StandardMaterial, p: Palette) {
     );
   }
   m.oval(0, 5, -1.63, 0.37, 0.37, 0.075, gold, 0, 24);
-  // Paving blocks with inset joints and darker stone under the gateway.
-  for (let i = -20; i < 85; i++) {
-    for (let j = -3; j <= 3; j++) {
-      const x = j + 0.25 * (i % 2);
-      const shaded = Math.abs(i) < 4 || Math.abs(x) > 2.6;
-      const tone = Math.floor(rand() * 3);
-      m.profile(
-        x,
-        0,
-        i * 0.5,
-        shaded
-          ? ["#b8805e", "#bd8966", "#c18b66"][tone]
-          : ["#edc898", "#e7ba8b", "#ecc393"][tone],
-        [
-          [0, 0.706, 0.353],
-          [0.012, 0.689, 0.336],
-          [0.012, 0, 0],
-        ],
-        4,
-      );
-    }
-  }
   m.build("carved gateway", parent, mat).freezeWorldMatrix();
   const lamps = [-1, 1].map((side) => {
     const lamp = new Sculpt();

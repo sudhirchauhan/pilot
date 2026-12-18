@@ -1,0 +1,194 @@
+{
+  "avenue/bark_brown_01.jpg": {
+    "sha256": "4213441aebcb72b9911f5a860e9ce74a61a8f6ce3b9c23d1f204173e7e7f6066",
+    "register": "surfaces.md"
+  },
+  "avenue/clay_plaster.jpg": {
+    "sha256": "82e43c68bddebb55a18577ae3cb0d01c02c23f086d342a854ff8a174d9f4fd73",
+    "register": "surfaces.md"
+  },
+  "avenue/dawn-jayanta.glb": {
+    "sha256": "365024db749d155af09e00b2a7bde5e0b2c29309e04d836cf23b1db185af714c",
+    "register": "avenue-original.md"
+  },
+  "avenue/dawn-malati.glb": {
+    "sha256": "76a44c0d6840746779e521d47628a539ba96578dca3fc17fc21a9f27eb2487c7",
+    "register": "avenue-original.md"
+  },
+  "avenue/lotus-jayanta.glb": {
+    "sha256": "ed8b83dde4c808d062e5daf1a4499753dcc2cbee847fc36e849299c01f2fb418",
+    "register": "avenue-original.md"
+  },
+  "avenue/lotus-malati.glb": {
+    "sha256": "e6b37076bc752355bf0b26ef50efdc8571584a369abe132bc9c85ec0e721b460",
+    "register": "avenue-original.md"
+  },
+  "avenue/patterned_paving.jpg": {
+    "sha256": "c0c72a8b6223356fb9988ae0dcf35caeefa618b76abc792e647a37312faa3498",
+    "register": "surfaces.md"
+  },
+  "avenue/sandstone_blocks_05.jpg": {
+    "sha256": "d17c322d9e793ab9fc198948a34f2632595560471ff8714f2b0e052bc75c9ee3",
+    "register": "surfaces.md"
+  },
+  "speech/en-bloom.mp3": {
+    "sha256": "86caf3b3d7379c211de5693a64b92618c47762f1802070a9267b67f8182e02c9",
+    "register": "dialogue.md",
+    "line": "Every space has a flower. Your design is saved."
+  },
+  "speech/en-carried.mp3": {
+    "sha256": "18ca0bf8fca177b59c803140df9cdb1aab02f7ea06c543ec48a32bc1193e7960",
+    "register": "dialogue.md",
+    "line": "You have the rice. You can give it to me here."
+  },
+  "speech/en-code.mp3": {
+    "sha256": "acf48fb0fe6df23e6d9985d4869410b67c5a1989880fc92cb45e8b2cc16440f4",
+    "register": "dialogue.md",
+    "line": "You have completed two activities. Try planting a new pattern with code."
+  },
+  "speech/en-fallback.mp3": {
+    "sha256": "17c57e78a483d690d9fab6e5fb46e71e33c74d5c1c5faee8a14e5668c15a5b29",
+    "register": "dialogue.md",
+    "line": "I can talk about your visit. Ask me how to help."
+  },
+  "speech/en-guard.mp3": {
+    "sha256": "c8afae9cd994c645d0c082a82da10c3bf221a4c77a418d5a10f044b1870d8db7",
+    "register": "dialogue.md",
+    "line": "Follow the avenue to Malati's flower bed. You can walk past me whenever you like."
+  },
+  "speech/en-invited.mp3": {
+    "sha256": "538f52d93e224127f0d844ca688a2f07d03d6fe25e96602101c273e538f8952d",
+    "register": "dialogue.md",
+    "line": "Welcome. You may greet me silently and light a lamp nearby."
+  },
+  "speech/en-mango.mp3": {
+    "sha256": "42744dd315d32f1036e736a34a41488cd907c4fff47efba556c796e8b108aeb5",
+    "register": "dialogue.md",
+    "line": "Take the mangoes to Kalyani in the courtyard."
+  },
+  "speech/en-market.mp3": {
+    "sha256": "00607a60d2897f9fbd551833867b58f25b15ae0758acdf70f2157b2c844a226a",
+    "register": "dialogue.md",
+    "line": "Bring a rice basket from the market to the blue stall."
+  },
+  "speech/en-one.mp3": {
+    "sha256": "9dc4fd15d2fe9171d99b1eba5c50a1598d6cce99450acba8b09e297f8600a717",
+    "register": "dialogue.md",
+    "line": "One activity is complete. You can choose another."
+  },
+  "speech/en-participate.mp3": {
+    "sha256": "da0ce87233a5a3e3e8dda554ccaa13cf7259ccc3d232ce076d062a55673a12c5",
+    "register": "dialogue.md",
+    "line": "Help with two different activities. Try using code for at least one."
+  },
+  "speech/en-plant.mp3": {
+    "sha256": "5fe996627e2f80e3945dbddcda10477d9c2f7d5cfef9f6eea60338dfa73d9765",
+    "register": "dialogue.md",
+    "line": "Try planting flowers here. You can also give the helper a pattern using code."
+  },
+  "speech/en-progress.mp3": {
+    "sha256": "a1c0f1c123502646d6beb40dc6ca1e00815015c8172c6f22b6e9744531b2cfd7",
+    "register": "dialogue.md",
+    "line": "You can help with flowers, deliveries or watering."
+  },
+  "speech/en-ready.mp3": {
+    "sha256": "5162aff3780bc7b08f398c3f31a73ee8375d37112adcccee0659c4f4f64b8d4b",
+    "register": "dialogue.md",
+    "line": "Your invitation is ready. Visit the courtyard when you like."
+  },
+  "speech/en-received.mp3": {
+    "sha256": "6f7eddc1507333bfa36a9ac7fa64498d4f187a0f27b25fe516bd56cffee3a334",
+    "register": "dialogue.md",
+    "line": "Thank you for bringing the rice!"
+  },
+  "speech/en-shortage.mp3": {
+    "sha256": "d659127a02d6c4310970d7127253af19478fc7446a87a13bf92a06944b0682e8",
+    "register": "dialogue.md",
+    "line": "There are red and white flowers today. Which would you like?"
+  },
+  "speech/en-welcome.mp3": {
+    "sha256": "135fdadafa5a4eac5ca597af503ceea4c4b74ed12000b569b951e6a1bd99ce6c",
+    "register": "dialogue.md",
+    "line": "Welcome to Ayodhya!"
+  },
+  "speech/hi-bloom.mp3": {
+    "sha256": "2cfc0c4b31173cfd401611e7ab419a47389d53764cc42b5a60126662a2621676",
+    "register": "dialogue.md",
+    "line": "हर जगह एक फूल है। आपकी सजावट सहेज ली गई है।"
+  },
+  "speech/hi-carried.mp3": {
+    "sha256": "f7ec8be476d0f246a0eab00c2fd543b29c45a2a920d0c21bd5c007b986789ac7",
+    "register": "dialogue.md",
+    "line": "चावल आपके पास हैं। आप मुझे यहाँ दे सकते हैं।"
+  },
+  "speech/hi-code.mp3": {
+    "sha256": "f655bde0b857057d6e107d77a57437f382e4a4d0f9669434385cbf7062e2405b",
+    "register": "dialogue.md",
+    "line": "आपने दो काम पूरे किए हैं। अब कोड से फूलों का नया पैटर्न बनाकर देखिए।"
+  },
+  "speech/hi-fallback.mp3": {
+    "sha256": "8c96711db587509714dfa93a79a2a8fec77e38ce32ca868ff4e1fceab45ad644",
+    "register": "dialogue.md",
+    "line": "हम आपकी यात्रा की बात कर सकते हैं। पूछिए कि कैसे मदद करें।"
+  },
+  "speech/hi-guard.mp3": {
+    "sha256": "347f4b0e71f8f001146651dcd609c79d02a191f916408c386a2aef5c3f5374d4",
+    "register": "dialogue.md",
+    "line": "आगे मालती की क्यारी है। आप जब चाहें आगे जा सकते हैं।"
+  },
+  "speech/hi-invited.mp3": {
+    "sha256": "94d9b802bcb218e041a7f4a7f007cbeed725caacf206c4855b4f2eb06e5ac70f",
+    "register": "dialogue.md",
+    "line": "स्वागत है। आप बिना बोले अभिवादन कर सकते हैं और पास में दीप जला सकते हैं।"
+  },
+  "speech/hi-mango.mp3": {
+    "sha256": "dc4961781d2cf0a9e1e2c83c4958078ad626778197afd82fb53b598e9c267829",
+    "register": "dialogue.md",
+    "line": "आम आँगन में कल्याणी के पास ले जाएँ।"
+  },
+  "speech/hi-market.mp3": {
+    "sha256": "0e608c0f6539215699a5954ed7d47a9c5d4fbdb21a469b1617c8cd1853df15ab",
+    "register": "dialogue.md",
+    "line": "बाज़ार से चावल की टोकरी नीली दुकान पर लाएँ।"
+  },
+  "speech/hi-one.mp3": {
+    "sha256": "fd0fb0a36daee034d5f76698f8928b8472c771b79f781868a103abeb46bc31b4",
+    "register": "dialogue.md",
+    "line": "एक काम पूरा हो गया है। अब कोई दूसरा काम चुन सकते हैं।"
+  },
+  "speech/hi-participate.mp3": {
+    "sha256": "e339099058b8b136efbb400abe627274608045ed84bb129f6b5d4bf17944e0dd",
+    "register": "dialogue.md",
+    "line": "दो अलग कामों में मदद करें। कम से कम एक में कोड का प्रयोग करके देखें।"
+  },
+  "speech/hi-plant.mp3": {
+    "sha256": "ee4a3e41384347d44e9bd5eb4079dd26806780745bfa2ba600c160e0f5627afe",
+    "register": "dialogue.md",
+    "line": "यहाँ फूल लगाकर देखिए। आप कोड से भी सहायक को फूलों का क्रम बता सकते हैं।"
+  },
+  "speech/hi-progress.mp3": {
+    "sha256": "2d3efa51feb961df1c6b528f2be7209e6218e19eefc35bf8053b8d6bb92162d3",
+    "register": "dialogue.md",
+    "line": "आप फूल लगाने, सामान पहुँचाने या पानी देने में मदद कर सकते हैं।"
+  },
+  "speech/hi-ready.mp3": {
+    "sha256": "e4d33ff9bafe121d4217865e4ef84fe5018e9ef3f7fd15bc09779081742b1d07",
+    "register": "dialogue.md",
+    "line": "आपका निमंत्रण तैयार है। जब चाहें आँगन में आएँ।"
+  },
+  "speech/hi-received.mp3": {
+    "sha256": "2f873af49b79e006a0f0b7e4096023751e4c64418b4941d048e128208dec7a29",
+    "register": "dialogue.md",
+    "line": "चावल लाने के लिए धन्यवाद।"
+  },
+  "speech/hi-shortage.mp3": {
+    "sha256": "2654ec662a071d7f54efc28bbb8719a2ec5b525895533c1f2eb7be05b2d00be0",
+    "register": "dialogue.md",
+    "line": "आज लाल और सफ़ेद फूल हैं। आपको कौन सा पसंद है?"
+  },
+  "speech/hi-welcome.mp3": {
+    "sha256": "adbf8d82f00fad8dafdb3c5b10651d13fdfa06f56dfb190a6d7ca4b0bf026597",
+    "register": "dialogue.md",
+    "line": "अयोध्या में आपका स्वागत है।"
+  }
+}

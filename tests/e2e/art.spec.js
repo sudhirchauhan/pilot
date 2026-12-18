@@ -8,6 +8,14 @@ test("switch appearance without resetting the visit", async ({
   await page.goto("/?profile");
   await page.locator("#start").click();
   await expect(page.locator("#guide")).toBeVisible();
+  await expect(page.locator("#world")).toHaveAttribute(
+    "data-rig0",
+    "dawn-jayanta.glb",
+  );
+  await expect(page.locator("#world")).toHaveAttribute(
+    "data-rig1",
+    "dawn-malati.glb",
+  );
   await page.screenshot({ path: info.outputPath("gate.png") });
   await page.keyboard.down("w");
   await expect(page.locator("#caption")).toContainText("Jayanta", {
@@ -32,6 +40,10 @@ test("switch appearance without resetting the visit", async ({
   await page.goto("/?pack=lotus");
   await page.locator("#start").click();
   await expect(page.locator("#caption")).toContainText("Jayanta");
+  await expect(page.locator("#world")).toHaveAttribute(
+    "data-rig0",
+    "lotus-jayanta.glb",
+  );
   await page.screenshot({ path: info.outputPath("resident.png") });
   await page.keyboard.press("c");
   await expect(page.locator("#draft")).toHaveValue('print("Namaste")');

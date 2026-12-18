@@ -198,9 +198,16 @@ export function resident(
     ]);
     lower.oval(0, -0.216, 0, 0.039, 0.016, 0.039, gold);
     palm(hand, skin, a);
-    const shoulder = upper.build("shoulder", torso, mat, a * 0.213, 1.32, 0);
-    const elbow = lower.build("elbow", shoulder, mat, 0, -0.301, 0);
-    hand.build("palm", elbow, mat, 0, -0.256, 0);
+    const shoulder = upper.build(
+      "shoulder" + a,
+      torso,
+      mat,
+      a * 0.213,
+      1.32,
+      0,
+    );
+    const elbow = lower.build("elbow" + a, shoulder, mat, 0, -0.301, 0);
+    hand.build("palm" + a, elbow, mat, 0, -0.256, 0);
     return { shoulder, elbow, a };
   });
   let weight = 0,
