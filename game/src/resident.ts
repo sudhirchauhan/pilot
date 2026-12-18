@@ -1,0 +1,250 @@
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
+import { Sculpt, Palette } from "./sculpt";
+import { State } from "./game";
+
+/** Local palm axis points down from the wrist. */
+export function palm(model: Sculpt, skin: string, side: number) {
+  model.oval(0, -0.047, 0, 0.043, 0.063, 0.023, skin);
+  for (let i = 0; i < 4; i++)
+    model.oval(
+      (i - 1.5) * 0.019,
+      -0.111,
+      0.002,
+      0.0105,
+      [0.044, 0.05, 0.046, 0.036][i],
+      0.012,
+      skin,
+    );
+  model.oval(
+    -side * 0.043,
+    -0.053,
+    -0.008,
+    0.015,
+    0.042,
+    0.017,
+    skin,
+    -side * 0.43,
+  );
+}
+
+export function resident(
+  root: TransformNode,
+  mat: StandardMaterial,
+  p: Palette,
+  role: number,
+) {
+  const guard = role === 0,
+    gardener = role === 1;
+  const fabric = [p.guard, p.gardener, "", "#984223", "", "", "", "#ec9835"][
+    role
+  ];
+  const skin = gardener ? "#9b4d32" : "#b66542",
+    gold = p.trim,
+    ink = "#281722",
+    linen = "#ffe4ac";
+  const body = new Sculpt(),
+    face = new Sculpt(),
+    eyes = new Sculpt(),
+    mouth = new Sculpt();
+  for (const a of [-1, 1]) {
+    body.oval(0.105 * a, 0.065, -0.036, 0.066, 0.058, 0.135, "#5b2c1b");
+    body.profile(0.105 * a, 0, 0, skin, [
+      [0.07, 0.045],
+      [0.23, 0.055],
+      [0.48, 0.069],
+      [0.75, 0.085],
+    ]);
+  }
+  body.profile(
+    0,
+    0,
+    0,
+    gardener ? fabric : linen,
+    [
+      [0.13, 0.001],
+      [0.13, 0.22, 0.17],
+      [0.22, 0.206, 0.165],
+      [0.58, 0.182, 0.143],
+      [0.86, 0.174, 0.13],
+      [1, 0.135, 0.115],
+    ],
+    40,
+    0.065,
+  );
+  for (const y of [0.16, 0.205, 0.931])
+    body.profile(
+      0,
+      y,
+      0,
+      gold,
+      [
+        [0, y > 0.9 ? 0.178 : 0.227, y > 0.9 ? 0.14 : 0.175],
+        [0.017, y > 0.9 ? 0.178 : 0.227, y > 0.9 ? 0.14 : 0.175],
+      ],
+      40,
+      0.062,
+    );
+  body.profile(
+    0,
+    0,
+    0,
+    fabric,
+    [
+      [0.84, 0.188, 0.146],
+      [1.01, 0.147, 0.115],
+      [1.22, 0.204, 0.145],
+      [1.335, 0.225, 0.114],
+      [1.388, 0.105, 0.09],
+      [1.39, 0],
+    ],
+    32,
+    0.018,
+  );
+  body.profile(0, 0, 0, skin, [
+    [1.36, 0.078],
+    [1.56, 0.067],
+  ]);
+  body.oval(0, 1.156, -0.132, 0.058, 0.312, 0.024, p.sash, -0.64);
+  body.oval(0, 0.96, -0.135, 0.18, 0.044, 0.034, guard ? "#61291e" : p.sash);
+  body.oval(0, 0.96, -0.17, 0.04, 0.04, 0.014, gold);
+  for (let i = -8; i <= 8; i++)
+    body.oval(
+      i * 0.016,
+      1.26 + 0.00145 * i * i,
+      -0.157 + 0.00085 * i * i,
+      0.011,
+      0.012,
+      0.011,
+      gold,
+      0,
+      8,
+    );
+  const torso = body.build("costume", root, mat);
+  face.profile(
+    0,
+    0,
+    0,
+    skin,
+    [
+      [-0.056, 0.009, 0.012, 0, -0.07],
+      [-0.044, 0.05, 0.058, 0, -0.04],
+      [0.003, 0.084, 0.086, 0, -0.015],
+      [0.077, 0.116, 0.11],
+      [0.146, 0.112, 0.107],
+      [0.2, 0.089, 0.087],
+      [0.23, 0],
+    ],
+    24,
+  );
+  face.oval(0, 0.128, 0.045, 0.124, 0.145, 0.106, ink);
+  face.oval(0, 0.19, 0, 0.123, 0.073, 0.116, ink);
+  if (gardener) {
+    face.oval(0, 0.112, 0.153, 0.076, 0.078, 0.075, ink);
+    for (let i = -4; i <= 4; i++)
+      face.oval(
+        i * 0.018,
+        0.14 + 0.032 * Math.cos(i * 0.38),
+        0.149,
+        0.017,
+        0.018,
+        0.023,
+        linen,
+      );
+    face.oval(0, 0.127, -0.109, 0.008, 0.009, 0.004, "#a41328");
+  } else {
+    for (let i = 0; i < p.wraps; i++)
+      face.oval(
+        0,
+        0.173 + 0.027 * i,
+        0,
+        0.141 - 0.005 * i,
+        0.048,
+        0.142,
+        role === 7 ? ink : i % 2 ? fabric : p.sash,
+        i % 2 ? 0.18 : -0.15,
+      );
+    face.oval(0, 0.19, -0.133, 0.019, 0.032, 0.008, gold);
+  }
+  for (const a of [-1, 1]) {
+    face.oval(a * 0.111, 0.054, 0.003, 0.022, 0.041, 0.022, skin);
+    face.oval(a * 0.12, 0.007, -0.011, 0.012, 0.022, 0.013, gold);
+    face.oval(a * 0.047, 0.105, -0.103, 0.034, 0.005, 0.006, ink, -a * 0.1);
+    eyes.oval(a * 0.045, 0, -0.103, 0.026, 0.011, 0.009, "#fff1d7");
+    eyes.oval(a * 0.044, 0, -0.112, 0.01, 0.011, 0.004, ink);
+    eyes.oval(a * 0.044 - 0.003, 0.004, -0.116, 0.0025, 0.0025, 0.002, linen);
+    if (guard)
+      face.oval(a * 0.023, 0.016, -0.106, 0.027, 0.009, 0.008, ink, -a * 0.24);
+  }
+  face.oval(0, 0.053, -0.107, 0.014, 0.033, 0.018, skin);
+  face.oval(0, 0.034, -0.119, 0.018, 0.011, 0.013, skin);
+  mouth.oval(0, 0, -0.102, 0.026, 0.005, 0.006, "#702b27");
+  const head = face.build("head", torso, mat, 0, 1.48, 0),
+    lids = eyes.build("eyes", head, mat, 0, 0.079, 0),
+    lips = mouth.build("mouth", head, mat, 0, 0.005, 0);
+  const arms = [-1, 1].map((a) => {
+    const upper = new Sculpt(),
+      lower = new Sculpt(),
+      hand = new Sculpt();
+    upper.oval(0, -0.156, 0, 0.055, 0.18, 0.062, skin);
+    upper.oval(0, -0.065, 0, 0.072, 0.111, 0.084, fabric);
+    upper.oval(0, -0.14, 0, 0.062, 0.019, 0.065, gold);
+    lower.profile(0, 0, 0, skin, [
+      [-0.264, 0.028],
+      [-0.204, 0.034],
+      [-0.085, 0.048],
+      [0, 0.046],
+      [0.033, 0.008],
+    ]);
+    lower.oval(0, -0.216, 0, 0.039, 0.016, 0.039, gold);
+    palm(hand, skin, a);
+    const shoulder = upper.build("shoulder", torso, mat, a * 0.213, 1.32, 0);
+    const elbow = lower.build("elbow", shoulder, mat, 0, -0.301, 0);
+    hand.build("palm", elbow, mat, 0, -0.256, 0);
+    return { shoulder, elbow, a };
+  });
+  let weight = 0,
+    elapsed = 0,
+    near = false;
+  return (s: State, dt: number, reduced: boolean, speaking: boolean) => {
+    const dx = root.position.x - s.x,
+      dz = root.position.z - s.z,
+      r = Math.hypot(dx, dz);
+    if (r > 11) {
+      if (root.isEnabled()) root.setEnabled(false);
+      near = false;
+      return;
+    }
+    if (!root.isEnabled()) root.setEnabled(true);
+    if (!near && r < 3.45) {
+      near = true;
+      elapsed = 0;
+    }
+    if (r > 4) near = false;
+    elapsed += dt;
+    const target = near ? Math.atan2(dx, dz) + [0, 0.3, 0.93][s.gaze] : 0;
+    const delta = target - root.rotation.y;
+    root.rotation.y +=
+      Math.min(1, dt * 4) * Math.atan2(Math.sin(delta), Math.cos(delta));
+    head.rotation.y = Math.max(-0.48, Math.min(0.48, Math.sin(delta) * 0.65));
+    head.rotation.x = near && s.gaze === 0 ? 0.04 : 0;
+    torso.position.y = reduced ? 0 : 0.004 * Math.sin(elapsed * 3);
+    lids.scaling.y = reduced
+      ? 1
+      : Math.min(1, 0.06 + Math.abs(((elapsed + role * 0.43) % 3.9) - 2) * 14);
+    lips.scaling.y =
+      speaking && near && !reduced
+        ? 1 + 1.7 * Math.abs(Math.sin(elapsed * 14))
+        : 1;
+    weight +=
+      (Number(near && elapsed < 2.5 && !reduced) - weight) *
+      Math.min(1, dt * 6);
+    for (const { shoulder, elbow, a } of arms) {
+      shoulder.rotation.z = a * (0.115 + (a === 1 ? 0.44 * weight : 0));
+      shoulder.rotation.x = 0.06 + (a === 1 ? 0.63 * weight : 0);
+      elbow.rotation.x = 0.19 + (a === 1 ? 2.17 * weight : 0);
+      elbow.rotation.z =
+        a === 1 ? weight * (0.14 * Math.sin(elapsed * 7) + 0.19) : 0;
+    }
+  };
+}

@@ -1,0 +1,24 @@
+{
+  "dawn": {
+    "guard": "#126570",
+    "gardener": "#a62848",
+    "trim": "#ffbe46",
+    "sash": "#d95623",
+    "sleeve": "#276263",
+    "skin": "#ac5837",
+    "license": "avenue-original",
+    "wraps": 4,
+    "lampSides": 8
+  },
+  "lotus": {
+    "guard": "#92334a",
+    "gardener": "#175e56",
+    "trim": "#ffdd81",
+    "sash": "#215987",
+    "sleeve": "#873952",
+    "skin": "#844029",
+    "license": "avenue-original",
+    "wraps": 3,
+    "lampSides": 16
+  }
+}

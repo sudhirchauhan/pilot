@@ -65,3 +65,11 @@ U0 keeps the plan stable. U1 asks before a change. U2 introduces a change on arr
 ## Render playtest
 
 Use a Python web service tracking master with Node 24. Build with `bash build.sh` and start with `gunicorn backend.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4`. Keep LOCAL_DEV and YATRA_VOICE unset. WhiteNoise serves collected game assets. The browser requires HTTPS and a live connection.
+
+## M0 art review
+
+Open `/` for Dawn or `/?pack=lotus` for Lotus. Both use the same visit checkpoint. Walk toward Jayanta and turn left to see the greeting. Try a flower placement and inspect the hand movement. Enable the operating system's reduced motion preference to suppress waving, breathing, lamp sway and the reach animation.
+
+For local frame sampling add `?profile` or `?pack=lotus&profile`. Inspect the canvas data-fps and data-render-size attributes in browser developer tools. These report the previous two seconds of rendering, including startup in the first interval. Nothing is uploaded. Compare after warmup at the same viewport and resolution.
+
+The [art register](art/licenses/avenue-original.md) lists the procedural sources. Run `npm test` to validate both palettes and `npm run e2e -- --workers=1` after building to exercise the pack switch alongside the gameplay journeys.

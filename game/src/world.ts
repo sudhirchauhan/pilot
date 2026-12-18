@@ -1,3 +1,6 @@
+import { gate } from "./gate";
+import { resident, palm } from "./resident";
+import { Sculpt, palette } from "./sculpt";
 import "@babylonjs/core/Materials/standardMaterial";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder";
@@ -28,9 +31,11 @@ export function world(
   const camera = new FreeCamera("eyes", new Vector3(0, 1.62, -7), scene);
   camera.minZ = 0.05;
   camera.fov = 1.12;
-  new HemisphericLight("sky", new Vector3(0, 1, 0), scene).intensity = 0.78;
+  const sky = new HemisphericLight("sky", new Vector3(0, 1, 0), scene);
+  sky.intensity = 0.77;
+  sky.groundColor = new Color3(0.39, 0.32, 0.31);
   new DirectionalLight("sun", new Vector3(-0.8, -1, 0.5), scene).intensity =
-    0.94;
+    0.77;
   const sandstone = "#cc7149",
     cream = "#ffcc85",
     gold = "#f9ab2d",
@@ -69,8 +74,7 @@ export function world(
   }
   shape(0, -0.12, 16, 40, 0.22, 62, "#adad66");
   shape(0, -0.05, 16, 7, 0.1, 60, "#e4b77d");
-  for (let z = -10; z < 43; z += 2)
-    shape(0, 0.002, z, 7, 0.004, 0.025, "#c19262");
+
   function tower(x: number, z: number, h: number) {
     shape(x, h / 2, z, 3, h, 3, sandstone);
     for (const y of [0.3, h - 0.55, h]) shape(x, y, z, 3.45, 0.22, 3.45, cream);
@@ -120,35 +124,37 @@ export function world(
         s.visit === 1 ? gold : sandstone,
         s.visit === 1 ? 2 : 1,
       );
+  const pack = palette(new URLSearchParams(location.search).get("pack"));
+  const surface = new StandardMaterial("sculpted", scene);
+  surface.specularColor = Color3.Black();
+  const swing = gate(new TransformNode("avenue", scene), surface, pack);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const actorsUpdate: ReturnType<typeof resident>[] = [];
+  const shadows: ReturnType<typeof shape>[] = [];
   const actors: TransformNode[] = [];
   for (const i of [0, 1, 3, 7]) {
     const [, , x, z] = places[i];
     const root = new TransformNode("resident", scene);
     root.position.set(+x, 0, +z);
     actors.push(root);
-    const skin = "#a75a37",
-      cloth = [blue, "#bb3651", "", gold, "", "", "", cream][i];
-    const part = (
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      h: number,
-      d: number,
-      c: string,
-      r = 1,
-    ) => shape(x, y, z, w, h, d, c, r, root);
-    part(0, 0.55, 0, 0.5, 1, 0.46, cream, 2);
-    part(0, 1, 0, 0.62, 0.83, 0.45, cloth);
-    part(0, 1.52, 0, 0.45, 0.56, 0.45, skin);
-    part(0, 1.77, 0, 0.54, 0.27, 0.52, i === 7 ? dark : cloth);
-    for (const a of [-1, 1]) {
-      part(a * 0.09, 1.55, -0.21, 0.05, 0.04, 0.03, "#221923");
-      part(a * 0.34, 1, 0, 0.16, 0.66, 0.19, skin);
-      part(a * 0.13, 0.075, -0.04, 0.2, 0.15, 0.33, dark);
-    }
-    part(0, 1.43, -0.21, 0.1, 0.025, 0.02, dark);
+    actorsUpdate.push(resident(root, surface, pack, i));
+    shadows.push(shape(+x, 0.019, +z, 0.82, 0.012, 0.55, "#a07151", 1));
   }
+  const wrist = new TransformNode("reach", scene);
+  wrist.parent = camera;
+  const hand = new Sculpt();
+  palm(hand, pack.skin, 1);
+  hand.profile(0, 0, 0, pack.sleeve, [
+    [0, 0.033],
+    [0.05, 0.044],
+    [0.36, 0.07],
+  ]);
+  hand.oval(0, 0.035, 0, 0.047, 0.013, 0.047, pack.trim);
+  hand.build("hand", wrist, surface);
+  wrist.rotation.x = -1.29;
+  wrist.rotation.z = -0.18;
+  let last = "",
+    reach = 1;
   const barrier = shape(0.88, 0.6, 20.4, 1.1, 1.2, 0.25, dark);
   const counter = shape(-2.7, 0.3, 16, 2, 0.6, 2, dark);
   const canopy = shape(-2.7, 2.5, 16, 2, 0.18, 2, blue);
@@ -193,26 +199,34 @@ export function world(
   for (const i of [5, 6, 8])
     shape(+places[i][2], 0.45, +places[i][3], 1, 0.9, 1, sandstone);
   const lamp = shape(1.7, 1.15, 30, 0.22, 0.55, 0.22, gold, 1);
+  const profile = new URLSearchParams(location.search).has("profile");
+  let frames = 0,
+    started = performance.now(),
+    clock = 0;
   engine.runRenderLoop(() => {
     update(Math.min(engine.getDeltaTime() / 1000, 0.08));
     camera.position.set(s.x, 1.62, s.z);
     camera.rotation.y = s.yaw;
     camera.rotation.x = s.pitch;
+    shadows[2].position.x = s.changed.includes(3) ? 1.7 : -1.7;
     const direction = s.changed.includes(3) ? 1 : -1;
     actors[2].position.x = direction * 1.7;
     canopy.position.x = counter.position.x = direction * 2.7;
     barrier.setEnabled(s.changed.includes(4));
-    for (const a of actors) {
-      const close = Math.hypot(a.position.x - s.x, a.position.z - s.z) < 3.5;
-      const angle = close
-        ? Math.atan2(a.position.x - s.x, a.position.z - s.z) +
-          [0, 0.32, 0.95][s.gaze]
-        : 0;
-      a.rotation.y += Math.max(
-        -0.05,
-        Math.min(0.05, Math.sin(angle - a.rotation.y)),
-      );
+    const dt = Math.min(0.08, engine.getDeltaTime() / 1000);
+    if (!reduced.matches) {
+      clock += dt;
+      swing(clock);
     }
+    for (const animate of actorsUpdate)
+      animate(s, dt, reduced.matches, !!window.speechSynthesis?.speaking);
+    const signature = [s.rice, s.water, s.bed.length, s.lamp].join(":");
+    if (last && signature !== last && !reduced.matches) reach = 0;
+    last = signature;
+    reach = Math.min(1, reach + dt * 1.6);
+    const extend = Math.sin(reach * Math.PI);
+    wrist.position.set(0.155, -0.33 + extend * 0.22, 0.33 + extend * 0.18);
+    wrist.setEnabled(reach < 1);
     blooms.forEach((row, i) =>
       row.forEach((m, j) =>
         m.setEnabled(s.bed[i] === ["yellow", "red", "white"][j]),
@@ -225,6 +239,27 @@ export function world(
     trees.forEach((m, i) => (m.scaling.y = i < s.water ? 1.8 : 1));
     lamp.setEnabled(s.lamp);
     scene.render();
+    frames++;
+    const now = performance.now();
+    if (now - started >= 2000) {
+      const fps = (frames * 1000) / (now - started);
+      if (profile) {
+        canvas.dataset.fps = fps.toFixed(1);
+        canvas.dataset.renderSize =
+          engine.getRenderWidth() + "x" + engine.getRenderHeight();
+      }
+      // Lower only the 3D buffer on slow GPUs. HTML controls retain full resolution.
+      if (
+        !document.hidden &&
+        fps < 25 &&
+        engine.getHardwareScalingLevel() < 1.5 &&
+        engine.getRenderWidth() > 700
+      ) {
+        engine.setHardwareScalingLevel(engine.getHardwareScalingLevel() + 0.25);
+      }
+      frames = 0;
+      started = now;
+    }
   });
   window.addEventListener("resize", () => engine.resize());
 }

@@ -31,4 +31,10 @@ The engineering prototype runs locally using the [README](README.md) commands. I
 - Django tests cover page headers, challenge validation, CSRF, audio draft handling and provider error and intent handling with simulated responses. Live credentials, retention review and guardian authorization remain separate prerequisites for supervised remote dialogue.
 - Simulation tests exercise the three fixture sets, rejected transfers, invitation, replay and scoped change recovery. The gate variants use props and text. Full trader scenes, linked restocking, route finding, all dialogue branches and physical action animation remain outstanding.
 - Chromium journeys cover the default visit, manual and programmed actions, disconnection, explicit resume, stale challenges, Hindi status and silent finish. Verify all alternate routes, touch devices, other browsers, save failures, sensory settings, complete translations and performance before release.
-- Next M0 work requires a rights-cleared gate pack with two compatible character appearances. Validate rigged hands, reach, collision, gaze, gestures and clip replacement on target hardware. The current geometry and body turns are development substitutes. No production art or cultural approval is recorded.
+### M0 art and motion pass
+
+Dawn and Lotus share an original procedural character rig. The manifests vary wardrobe, guard head wrap, sleeve, skin and lamp profile. The gate includes stone courses, column details, garlands and hanging lamps. Residents turn, blink, breathe and greet. A brief hand animation responds to committed actions. Reduced motion suppresses secondary movement. See the [source register](art/licenses/avenue-original.md).
+
+The browser test switches appearances at Jayanta and checks the saved draft. An early Chromium software-rendering sample at the gate measured 6.5 FPS at 672 × 448 with adaptive resolution. This is below the 30 FPS target and is not representative device evidence.
+
+Next profile on the baseline integrated GPU and tablet. Validate physical target alignment and collision, replace the generic reach with per-object hand sockets, and test independent rigged GLB packs and clip compatibility. Current procedural costumes and simple speaking motion remain prototypes. Production art, cultural review, live provider testing and bilingual audio validation remain open.
