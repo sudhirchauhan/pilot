@@ -12,7 +12,7 @@ import { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
 import { Scene } from "@babylonjs/core/scene";
 import { Engine } from "@babylonjs/core/Engines/engine";
 import places from "../content/places.json";
-import { State } from "./game";
+import { State, goal, order } from "./game";
 
 export function world(
   canvas: HTMLCanvasElement,
@@ -108,6 +108,18 @@ export function world(
   for (const a of [-1, 1])
     for (let i = 0; i < 6; i++)
       shape(a * (2.45 - 0.12 * i), 3 + i * 0.23, 0, 0.5, 0.24, 2.7, cream);
+  if (s.visit)
+    for (let n = 0; n < 3; n++)
+      shape(
+        1.45 + n * 0.34,
+        0.34,
+        -1.5,
+        0.35,
+        0.68,
+        0.35,
+        s.visit === 1 ? gold : sandstone,
+        s.visit === 1 ? 2 : 1,
+      );
   const actors: TransformNode[] = [];
   for (const i of [0, 1, 3, 7]) {
     const [, , x, z] = places[i];
@@ -141,15 +153,42 @@ export function world(
   const counter = shape(-2.7, 0.3, 16, 2, 0.6, 2, dark);
   const canopy = shape(-2.7, 2.5, 16, 2, 0.18, 2, blue);
   shape(-1.7, 0.25, 5.9, 2, 0.5, 0.8, dark);
-  const blooms = Array.from({ length: 4 }, (_, i) =>
+  const blooms = Array.from({ length: goal(s).flowers }, (_, i) =>
     ["#ffcc10", "#da3031", "#ffffff"].map((c) =>
-      shape(-2.4 + i * 0.46, 0.62, 5.9, 0.41, 0.4, 0.41, c, 1),
+      shape(
+        -2.4 + (i * 1.6) / (goal(s).flowers - 1),
+        0.62,
+        5.9,
+        0.41,
+        0.4,
+        0.41,
+        c,
+        1,
+      ),
     ),
   );
   const rice = shape(1.7, 0.45, 12, 0.9, 0.9, 0.9, cream, 2);
-  const trees = [0, 1, 2].map((i) => {
-    shape(2.5, 0.6, 20 + i, 0.15, 1.2, 0.15, dark, 2);
-    return shape(2.5, 1.3, 20 + i, 0.9, 1, 0.9, green, 1);
+  const trees = Array.from({ length: goal(s).trees }, (_, i) => {
+    shape(
+      2.5,
+      0.6,
+      20 + (i * 2) / (goal(s).trees - 1),
+      0.15,
+      1.2,
+      0.15,
+      dark,
+      2,
+    );
+    return shape(
+      2.5,
+      1.3,
+      20 + (i * 2) / (goal(s).trees - 1),
+      0.9,
+      1,
+      0.9,
+      green,
+      1,
+    );
   });
   for (const i of [5, 6, 8])
     shape(+places[i][2], 0.45, +places[i][3], 1, 0.9, 1, sandstone);
@@ -158,12 +197,17 @@ export function world(
     update(Math.min(engine.getDeltaTime() / 1000, 0.08));
     camera.position.set(s.x, 1.62, s.z);
     camera.rotation.y = s.yaw;
+    camera.rotation.x = s.pitch;
     const direction = s.changed.includes(3) ? 1 : -1;
     actors[2].position.x = direction * 1.7;
     canopy.position.x = counter.position.x = direction * 2.7;
     barrier.setEnabled(s.changed.includes(4));
     for (const a of actors) {
-      const angle = Math.atan2(a.position.x - s.x, a.position.z - s.z);
+      const close = Math.hypot(a.position.x - s.x, a.position.z - s.z) < 3.5;
+      const angle = close
+        ? Math.atan2(a.position.x - s.x, a.position.z - s.z) +
+          [0, 0.32, 0.95][s.gaze]
+        : 0;
       a.rotation.y += Math.max(
         -0.05,
         Math.min(0.05, Math.sin(angle - a.rotation.y)),
@@ -174,9 +218,10 @@ export function world(
         m.setEnabled(s.bed[i] === ["yellow", "red", "white"][j]),
       ),
     );
-    rice.setEnabled(s.rice !== 1);
-    rice.position.z = s.rice === 2 ? 16 : 12;
-    rice.position.x = s.rice === 2 ? direction * 2.65 : 1.7;
+    rice.setEnabled(s.rice % 2 === 0);
+    rice.material = mats.get(order(s) === "mango" ? gold : cream)!;
+    rice.position.z = !order(s) ? 16 : 12;
+    rice.position.x = !order(s) ? direction * 2.65 : 1.7;
     trees.forEach((m, i) => (m.scaling.y = i < s.water ? 1.8 : 1));
     lamp.setEnabled(s.lamp);
     scene.render();

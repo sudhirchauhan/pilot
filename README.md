@@ -55,3 +55,9 @@ Set CHROMIUM to your Chromium binary. Playwright starts a separate development s
 Talk at a resident to read a local caption. Read aloud uses an installed local speech voice when available. Development only, for consenting adult testers with non-sensitive input, set YATRA_VOICE=1 and supply OPENAI_API_KEY in the Django process environment. Keep both unset for ordinary testing. The optional YATRA_MODEL defaults to gpt-4o-mini. Never commit provider credentials.
 
 With explicit consent, Record sends up to eight seconds of WebM audio to OpenAI for transcription. Review the draft and press Send to classify the intent. A validated intent selects an authored response. These calls may incur charges. Closing a turn cancels local work but cannot recall already sent data. Do not enable this adapter for children until permission and retention controls have been reviewed.
+
+## Visit choices
+
+Each visit has a separate local checkpoint. Visit 1 needs four flowers, one rice delivery and three trees. Visit 2 needs three flowers, rice and mango deliveries and four trees. Visit 3 needs six flowers, two rice deliveries and a mango delivery and six trees. Completing any two activities with meaningful code in one unlocks the invitation. If you completed everything by hand, program a new flower design to qualify.
+
+U0 keeps the plan stable. U1 asks before a change. U2 introduces a change on arrival without prior notice. Select Restore to undo the change or Adapt to keep it. The journal lists places visited and offers three character orientation settings.

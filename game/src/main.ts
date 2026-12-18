@@ -2,6 +2,8 @@ import { talk, closeTurn, conversation } from "./voice";
 import "./style.css";
 import {
   fresh,
+  goal,
+  order,
   act,
   commands,
   parse,
@@ -20,7 +22,14 @@ const start = el<HTMLButtonElement>("start"),
   mode = el<HTMLSelectElement>("mode"),
   block = el<HTMLSelectElement>("block"),
   canvas = el<HTMLCanvasElement>("world");
-const s = fresh();
+const visit = Number(new URLSearchParams(location.search).get("visit"));
+const s = fresh([2, 3].includes(visit) ? visit - 1 : 0);
+const slot = "v" + (s.visit + 1);
+const route = el<HTMLSelectElement>("visit");
+route.selectedIndex = s.visit;
+route.onchange = () => {
+  location.search = "?visit=" + (route.selectedIndex + 1);
+};
 const t = (a: string, b: string) => (s.hi ? b : a);
 let db: IDBDatabase,
   live = false,
@@ -30,12 +39,14 @@ let db: IDBDatabase,
   timer = 0,
   index = 0,
   confirmEnd = false;
+const book = el<HTMLDialogElement>("book");
+const gaze = el<HTMLSelectElement>("gaze");
 const keys = new Set<string>();
 function save() {
   if (editor.open) s.drafts[at] = s.draft;
   const tx = db.transaction("guest", "readwrite");
   tx.onabort = () => pause(t("Save failed. Reload.", "सेव विफल। फिर लोड करें।"));
-  tx.objectStore("guest").put(s, "v1");
+  tx.objectStore("guest").put(s, slot);
 }
 function stop() {
   clearInterval(timer);
@@ -43,6 +54,7 @@ function stop() {
 }
 function pause(message = "") {
   closeTurn();
+  book.close();
   live = false;
   generation++;
   expiry = 0;
@@ -51,7 +63,7 @@ function pause(message = "") {
   editor.close();
   window.speechSynthesis?.cancel();
   el("intro").hidden = false;
-  el("hud").hidden = el("pause").hidden = true;
+  el("hud").hidden = el("journal").hidden = el("pause").hidden = true;
   el("status").textContent = message;
   start.disabled = false;
   start.textContent = message
@@ -86,7 +98,7 @@ async function check() {
     }
     live = true;
     el("intro").hidden = true;
-    el("hud").hidden = el("pause").hidden = false;
+    el("hud").hidden = el("journal").hidden = el("pause").hidden = false;
   } catch {
     if (id === generation) offline();
   }
@@ -129,10 +141,10 @@ function command() {
         1: s.changed.includes(1)
           ? 2 + (s.bed.length % 2)
           : 1 + (s.bed.length % 3),
-        2: 4,
+        2: order(s) === "mango" ? 8 : 4,
         3: 5,
         4: 6,
-        6: 7,
+        6: order(s) === "mango" && s.rice % 2 ? 5 : 7,
       } as Record<number, number>
     )[at] ?? 0
   ];
@@ -147,11 +159,16 @@ function show() {
     t("WASD · Drag to look", "WASD · देखने के लिए खींचें") +
     "   ✿ " +
     s.bed.length +
-    "/4   ◈ " +
+    "/" +
+    goal(s).flowers +
+    "   ◈ " +
     s.rice +
-    "/2   ♧ " +
+    "/" +
+    goal(s).orders.length * 2 +
+    "   ♧ " +
     s.water +
-    "/3" +
+    "/" +
+    goal(s).trees +
     (invited(s) ? "   ✦ " + t("Invited", "आमंत्रित") : "");
   el("use").hidden = !site;
   if (!site) {
@@ -162,6 +179,41 @@ function show() {
     return;
   }
   el("caption").textContent = site[hi] + " · " + site[4 + hi];
+  if (at === 0) el("caption").textContent = site[hi] + " · " + goal(s).gate[hi];
+  if (at === 1)
+    el("caption").textContent =
+      site[hi] +
+      " · " +
+      t("Plant flowers", "फूल लगाएँ") +
+      " · " +
+      s.bed.length +
+      "/" +
+      goal(s).flowers;
+  if (at === 4)
+    el("caption").textContent =
+      site[hi] +
+      " · " +
+      t("Water trees", "पानी दें") +
+      " · " +
+      s.water +
+      "/" +
+      goal(s).trees;
+  if (at === 2 || at === 3) {
+    const number = Math.floor(s.rice / 2) + 1;
+    const hint =
+      order(s) === "mango"
+        ? t("Mango → Kalyani at the display", "आम → सजावट पर कल्याणी")
+        : t("Rice → blue stall", "चावल → नीली दुकान");
+    el("caption").textContent =
+      site[hi] +
+      " · " +
+      (order(s) ? number + " · " + hint : t("All delivered", "सब पहुँच गए"));
+  }
+  if (at === 6 && command() === commands[5])
+    el("caption").textContent = t(
+      "Kalyani · Deliver mangoes",
+      "कल्याणी · आम पहुँचाएँ",
+    );
   if (at === 1 && s.changed.includes(1))
     el("caption").textContent = t(
       "Use red or white flowers.",
@@ -174,23 +226,24 @@ function show() {
     );
   if (at === 4 && s.changed.includes(4))
     el("caption").textContent = t("Water from the west ←", "पश्चिम से पानी दें ←");
-  if (at === 1 && s.bed.length === 4 && !s.program.includes(0))
+  if (at === 1 && s.bed.length === goal(s).flowers && !s.program.includes(0))
     el("caption").textContent =
       t("Replay with code to plant a new design", "नई क्यारी के लिए कोड चलाएँ") +
       " · " +
       s.replay.length +
-      "/4";
+      "/" +
+      goal(s).flowers;
   el("use").textContent =
     "E · " +
     (s.hi
       ? [
           "स्वागत",
           "फूल लगाएँ",
-          "चावल उठाएँ",
+          order(s) === "mango" ? "आम उठाएँ" : "चावल उठाएँ",
           "पहुँचाएँ",
           "पानी दें",
           "आराम",
-          "दीप जलाएँ",
+          command() === commands[5] ? "पहुँचाएँ" : "दीप जलाएँ",
           "अभिवादन",
           confirmEnd ? "पुष्टि" : "समापन",
         ]
@@ -201,7 +254,7 @@ function show() {
           "Deliver",
           "Water",
           "Rest",
-          "Light lamp",
+          command() === commands[5] ? "Deliver" : "Light lamp",
           "Acknowledge",
           confirmEnd ? "Confirm" : "Finish",
         ])[at];
@@ -218,7 +271,7 @@ function use() {
     return;
   }
   if (at === 0) {
-    el("caption").textContent = String(places[0][s.hi ? 5 : 4]);
+    el("caption").textContent = goal(s).gate[Number(s.hi)];
     return;
   }
   try {
@@ -307,6 +360,7 @@ function labels() {
     "नगर के द्वार के आगे एक बगीचा है। एक-एक निर्देश देकर मालती के साथ फूलों का पैटर्न बनाएँ।",
   );
   start.textContent = t("Enter Ayodhya →", "नगर में प्रवेश करें →");
+  el("journal").textContent = t("Journal", "डायरी");
   el("pause").textContent = t("Pause", "विराम");
   el("code").textContent = t("C · Code", "C · कोड");
   document.querySelector("#editor h2")!.textContent = t(
@@ -355,9 +409,13 @@ function labels() {
   show();
 }
 function frame(dt: number) {
-  if (!ready() || editor.open || conversation.open) return;
+  if (!ready() || book.open || editor.open || conversation.open) return;
   const held = (k: string) => Number(keys.has(k));
   s.yaw += (held("arrowright") - held("arrowleft")) * dt * 2;
+  s.pitch = Math.max(
+    -1,
+    Math.min(1, s.pitch + (held("arrowdown") - held("arrowup")) * dt),
+  );
   const forward = held("w") - held("s"),
     side = held("d") - held("a"),
     speed = (dt * 3.6) / Math.max(1, Math.hypot(forward, side));
@@ -382,6 +440,7 @@ function frame(dt: number) {
   );
   if (next !== at) {
     at = next;
+    if (at >= 0 && !s.seen.includes(at)) s.seen.push(at);
     if (encounter(s, at)) save();
     confirmEnd = false;
     show();
@@ -394,7 +453,7 @@ async function boot() {
     req.onerror = () => reject(req.error);
     req.onsuccess = () => resolve(req.result);
   });
-  const req = db.transaction("guest").objectStore("guest").get("v1");
+  const req = db.transaction("guest").objectStore("guest").get(slot);
   const stored = await new Promise<State>((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -434,6 +493,30 @@ async function boot() {
     pause();
   };
   el("use").onclick = use;
+  el("journal").onclick = () => {
+    if (!ready()) return;
+    keys.clear();
+    el("bookTitle").textContent = t("Places visited", "देखे गए स्थान");
+    el("visited").textContent = s.seen
+      .map((n) => places[n][Number(s.hi)])
+      .join(" · ");
+    el("facts").textContent = t(
+      "Bala Kanda, chapters 5–6, describes Ayodhya by the Sarayu. The gathering and tasks in this game are fictional.",
+      "बालकाण्ड के सर्ग ५–६ में सरयू के किनारे अयोध्या का वर्णन है। खेल की सभा और काम काल्पनिक हैं।",
+    );
+    gaze.replaceChildren(
+      ...(s.hi
+        ? ["सामान्य दृष्टि", "हल्की दृष्टि", "अप्रत्यक्ष दृष्टि"]
+        : ["Natural gaze", "Gentle gaze", "Indirect gaze"]
+      ).map((l) => new Option(l)),
+    );
+    gaze.selectedIndex = s.gaze;
+    gaze.onchange = () => {
+      s.gaze = gaze.selectedIndex;
+      save();
+    };
+    book.showModal();
+  };
   el("talk").onclick = () => {
     if (!ready() || s.pending) return;
     keys.clear();
@@ -453,7 +536,7 @@ async function boot() {
   };
   editor.onclose = stop;
   window.onkeydown = (e) => {
-    if (editor.open || conversation.open || !ready()) return;
+    if (book.open || editor.open || conversation.open || !ready()) return;
     const k = e.key.toLowerCase();
     keys.add(k);
     if (e.repeat) return;
@@ -475,15 +558,23 @@ async function boot() {
       if (live) save();
     };
   });
-  let last = 0,
+  let lastY = 0,
+    last = 0,
     drag = 0;
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
     last = e.clientX;
+    lastY = e.clientY;
     drag = 0;
   };
   canvas.onpointermove = (e) => {
     if (ready() && canvas.hasPointerCapture(e.pointerId)) {
+      s.pitch = Math.max(
+        -1,
+        Math.min(1, s.pitch + (e.clientY - lastY) * 0.006),
+      );
+      drag += Math.abs(e.clientY - lastY);
+      lastY = e.clientY;
       s.yaw += (e.clientX - last) * 0.006;
       drag += Math.abs(e.clientX - last);
       last = e.clientX;

@@ -1,3 +1,6 @@
+import visits from "../content/visits.json";
+export const goal = (s: State) => visits[s.visit];
+export const order = (s: State) => goal(s).orders[Math.floor(s.rice / 2)];
 export const flowers = ["yellow", "red", "white"];
 export const commands = [
   'print("Namaste")',
@@ -6,10 +9,12 @@ export const commands = [
   "deliver()",
   "water_tree()",
   "light_lamp()",
+  'pick_up("mango")',
 ];
-export function fresh() {
+export function fresh(visit = 0) {
   return {
     v: 1,
+    visit,
     level: 0,
     offered: [] as number[],
     pending: 0,
@@ -17,6 +22,9 @@ export function fresh() {
     x: 0,
     z: -7,
     yaw: 0,
+    pitch: 0,
+    gaze: 0,
+    seen: [] as number[],
     replay: [] as string[],
     bed: [] as string[],
     rice: 0,
@@ -32,7 +40,11 @@ export function fresh() {
 }
 export type State = ReturnType<typeof fresh>;
 export function invited(s: State) {
-  const done = [s.bed.length === 4, s.rice === 2, s.water === 3];
+  const done = [
+    s.bed.length === goal(s).flowers,
+    s.rice === goal(s).orders.length * 2,
+    s.water === goal(s).trees,
+  ];
   return done.filter(Boolean).length >= 2 && s.program.some((i) => done[i]);
 }
 export function parse(text: string, soft = false) {
@@ -75,30 +87,39 @@ export function act(s: State, at: number, cmd: string, code: boolean) {
     i >= 1 &&
     i <= 3 &&
     code &&
-    s.bed.length === 4 &&
+    s.bed.length === goal(s).flowers &&
     !s.program.includes(0)
   ) {
     if (i === 1 && s.changed.includes(1)) throw Error("red / white");
     s.replay.push(flowers[i - 1]);
-    if (s.replay.length === 4) {
+    if (s.replay.length === goal(s).flowers) {
       s.bed = s.replay;
       s.replay = [];
       s.program.push(0);
     }
     return "✓";
   }
-  if (at === 1 && i >= 1 && i <= 3 && s.bed.length < 4) {
+  if (at === 1 && i >= 1 && i <= 3 && s.bed.length < goal(s).flowers) {
     if (i === 1 && s.changed.includes(1)) throw Error("red / white");
     s.bed.push(flowers[i - 1]);
     task = 0;
-  } else if (at === 2 && i === 4 && !s.rice) {
-    s.rice = 1;
+  } else if (
+    at === 2 &&
+    order(s) &&
+    i === (order(s) === "rice" ? 4 : 8) &&
+    s.rice % 2 === 0
+  ) {
+    s.rice++;
     task = 1;
-  } else if (at === 3 && i === 5 && s.rice === 1) {
-    if (s.changed.includes(3) && s.x < 0.35) throw Error("→");
-    s.rice = 2;
+  } else if (
+    at === (order(s) === "mango" ? 6 : 3) &&
+    i === 5 &&
+    s.rice % 2 === 1
+  ) {
+    if (at === 3 && s.changed.includes(3) && s.x < 0.35) throw Error("→");
+    s.rice++;
     task = 1;
-  } else if (at === 4 && i === 6 && s.water < 3) {
+  } else if (at === 4 && i === 6 && s.water < goal(s).trees) {
     if (s.changed.includes(4) && s.x > -0.35) throw Error("←");
     s.water++;
     task = 2;
@@ -115,9 +136,9 @@ export function act(s: State, at: number, cmd: string, code: boolean) {
 export function encounter(s: State, n: number) {
   if (!s.level || s.pending || s.offered.includes(n)) return false;
   if (!(
-    (n === 1 && s.bed.length < 4) ||
+    (n === 1 && s.bed.length < goal(s).flowers) ||
     (n === 3 && s.rice === 1) ||
-    (n === 4 && s.water < 3)
+    (n === 4 && s.water < goal(s).trees)
   ))
     return false;
   s.offered.push(n);

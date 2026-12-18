@@ -221,3 +221,44 @@ output {
   max-height: 85dvh;
   overflow: auto;
 }
+#visit {
+  margin-bottom: 0.5rem;
+}
+@media (max-width: 600px) {
+  header {
+    gap: 0.25rem;
+    padding: 1rem 0.4rem;
+  }
+  header strong {
+    font-size: 0.6rem;
+    letter-spacing: 0;
+  }
+  header button {
+    font-size: 0.82rem;
+    padding: 0.6rem 0.48rem;
+  }
+  nav {
+    gap: 0.2rem;
+  }
+  nav button {
+    font-size: 0.88rem;
+  }
+}
+@media (max-height: 500px) {
+  main {
+    display: block;
+    padding-top: 5rem;
+    overflow: auto;
+  }
+  main p {
+    font-size: 0.9rem;
+  }
+  main select,
+  main button {
+    font-size: 0.85rem;
+    padding: 0.5rem;
+  }
+  main h1 {
+    font-size: 2rem;
+  }
+}

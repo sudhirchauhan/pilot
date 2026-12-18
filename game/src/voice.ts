@@ -1,5 +1,5 @@
 import places from "../content/places.json";
-import { State, invited } from "./game";
+import { State, invited, goal } from "./game";
 const get = (id: string) => document.getElementById(id) as HTMLInputElement;
 export const conversation =
   document.querySelector<HTMLDialogElement>("#conversation")!;
@@ -36,20 +36,34 @@ export function talk(at: number, s: State, ready: () => boolean) {
   const t = (a: string, b: string) => (s.hi ? b : a);
   const actor = places[at];
   const locale = t("en", "hi");
-  const hint = String(actor[4 + Number(s.hi)]);
+  const hint =
+    at === 0
+      ? goal(s).gate[Number(s.hi)]
+      : at === 1
+        ? t("Plant flowers", "फूल लगाएँ") +
+          " · " +
+          s.bed.length +
+          "/" +
+          goal(s).flowers
+        : String(actor[4 + Number(s.hi)]);
   const progress =
     t("Flowers", "फूल") +
     " " +
     s.bed.length +
-    "/4 · " +
-    t("Rice", "चावल") +
+    "/" +
+    goal(s).flowers +
+    " · " +
+    t("Delivery", "वितरण") +
     " " +
     s.rice +
-    "/2 · " +
+    "/" +
+    goal(s).orders.length * 2 +
+    " · " +
     t("Trees", "पेड़") +
     " " +
     s.water +
-    "/3";
+    "/" +
+    goal(s).trees;
   const lines = {
     welcome: t("Welcome to Ayodhya!", "अयोध्या में स्वागत है!"),
     help:
@@ -57,7 +71,7 @@ export function talk(at: number, s: State, ready: () => boolean) {
         ? t("You are invited.", "आप आमंत्रित हैं।")
         : at === 1 && s.changed.includes(1)
           ? t("Choose red or white.", "लाल या सफ़ेद चुनें।")
-          : at === 3 && s.rice === 2
+          : at === 3 && s.rice >= 2
             ? t("Rice delivered.", "चावल मिल गए।")
             : hint,
     progress,

@@ -1,0 +1,5 @@
+[
+  {"gate":["Welcome to Ayodhya! Look for Malati’s flower beds ahead.","अयोध्या में स्वागत है! आगे मालती की क्यारी है।"],"flowers":4,"orders":["rice"],"trees":3},
+  {"gate":["Welcome! The basket trader is visiting today.","स्वागत है! आज टोकरी वाले व्यापारी आए हैं।"],"flowers":3,"orders":["rice","mango"],"trees":4},
+  {"gate":["Welcome! Look for the pottery beside the gate.","स्वागत है! द्वार के पास मिट्टी के बर्तन देखें।"],"flowers":6,"orders":["rice","rice","mango"],"trees":6}
+]

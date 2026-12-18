@@ -15,7 +15,7 @@
     <canvas id="world" aria-label="Ayodhya"></canvas>
     <header>
       <strong>✺ &nbsp; CODE YATRA</strong><button id="language">हिन्दी</button
-      ><button id="pause" hidden>Pause</button>
+      ><button id="journal" hidden>Journal</button><button id="pause" hidden>Pause</button>
     </header>
     <main id="intro">
       <small>01 &nbsp; / &nbsp; RAMAYANA ADVENTURES</small>
@@ -24,6 +24,7 @@
         Through the city gates, a garden awaits. Help its keeper plant a
         pattern, one instruction at a time.
       </p>
+      <select id="visit" aria-label="Visit / यात्रा"><option>Visit 1 · यात्रा १</option><option>Visit 2 · यात्रा २</option><option>Visit 3 · यात्रा ३</option></select>
       <select id="level" aria-label="Changes / बदलाव"></select>
       <button id="start" class="gold" disabled>Loading…</button>
       <p id="status" role="status"></p>
@@ -43,6 +44,13 @@
         ><button id="code">C &nbsp; Code</button>
       </nav>
     </section>
+    <dialog id="book">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="bookTitle"></h2>
+      <p id="facts"></p>
+      <p id="visited"></p>
+      <select id="gaze" aria-label="Gaze / दृष्टि"></select>
+    </dialog>
     <dialog id="conversation" data-enabled="{{ voice|yesno:'yes,no' }}">
       <form method="dialog"><button aria-label="Close">×</button></form>
       {% csrf_token %}

@@ -62,3 +62,23 @@ test("manual completion can earn evidence on a new design without erasing the pr
   act(s, 1, commands[2], true);
   expect(invited(s)).toBe(true);
 });
+import { goal, order } from "../src/game";
+test.each([0, 1, 2])(
+  "visit %i has a reachable invitation and distinct deliveries",
+  (visit) => {
+    const s = fresh(visit);
+    expect(goal(s).gate.every(Boolean)).toBe(true);
+    for (let i = 0; i < goal(s).flowers; i++) act(s, 1, commands[1], true);
+    for (const item of goal(s).orders) {
+      expect(order(s)).toBe(item);
+      act(s, 2, commands[item === "rice" ? 4 : 8], false);
+      const receiver = item === "rice" ? 3 : 6;
+      expect(() => act(s, receiver === 3 ? 6 : 3, commands[5], true)).toThrow();
+      act(s, receiver, commands[5], false);
+      expect(() => act(s, receiver, commands[5], true)).toThrow();
+    }
+    expect(invited(s)).toBe(true);
+    for (let i = 0; i < goal(s).trees; i++) act(s, 4, commands[6], false);
+    expect(() => act(s, 4, commands[6], false)).toThrow();
+  },
+);

@@ -24,4 +24,11 @@ Rehearse three routes including silent unassisted completion. Verify all 45 orig
 
 ## Implementation record
 
-The first engineering prototype uses a single straight avenue with geometric stand-ins and proximity actions. It exercises the live service check, browser save, English and Hindi prompts, short programs, three activities and the ledger. It does not establish M0 production feasibility. Next validate a rights-cleared gate pack and provider consent, latency and multilingual quality. Outstanding work includes physical targeting and rigged interactions, complete dialogue, voice, variants, event coverage, full editor semantics and M3 review.
+The engineering prototype runs locally using the [README](README.md) commands. Its single straight avenue connects proximity interactions with geometric stand-ins. Three saved visits vary the gate dressing, flower count, ordered deliveries and watering goal. Local journal, gaze controls, U0–U2, draft recovery and the ledger support early playthroughs. Direct actions and code share a bounded command interpreter. The dropdown inserts commands in the text editor. Full block editing, loops and conditions remain open.
+
+### Evidence and remaining work
+
+- Django tests cover page headers, challenge validation, CSRF, audio draft handling and provider error and intent handling with simulated responses. Live credentials, retention review and guardian authorization remain separate prerequisites for supervised remote dialogue.
+- Simulation tests exercise the three fixture sets, rejected transfers, invitation, replay and scoped change recovery. The gate variants use props and text. Full trader scenes, linked restocking, route finding, all dialogue branches and physical action animation remain outstanding.
+- Chromium journeys cover the default visit, manual and programmed actions, disconnection, explicit resume, stale challenges, Hindi status and silent finish. Verify all alternate routes, touch devices, other browsers, save failures, sensory settings, complete translations and performance before release.
+- Next M0 work requires a rights-cleared gate pack with two compatible character appearances. Validate rigged hands, reach, collision, gaze, gestures and clip replacement on target hardware. The current geometry and body turns are development substitutes. No production art or cultural approval is recorded.
