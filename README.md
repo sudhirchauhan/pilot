@@ -2,7 +2,7 @@
 
 Children explore a Ramayana-inspired city, help its residents and see how a sequence of instructions changes the world. The proposed pilot supports ages 6–16 and requires a live connection throughout play.
 
-**Status** — Playable first-person prototype. Original geometric stand-ins, authored captions and a small command subset. No live AI or recording. Full production requirements remain in the PRD.
+**Status** — Playable first-person prototype. Original geometric stand-ins, authored captions and a small command subset. Remote dialogue disabled by default. Full production requirements remain in the PRD.
 
 - [Project plan and next task](PROJECT.md)
 - [Episode guide, v0.6](PRD.md)
@@ -49,3 +49,9 @@ CHROMIUM=/usr/bin/chromium npm run e2e
 ```
 
 Set CHROMIUM to your Chromium binary. Playwright starts a separate development server on port 8081.
+
+## Dialogue development
+
+Talk at a resident to read a local caption. Read aloud uses an installed local speech voice when available. Development only, for consenting adult testers with non-sensitive input, set YATRA_VOICE=1 and supply OPENAI_API_KEY in the Django process environment. Keep both unset for ordinary testing. The optional YATRA_MODEL defaults to gpt-4o-mini. Never commit provider credentials.
+
+With explicit consent, Record sends up to eight seconds of WebM audio to OpenAI for transcription. Review the draft and press Send to classify the intent. A validated intent selects an authored response. These calls may incur charges. Closing a turn cancels local work but cannot recall already sent data. Do not enable this adapter for children until permission and retention controls have been reviewed.

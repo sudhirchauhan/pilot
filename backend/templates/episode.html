@@ -38,11 +38,23 @@
         <button data-key="a">←</button><button data-key="w">↑</button
         ><button data-key="s">↓</button><button data-key="d">→</button>
       </div>
-      <nav>
+      <nav><button id="talk" hidden></button>
         <button id="use" class="gold"></button
         ><button id="code">C &nbsp; Code</button>
       </nav>
     </section>
+    <dialog id="conversation" data-enabled="{{ voice|yesno:'yes,no' }}">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      {% csrf_token %}
+      <h2 id="speaker"></h2>
+      <p id="reply" role="status"></p>
+      <button id="listen"></button>
+      <section id="remote" hidden>
+        <p><label><input id="consent" type="checkbox"><span id="notice"></span></label></p>
+        <input id="question" maxlength="240" aria-label="Question / सवाल">
+        <button id="record"></button><button id="send"></button>
+      </section>
+    </dialog>
     <dialog id="editor">
       <form method="dialog"><button aria-label="Close">×</button></form>
       <h2></h2>

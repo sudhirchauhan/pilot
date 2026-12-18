@@ -8,6 +8,13 @@ For each future external contract, document its purpose, method, path, authoriza
 
 GET /connection/?nonce=<32 lowercase hex digits> returns 200 application/json with {"nonce":"<same challenge>"} and Cache-Control no-store. Public, read-only, no cookies required. Malformed challenge returns 400, excess traffic 429. Poll every five seconds, timeout after four seconds, expire at fifteen seconds. Fail closed on any mismatch or network error. Explicit retry and resume only.
 
-## Planned speech and dialogue adapters
+## Prototype dialogue
 
-Session and CSRF protected POST requests require consent. Accept bounded audio or text, locale, scene and a turn ID. Return an approved line ID, caption and optional audio for the same turn. Reject invalid inputs (400), denied consent (403) and excess requests (429). Use authored local responses for provider timeouts or invalid output while connected. Never retry recorded audio automatically. Discard stale turns. No game state writes or provider credentials in responses.
+POST /turn/ accepts multipart guest requests under CSRF protection with X-Voice-Consent set to yes. The operator must enable the adapter. The browser discards superseded turns and cancels on close. The per-worker limit is twelve calls per minute per source address.
+
+- Send locale en or hi, scene Jayanta, Malati, Dhananjaya or Rama and one input.
+- An audio/webm clip up to 480000 bytes returns 200 with {"draft":"Where are the flowers?"}. Review and submit separately. Never automatically retry a clip.
+- Text up to 240 characters returns 200 with {"intent":"help"}. Other accepted responses are welcome, progress and fallback. Only local authored strings are displayed and voiced.
+- Invalid inputs return 400, disabled access or missing consent or CSRF returns 403, oversized requests return 413 and throttling returns 429. On 503, timeout or unknown output use authored responses. Connectivity checks independently determine play eligibility.
+
+This development endpoint does not authenticate a guardian. Before public use require verified permission, server session policy, shared rate limits, ingress size caps and provider retention review.

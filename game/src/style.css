@@ -211,3 +211,13 @@ output {
     display: none;
   }
 }
+#question {
+  font: inherit;
+  padding: 0.6rem;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+#conversation {
+  max-height: 85dvh;
+  overflow: auto;
+}

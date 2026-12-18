@@ -1,3 +1,4 @@
+import { talk, closeTurn, conversation } from "./voice";
 import "./style.css";
 import {
   fresh,
@@ -41,6 +42,7 @@ function stop() {
   timer = 0;
 }
 function pause(message = "") {
+  closeTurn();
   live = false;
   generation++;
   expiry = 0;
@@ -137,6 +139,8 @@ function command() {
 }
 function show() {
   changePanel();
+  el("talk").hidden = !!s.pending || ![0, 1, 3, 7].includes(at);
+  el("talk").textContent = t("Talk", "बात करें");
   const site = places[at],
     hi = Number(s.hi);
   el("guide").textContent =
@@ -305,7 +309,7 @@ function labels() {
   start.textContent = t("Enter Ayodhya →", "नगर में प्रवेश करें →");
   el("pause").textContent = t("Pause", "विराम");
   el("code").textContent = t("C · Code", "C · कोड");
-  document.querySelector("h2")!.textContent = t(
+  document.querySelector("#editor h2")!.textContent = t(
     "Helper instructions",
     "सहायक के निर्देश",
   );
@@ -351,7 +355,7 @@ function labels() {
   show();
 }
 function frame(dt: number) {
-  if (!ready() || editor.open) return;
+  if (!ready() || editor.open || conversation.open) return;
   const held = (k: string) => Number(keys.has(k));
   s.yaw += (held("arrowright") - held("arrowleft")) * dt * 2;
   const forward = held("w") - held("s"),
@@ -430,6 +434,11 @@ async function boot() {
     pause();
   };
   el("use").onclick = use;
+  el("talk").onclick = () => {
+    if (!ready() || s.pending) return;
+    keys.clear();
+    talk(at, s, ready);
+  };
   el("code").onclick = openCode;
   block.replaceChildren(...commands.map((c) => new Option(c)));
   draft.oninput = () => {
@@ -444,7 +453,7 @@ async function boot() {
   };
   editor.onclose = stop;
   window.onkeydown = (e) => {
-    if (editor.open || !ready()) return;
+    if (editor.open || conversation.open || !ready()) return;
     const k = e.key.toLowerCase();
     keys.add(k);
     if (e.repeat) return;

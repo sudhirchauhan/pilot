@@ -14,6 +14,10 @@ test("gate, preview, connection interruption and draft recovery", async ({
     timeout: 20000,
   });
   await page.keyboard.up("w");
+  await page.locator("#talk").click();
+  await expect(page.locator("#speaker")).toHaveText("Malati");
+  await expect(page.locator("#remote")).toBeHidden();
+  await page.keyboard.press("Escape");
   await page.keyboard.press("c");
   await page.locator("#draft").fill('place_flower("red")');
   await page.getByText("Preview", { exact: true }).click();
