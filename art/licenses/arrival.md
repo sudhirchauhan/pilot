@@ -7,3 +7,5 @@ Original images generated with OpenAI image generation for Code Yatra. The promp
 | arrival.png | Launch illustration of the avenue and guard |
 | lotus-door.png | Front-facing carved teak relief with solar and lotus motifs |
 | mango.png | Transparent branch for layered tree canopies |
+| portraits.png | Side-by-side dialogue portraits of fictional Jayanta and Malati in Dawn clothing |
+| facade.png | Shopfront with carved sandstone relief and lattice shutters |

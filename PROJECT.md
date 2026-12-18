@@ -49,3 +49,9 @@ The browser test switches appearances at Jayanta and checks the saved draft. An 
 The launch screen uses a still illustration of Jayanta at the gate. The playable avenue uses carved solar and lotus door panels, layered mango foliage and warm directional light. Chromium screenshots at 840 × 560 confirmed legible launch text and transparent leaf edges. See the [artwork record](art/licenses/arrival.md).
 
 Next, compare Jayanta and Malati with the illustration at conversation distance and refine the character models, fabrics and facial detail. Cultural review is pending.
+
+### M0 character and street graphics
+
+Dawn and Lotus now include shaped brows, curved smiles, layered sashes, wrist ornaments and a short greeting nod. Malati wears jasmine and bell earrings. Jayanta’s Dawn turban uses saffron folds. The two dialogue portraits use Dawn clothing across both packs. Shopfronts use a shared facade texture. Potted marigolds flank the planting bed and the fruit display moves with the market stall when the route changes.
+
+The 3D characters remain stylized rigid-joint models. Next, refine skin and cloth materials at conversation distance and review the designs with cultural advisers. Performance tuning remains deferred.

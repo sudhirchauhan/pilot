@@ -35,6 +35,10 @@ test("local dialogue in both languages with no remote requests", async ({
   for (const lang of ["en", "hi"]) {
     if (lang === "hi") await page.locator("#language").click();
     await page.locator("#talk").click();
+    await expect(page.locator("#speaker")).toHaveAttribute(
+      "data-portrait",
+      "jayanta",
+    );
     await expect(page.locator("#remote")).toBeHidden();
     await page.locator("#progress").click();
     await expect(page.locator("#reply")).toContainText(
@@ -85,6 +89,10 @@ test("consented speech draft is reviewed before classification", async ({
     .locator("#conversation")
     .evaluate((el) => (el.dataset.enabled = "yes"));
   await page.locator("#talk").click();
+  await expect(page.locator("#speaker")).toHaveAttribute(
+    "data-portrait",
+    "jayanta",
+  );
   await expect(page.locator("#record")).toBeDisabled();
   expect(await page.evaluate(() => window.captures)).toBe(0);
   await page.locator("#consent").check();

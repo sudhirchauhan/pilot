@@ -18,6 +18,7 @@ for (const pack of ["dawn", "lotus"])
     const scene = new Scene(new NullEngine());
     const material = new StandardMaterial("cloth", scene);
     material.specularColor = Color3.Black();
+    material.specularPower = 2;
     const root = new TransformNode("resident", scene);
     resident(root, material, palette(pack), i);
     for (const clip of ["greet", "offer", "idle"]) {

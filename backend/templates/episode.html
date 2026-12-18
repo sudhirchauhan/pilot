@@ -55,7 +55,7 @@
     <dialog id="conversation" data-enabled="{{ voice|yesno:'yes,no' }}">
       <form method="dialog"><button aria-label="Close">×</button></form>
       {% csrf_token %}
-      <h2 id="speaker"></h2>
+      <h2 id="speaker" style="--portraits:url('/static/avenue/portraits.png')"></h2>
       <p id="reply" role="status"></p>
       <div id="topics"><button id="hello"></button><button id="help"></button><button id="progress"></button></div>
       <div id="playback"><button id="listen"></button><button id="silence"></button>

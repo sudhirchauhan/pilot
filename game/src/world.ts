@@ -1,3 +1,5 @@
+import { bazaar } from "./bazaar";
+import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder";
 import { avenueArt } from "./arrival";
 import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent";
 import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
@@ -115,7 +117,7 @@ export function world(
     if (parent) m.parent = parent;
     return m;
   }
-  shape(0, -0.12, 16, 40, 0.22, 62, "#adad66");
+  shape(0, -0.12, 16, 40, 0.22, 62, "#866042");
   const road = shape(0, -0.05, 16, 7, 0.1, 60, "#e4b77d");
   road.receiveShadows = true;
   road.material = finish("patterned_paving", 17, 2, "#ffdaae");
@@ -131,8 +133,12 @@ export function world(
       shape(x + dx, h - 1.1, z - 1.51, 0.52, 0.6, 0.05, dark, 1);
     }
   }
+  const shop = new StandardMaterial("carved storefront", scene);
+  shop.diffuseTexture = new Texture("/static/avenue/facade.png", scene);
+  shop.specularColor = Color3.Black();
   for (const a of [-1, 1]) {
     tower(a * 4, 0, 6);
+    shape(a * 6.6, 1.9, 22, 3.4, 3.8, 42, sandstone);
     shape(a * 3.75, 1.55, -5, 0.43, 3.1, 0.43, dark, 2);
     tree(a * 3.75, -5);
     shape(a * 9, 2, 0, 7, 4, 1, sandstone);
@@ -140,7 +146,16 @@ export function world(
       let x = a * 6;
       shape(x, 1.7, z, 4, 3.4, 5.7, z % 2 ? cream : sandstone);
       shape(x, 3.5, z, 4.8, 0.28, 6, dark);
-      shape(a * 3.99, 1.2, z, 0.08, 2.4, 1.4, dark);
+      const wall = CreatePlane("shopfront", { width: 5.7, height: 3.4 }, scene);
+      wall.material = shop;
+      wall.position.set(a * 3.99, 1.7, z);
+      wall.rotation.y = (a * Math.PI) / 2;
+      wall.freezeWorldMatrix();
+      shape(a * 3.65, 3.27, z, 0.31, 0.13, 5.95, gold);
+      for (const dz of [-2, 2]) {
+        shape(a * 3.65, 3.13, z + dz, 0.52, 0.18, 0.52, sandstone);
+        shape(a * 3.65, 0.21, z + dz, 0.46, 0.42, 0.46, sandstone);
+      }
       for (const dz of [-2, 2])
         shape(a * 3.65, 1.65, z + dz, 0.27, 3.3, 0.27, cream, 2);
       if (z % 2) {
@@ -229,8 +244,15 @@ export function world(
   const tools = equipment(camera, surface, pack, s);
   shape(1.7, 0.27, 12, 0.74, 0.54, 0.74, dark);
   const barrier = shape(0.88, 0.6, 20.4, 1.1, 1.2, 0.25, dark);
-  const counter = shape(-2.7, 0.3, 16, 2, 0.6, 2, dark);
-  const canopy = shape(-2.7, 2.5, 16, 2, 0.18, 2, blue);
+  const stall = new TransformNode("market", scene);
+  stall.position.z = 16;
+  bazaar(stall, surface);
+  shape(0, 0.3, 0, 1.42, 0.6, 2, dark, 0, stall);
+  shape(0, 0.57, 0, 1.46, 0.07, 2.04, sandstone, 0, stall);
+  shape(0, 2.5, 0, 2, 0.18, 2, blue, 0, stall);
+  for (const y of [0.08, 0.45])
+    shape(-1.7, y, 5.9, 2.05, 0.074, 0.84, sandstone);
+  shape(-1.7, 0.505, 5.9, 1.94, 0.02, 0.73, "#4c301e");
   shape(-1.7, 0.25, 5.9, 2, 0.5, 0.8, dark);
   const blooms = Array.from({ length: goal(s).flowers }, (_, i) =>
     ["#ffcc10", "#da3031", "#ffffff"].map((c) => {
@@ -281,7 +303,7 @@ export function world(
     shadows[2].position.x = s.changed.includes(3) ? 1.7 : -1.7;
     const direction = s.changed.includes(3) ? 1 : -1;
     actors[2].position.x = direction * 1.7;
-    canopy.position.x = counter.position.x = direction * 2.7;
+    stall.position.x = direction * 2.7;
     barrier.setEnabled(s.changed.includes(4));
     const dt = Math.min(0.08, engine.getDeltaTime() / 1000);
     if (!reduced.matches) {

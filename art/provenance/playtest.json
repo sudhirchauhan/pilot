@@ -12,23 +12,27 @@
     "register": "surfaces.md"
   },
   "avenue/dawn-jayanta.glb": {
-    "sha256": "365024db749d155af09e00b2a7bde5e0b2c29309e04d836cf23b1db185af714c",
+    "sha256": "f1b58283269219ef3cb46cc0fa724789af2f6097023d64fc4dcbda2f56eca88e",
     "register": "avenue-original.md"
   },
   "avenue/dawn-malati.glb": {
-    "sha256": "76a44c0d6840746779e521d47628a539ba96578dca3fc17fc21a9f27eb2487c7",
+    "sha256": "77b3359353ae1a253bbc5fd4100d75bc5946c06b387fef985c9f15c410251a36",
     "register": "avenue-original.md"
+  },
+  "avenue/facade.png": {
+    "sha256": "50c3341f9966af84c0f8f012d458a2113c062fe6ea241fb55f3c11880a67dad6",
+    "register": "arrival.md"
   },
   "avenue/lotus-door.png": {
     "sha256": "89acd990d4aaf1e3643f8b5b8747b52d7ea67b45fa43daea540751d9fc99e567",
     "register": "arrival.md"
   },
   "avenue/lotus-jayanta.glb": {
-    "sha256": "ed8b83dde4c808d062e5daf1a4499753dcc2cbee847fc36e849299c01f2fb418",
+    "sha256": "5cf9be09a2bbb072553b59b314d4f69ccbb33910de7f89f5efa1352ba28a067d",
     "register": "avenue-original.md"
   },
   "avenue/lotus-malati.glb": {
-    "sha256": "e6b37076bc752355bf0b26ef50efdc8571584a369abe132bc9c85ec0e721b460",
+    "sha256": "c1854426274f388db50012aed1d00fbf5cae59dcb31dde59cbb0817e3b0ee228",
     "register": "avenue-original.md"
   },
   "avenue/mango.png": {
@@ -38,6 +42,10 @@
   "avenue/patterned_paving.jpg": {
     "sha256": "c0c72a8b6223356fb9988ae0dcf35caeefa618b76abc792e647a37312faa3498",
     "register": "surfaces.md"
+  },
+  "avenue/portraits.png": {
+    "sha256": "cccfcf2241ce57b2227e4cf83be6e4cbe36cebed2e37f83519ec1b70d3944574",
+    "register": "arrival.md"
   },
   "avenue/sandstone_blocks_05.jpg": {
     "sha256": "d17c322d9e793ab9fc198948a34f2632595560471ff8714f2b0e052bc75c9ee3",

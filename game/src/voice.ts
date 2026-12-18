@@ -96,6 +96,7 @@ export function talk(at: number, s: State, ready: () => boolean) {
       "कृत्रिम आवाज़ · ऑडियो इसी उपकरण पर चलता है",
     );
   }
+  get("speaker").dataset.portrait = ["jayanta", "malati"][at] ?? "";
   get("speaker").textContent = String(actor[Number(s.hi)]);
   select("help");
   get("hello").textContent = t("Hello", "नमस्ते");

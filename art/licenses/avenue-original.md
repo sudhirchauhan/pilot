@@ -7,6 +7,7 @@
 | game/src/resident.ts | Original resident and hand geometry and motion |
 | game/src/gate.ts | Original architectural reliefs, foliage, paving and lamps |
 | game/src/world.ts | Original street layout and base solids |
+| game/src/bazaar.ts | Original woven baskets, produce, stall valance and marigold pots |
 
 These files were authored directly for this project from numeric profiles and mathematical functions. No third-party models, textures, likenesses or animation clips were imported. Babylon.js is the rendering dependency under Apache-2.0. This record describes provenance only. External publication and cultural review remain pending.
 

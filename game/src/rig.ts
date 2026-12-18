@@ -65,13 +65,17 @@ export async function rig(
         Math.min(1, dt * 4) * Math.atan2(Math.sin(delta), Math.cos(delta));
       const glance = near && !engaged && !reduced && time % 6 > 5.3;
       head.rotation.y = Math.max(-0.55, Math.min(0.55, Math.sin(delta) * 0.65));
+      const nod = !reduced && near ? Math.max(0, gesture - time - 1.75) : 0;
+      head.rotation.z = reduced || !engaged ? 0 : 0.045 * Math.sin(time * 2);
       const aim = glance
         ? -0.32
         : near && s.gaze === 0
           ? Math.atan2(0.06, distance)
           : 0;
       head.rotation.x +=
-        (Math.min(0.36, aim) - head.rotation.x) * Math.min(1, dt * 5);
+        (Math.min(0.36, aim - 0.12 * Math.sin((Math.PI * nod) / 1.25) ** 2) -
+          head.rotation.x) *
+        Math.min(1, dt * 5);
       eyes.scaling.y = reduced
         ? 1
         : Math.min(1, 0.04 + Math.abs(((time + role * 0.51) % 3.8) - 2) * 15);
