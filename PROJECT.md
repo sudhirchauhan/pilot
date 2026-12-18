@@ -68,8 +68,14 @@ Chromium captures at 900 × 600 show [Jayanta at the gate](art/review/jayanta.pn
 
 Dawn now uses an [editable Blender scene](art/jayanta/jayanta.blend) and an exported [skinned GLB](backend/static/avenue/dawn-jayanta.glb). The body uses CC0 MakeHuman anatomy with a custom costume, turban, skeleton and portrait-derived face texture. See the [source record](art/licenses/jayanta.md). The [greeting render](art/review/jayanta-greet.png) and [full-body render](art/review/jayanta-full.png) use Blender lighting. The [game capture](art/review/jayanta.png) shows the Babylon.js view.
 
-The 15-bone guard has idle, greeting, offer, walk and talk clips. He stays at the gate, so walk is available in the file only. Blink, smile and speech use facial shape keys. Speech timing follows a rhythm during playback and still needs sound-specific lip sync. The previous rigid model remains in Lotus. Review the likeness, clothing, animation and device rendering before replacing Malati.
+The 15-bone guard has idle, greeting, offer, walk and talk clips. He stays at the gate, so walk is available in the file only. Blink, smile and speech use facial shape keys. Speech timing follows a rhythm during playback and still needs sound-specific lip sync. The previous rigid model remains in Lotus. Review the likeness, clothing, animation and device rendering before release.
 
 ### M0 Dawn guard costume revision
 
 Jayanta wears a fitted saffron head wrap, sleeveless scale armour, upper-arm ornaments, a red uttariya and a pleated dhoti. The costume is a Ramayana-inspired interpretation for review. A [profile render](art/review/jayanta-profile.png) checks the wrap at the temple and nape. The default dialogue portrait uses the revised outfit. The opening illustration and alternate Lotus pack retain the earlier designs.
+
+### M0 Dawn gardener
+
+Malati uses a [packed Blender scene](art/malati/malati.blend), a [portrait-derived face](art/licenses/malati.md) and the same animation controls as Jayanta. The [full costume](art/review/malati-full.png) and [gardening pose](art/review/malati-tend.png) are Blender renders. Compare them with the [game capture](art/review/malati.png) under garden lighting. Flower placement near Malati triggers the gardening clip. Reduced motion suppresses it. Lotus retains the previous model.
+
+Review the likeness, sari and garden gesture in the playable scene. Sound-specific lip sync, cultural review and device benchmarks remain open.

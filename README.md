@@ -78,10 +78,14 @@ The [art register](art/licenses/avenue-original.md) lists original geometry and 
 
 The release contains four GLBs, four CC0 surface textures, eight [original images and material maps](art/licenses/arrival.md) and 32 synthetic clips under backend/static. The prebuild check rejects missing or changed registered files and incomplete character rigs. No Blender, voice keys or synthesis software are needed to launch the game.
 
-- Use `npm run art` to regenerate the Lotus guard and both gardener rigs. The GLB nodes use metres. Moving parts rotate around rigid joints. Greet, offer and idle animate both shoulders and elbows. The runtime drives head, eyes, brows, mouth and lower lip. It applies separate skin and brocade textures to the exported UV coordinates.
+- Use `npm run art` to regenerate both Lotus rigs. The GLB nodes use metres. Moving parts rotate around rigid joints. Greet, offer and idle animate both shoulders and elbows. The runtime drives head, eyes, brows, mouth and lower lip. It applies separate skin and brocade textures to the exported UV coordinates.
 - To regenerate the dialogue on Linux, install FFmpeg and `espeakng-loader==0.2.4` in a development environment and run `python art/tools/speech.py` with that environment active.
 - Review any changed assets and their source records. Only then run `python art/tools/register.py` followed by `npm run build` and inspect the manifest diff. Never regenerate checksums as part of deployment.
 
 ### Dawn Jayanta
 
 The [Blender guard](art/licenses/jayanta.md) ships in the default pack. To rebuild it from the repository root, run `blender -b -t 2 --python-exit-code 1 -P art/jayanta/build.py` with Blender 4.3.2. This writes the GLB under backend/static/avenue and an editable scene and four Cycles previews under /tmp. The reviewed [packed scene](art/jayanta/jayanta.blend) includes the face texture. Review the previews before updating the register with `python art/tools/register.py`. Run `npm run build` and `npm run e2e -- --grep "conversation and stall"` to inspect gameplay.
+
+### Dawn Malati
+
+Rebuild the [gardener](art/licenses/malati.md) with `blender -b -t 2 --python-exit-code 1 -P art/jayanta/build.py -- malati`. This uses the shared skeleton, loads the costume from art/malati/sari.py and exports dawn-malati.glb. Inspect the five /tmp/malati*.png renders and the packed /tmp/malati.blend scene before refreshing [the editable scene](art/malati/malati.blend) and asset register. In the garden, place a flower near Malati to see her turn toward the bed.

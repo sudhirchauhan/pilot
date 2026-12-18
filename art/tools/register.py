@@ -11,6 +11,8 @@ for folder in ("avenue", "speech"):
         entry = {"sha256": digest, "register": "avenue-original.md"}
         if file.name == "dawn-jayanta.glb":
             entry["register"] = "jayanta.md"
+        if file.name == "dawn-malati.glb":
+            entry["register"] = "malati.md"
         if file.suffix == ".png":
             entry["register"] = "arrival.md"
         if file.suffix == ".jpg":

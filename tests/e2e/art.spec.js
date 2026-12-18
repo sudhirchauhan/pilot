@@ -26,7 +26,6 @@ test("switch appearance without resetting the visit", async ({
     "data-rig1",
     "dawn-malati.glb",
   );
-  await expect.poll(() => textures.size, { timeout: 15000 }).toBe(2);
   await page.screenshot({ path: info.outputPath("gate.png") });
   await page.keyboard.down("w");
   await expect(page.locator("#caption")).toContainText("Jayanta", {
@@ -66,6 +65,7 @@ test("switch appearance without resetting the visit", async ({
     "data-rig0",
     "lotus-jayanta.glb",
   );
+  await expect.poll(() => textures.size, { timeout: 15000 }).toBe(2);
   await page.screenshot({ path: info.outputPath("resident.png") });
   await page.keyboard.press("c");
   await expect(page.locator("#draft")).toHaveValue('print("Namaste")');
@@ -81,7 +81,7 @@ test("conversation and stall views from saved visits", async ({
   await expect(page.locator("#start")).toBeEnabled();
   for (const [name, x, z, yaw, pitch] of [
     ["jayanta", -1.8, -0.98, 0, 0.065],
-    ["malati", -0.72, 7, -Math.PI / 2, 0.13],
+    ["malati", -0.72, 7, -Math.PI / 2, 0.075],
     ["market", 0, 14.15, -0.97, 0.26],
   ]) {
     await page.evaluate(
@@ -121,6 +121,8 @@ test("conversation and stall views from saved visits", async ({
       );
       await page.screenshot({ path: info.outputPath("malati-dialogue.png") });
       await page.keyboard.press("Escape");
+      await page.keyboard.press("e");
+      await expect(page.locator("#guide")).toContainText("1/4");
     }
     await page.locator("#pause").click();
   }

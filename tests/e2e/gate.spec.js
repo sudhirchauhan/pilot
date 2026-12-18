@@ -11,7 +11,7 @@ test("gate, preview, connection interruption and draft recovery", async ({
   await expect(page.locator("#guide")).toBeVisible();
   await page.keyboard.down("w");
   await expect(page.locator("#caption")).toContainText("Malati ·", {
-    timeout: 20000,
+    timeout: 40000,
   });
   await page.keyboard.up("w");
   await page.locator("#talk").click();

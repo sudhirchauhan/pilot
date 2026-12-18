@@ -12,8 +12,8 @@
 
 These files were authored directly for this project from numeric profiles and mathematical functions. No third-party models, textures, likenesses or animation clips were imported. Babylon.js is the rendering dependency under Apache-2.0. This record describes provenance only. External publication and cultural review remain pending.
 
-The three rigid-joint GLBs in [the playtest register](../provenance/playtest.json) are original exports of the profiles above via art/tools/export.ts. Their rigid joints and idle, greet and offer tracks use manually defined transforms. The basket, water and hand motion in game/src/interaction.ts also use original geometry. See [surface rights](surfaces.md) for separately sourced architectural textures.
+The two Lotus rigid-joint GLBs in [the playtest register](../provenance/playtest.json) are original exports of the profiles above via art/tools/export.ts. Their rigid joints and idle, greet and offer tracks use manually defined transforms. The basket, water and hand motion in game/src/interaction.ts also use original geometry. See [surface rights](surfaces.md) for separately sourced architectural textures.
 
 The Jayanta and Malati PNGs in art/review are browser captures of the Dawn visit using the assets above and [generated textures](arrival.md). They are review evidence outside the game bundle.
 
-The new Dawn guard, its review screenshots and Blender renders are covered by the [Jayanta register](jayanta.md).
+The Dawn models, their screenshots and Blender renders are covered by the [Jayanta](jayanta.md) and [Malati](malati.md) registers.

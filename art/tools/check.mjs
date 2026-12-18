@@ -22,7 +22,7 @@ for (const [key, entry] of Object.entries(files)) {
     assert.equal(b.readUInt32LE(0), 0x46546c67);
     assert.equal(b.readUInt32LE(8), b.length);
     const model = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)));
-    if (key === "avenue/dawn-jayanta.glb") {
+    if (key.startsWith("avenue/dawn-")) {
         assert(model.skins[0].joints.length >= 15);
         const face = model.meshes.find((m) => m.name === "Face");
         for (const name of ["Blink", "Speak", "Smile"])
@@ -31,6 +31,8 @@ for (const [key, entry] of Object.entries(files)) {
             assert(
                 model.animations.find((a) => a.name === name)?.channels.length,
             );
+        if (key.endsWith("malati.glb"))
+            assert(model.animations.find((a) => a.name === "tend")?.channels.length);
         assert(model.images[0].bufferView !== undefined);
         continue;
     }

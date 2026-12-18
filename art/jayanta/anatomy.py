@@ -1,6 +1,7 @@
 """Load the licensed body and anatomical landmarks, converted to metres."""
 
 from pathlib import Path
+import sys
 import numpy as np
 
 src = Path(__file__).resolve().parent
@@ -14,7 +15,14 @@ for line in (src / "base.obj").read_text().splitlines():
     if line.startswith("f "):
         faces.append(tuple(int(k.split("/")[0]) - 1 for k in line.split()[1:]))
 p = np.array(points)
-for f, w in [("male.target", 0.65), ("male2.target", 0.35)]:
+
+malati = "--" in sys.argv and sys.argv[-1] == "malati"
+if malati:
+    src = src.parent / "malati"
+    targets = ["caucasian-female-young.target", "asian-female-young.target"]
+else:
+    targets = ["male.target", "male2.target"]
+for f, w in zip(targets, [0.65, 0.35]):
     rows = np.loadtxt(src / f)
     p[rows[:, 0].astype(int)] += w * rows[:, 1:]
 body = groups["body"]
