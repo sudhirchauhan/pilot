@@ -5,7 +5,8 @@ Children explore a Ramayana-inspired city, help its residents and see how a sequ
 **Status** — Planning and repository structure only. There is no runnable application yet.
 
 - [Project plan and next task](PROJECT.md)
-- [Episode guide, draft v0.5](PRD.md)
+- [Episode guide, v0.6](PRD.md)
+- [Gameplay screenplay](SCREENPLAY.md)
 - [Contributor instructions](AGENTS.md)
 - [Engineering standards](.coding_rules/global-rules.md)
 - [Integration API register](docs/sendesh_v2_specs.md)

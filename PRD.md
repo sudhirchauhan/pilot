@@ -1,937 +1,1229 @@
-# Code Yatra — Episode 1: Explore Ayodhya
+# Code Yatra: Ramayana Adventures
+## Episode 1 — Explore Ayodhya: The Living Kingdom
 
-**Product Requirements Document & Gameplay Guide — v0.5 (online-only play, branching interactions, tunable unpredictability and replaceable realistic animated art)**
+**Product Requirements Document, Technical Design and Interactive Screenplay**
+**Version:** 0.6 · Reconciles the supplied v0.5 revision 3 and the online-only repository baseline with [Screenplay v1.0](SCREENPLAY.md).
 
-*The living kingdom*
+Online-only first-person 3D adventure. English and Hindi parity is required for release across UI, every branch, captions, hints, journal, recognition and speech. The game service must remain reachable even when using authored dialogue.
 
-A procedural, interactive introduction to programming inside a Ramayana-inspired city. Children explore, help citizens, make things, watch their instructions change the world and practise adapting when circumstances change.
+---
 
-| **Product decision** | **Proposed baseline**                                                                               |
-|----------------------|-----------------------------------------------------------------------------------------------------|
-| Audience             | Ages 6–16; inclusive of autistic and neurodivergent players                                         |
-| Platform | Online-only browser game. A live connection to the game service is required throughout play. |
-| Experience           | Semi-open, 2.5D city; normal movement plus programmable objects                                     |
-| Narrative            | Independent explorer visits Ayodhya during Dasharatha’s reign, before Rama travels with Vishvamitra |
-| Session              | 20–40 minutes for the main path; unlimited optional exploration; no countdown                       |
-| Release              | P0: five compact districts, four quest templates, three interaction/editor modes                    |
-| Art & animation      | Free-first realistic 2.5D art; full role-specific animations; replaceable manifest-driven art packs   |
-| Status               | Draft for product, design, engineering and accessibility review                                     |
+## 1. Product vision
 
-## Product objective
+The child arrives outside the gates of Ayodhya and explores the city at their own pace. They see citizens with believable routines, hear conversations and environmental sounds, approach people, speak to them or use alternative interaction controls, handle objects, help with everyday activities and use programming to automate parts of the world.
 
-Make the child want to explore before asking them to code. Every program should produce an observable, understandable and reversible effect in the world. A second core objective is everyday flexibility: recognise that plans and circumstances can change, identify alternatives, request support and choose a workable next action. Predictability is a scaffold, not the final learning objective. The episode is a reusable foundation for future Ramayana and everyday-life scenario packs.
+Ayodhya should feel like a place one can visit, rather than a menu of educational exercises. **Exploration IS the educational experience:** the player learns by noticing, wondering, asking, trying, seeing results and adapting while walking through and contributing to the city. Do not stop the adventure to administer a lesson, exercise sheet or quiz. The child is an independent young explorer, not Rama. Rama is a recurring character within the literary world and an important figure in the final scene.
 
-## Success in one sentence
+### 1.1 Objectives
 
-A child enters the city, discovers activities in a self-chosen order, runs a simple program, changes something meaningful, optionally practises adapting to a changed situation at a chosen uncertainty level, and chooses to meet Rama or keep exploring.
-
-## World & literary foundation
-
-The city is inspired by Valmiki, not presented as an archaeological reconstruction.
-
-| **Source • Bala Kanda** | **Design translation**                                                                                                    |
-|-------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| 1.5.5–7                 | Kosala by the Sarayu; Manu-founded Ayodhya; elongated city with planned roads. Use a river vista and long central avenue. |
-| 1.5.8–11                | Decorated, watered roads; gateways, artisans, banners and towers. Build the gate, flower street and marketplace.          |
-| 1.5.12–14               | Gardens, mango groves, fortifications, animals and traders. Use gardens, caravans and later animal-care activities.       |
-| 1.5.15–18               | Ornate buildings, board-like layout (ashtapada), grain and instruments. Use modular city blocks, trade and music.         |
-| 1.6                     | Idealised prosperity and governance. Make the city cooperative, welcoming and active.                                     |
-
-### Fixed landmarks; modular surroundings
-
-> SARAYU (vista; P1 riverfront)<br>
-> \|<br>
-> Mango garden<br>
-> \|<br>
-> City gate ---- Royal avenue ---- Royal courtyard<br>
-> \| + Home nook<br>
-> Marketplace
-
-P0 uses five connected spaces. The outer walls, skyline and river imply a larger city. Later districts: artisan quarter, stables, music square, riverfront, watchtowers and learning courtyard. Each district has a landmark, a visible exit, one optional discovery and a clear way home.
-
-### Art direction and adaptation boundaries
-
-Use warm sandstone, patterned textiles, flowers, carved gateways, mango trees and clear silhouettes; avoid noisy visual effects. The festival, explorer, NPC dialogue, quest mechanics and exact map are invented. Journal entries label “From Valmiki” versus “Created for the game.” A cultural reviewer should approve names, clothing, imagery and translations.
-
-Source editions: Valmiki Ramayana, Bala Kanda, Sargas 5–6, Sanskrit Documents (Roman transliteration and English rendering). URLs and review notes in Literary references and limitations.
-
-## A00–A10 / Realistic art, animated sprites and replaceable asset pipeline
-
-### A00 / Product requirement and visual direction
-
-**Must for P0, beginning with M0:** The playable vertical slice must use quality, realistic or grounded semi-realistic artwork, not geometric placeholders, emoji characters, pixel-art substitutes or static stand-ins for animated actors. The art should communicate a living ancient Indian city: natural human proportions, believable clothing and movement, warm sandstone and timber, clay and woven goods, tropical vegetation and coherent daylight. Realism does not mean photographic complexity everywhere: gameplay objects, paths and interaction states must remain visually legible. Maintain an uncluttered child-friendly composition and culturally respectful depiction of Rama and the royal family. The city is a literary-inspired interpretation, not a historically authenticated reconstruction.
-
-Use actual animated sample assets in the first playable build. The first pass may use adapted free sources rather than bespoke final art, but must demonstrate the complete production animation and replacement pipeline. Stylised test models can be used privately for importer tests, not as the visual quality target or substitute for the realistic playable sample. Avoid spending P0 budget on a large custom art library; source and adapt a small, coherent set first.
-
-### A01 / Recommended production representation (proposed, engine-neutral)
-
-Use a fixed orthographic 2.5D camera and a shared world coordinate system. Author characters, props and buildings as reusable 3D source models when possible, then bake realistic directional sprite sheets and environment layers using Blender. This provides consistent perspective, scale, shadows and animation without requiring a full 3D runtime. A compatible rigged GLB renderer may be supported by a presentation adapter if the chosen engine already provides it; P0 only needs one production rendering path. Preserve source models, rigs, materials and export recipes where redistribution is permitted.
-
-| Asset class | Production representation | Replacement contract |
-|---|---|---|
-| Human actors | Transparent PNG/WebP atlas + frame JSON; editable rigged source | Stable role/visual ID, facing, required clips and foot anchor |
-| Architecture | Modular rendered tiles, walls, roof/foreground layers | Stable tile footprint, orientation, occlusion mask, door/socket positions |
-| Props and vegetation | Layered sprites or atlas; state variants for interactive objects | Stable object ID, anchor, footprint, state/clip map |
-| UI and journal | SVG or PNG plus theme metadata | Stable semantic icon ID; text remains independent of artwork |
-| Environmental animation | Looping water, fabric, leaves, cart wheels; optional particle layers | Named loop states, reduced-motion alternative |
-
-Proposed sprite baseline: eight facings (N, NE, E, SE, S, SW, W, NW), 128–256 px reference character height, per-frame durations (nominal 12–15 fps), alpha transparency and a ground/foot anchor independent of image bounds. Four facings are allowed only if the chosen movement system also uses four facings; never silently substitute incompatible directions. Define the exact camera elevation, azimuth, grid size and light rig in `art_profile.json` before asset production. Export all variants with the same profile. Atlas packing may trim frames if source size and offset metadata are retained. Use world-space logical size, not image pixel size, to determine movement, collisions and reach.
-
-### A02 / P0 sample pack and required animation coverage
-
-A full animation set means all gameplay-relevant actions for that role, not a universal library of unused motions. The following is the minimum planned sample pack; each listed actor role must be visible in the appropriate scene and all its required clips must be callable in an asset-preview tool. Reuse the same humanoid rig and animation library across character appearances where appropriate.
-
-| Sample role / asset | Required visible animation or state coverage | Priority |
-|---|---|---|
-| Explorer (two interchangeable appearances) | idle, walk, turn, greet/wave, inspect, reach/pick up, carry idle/walk, place/give, water, sit/rest, celebrate | M0 first set; complete by M1 |
-| Gate guard | idle, walk, greet, point, operate gate | M0 |
-| Gardener | idle, walk, greet, kneel/reach, plant, water, point | M0 |
-| Merchant | idle, walk, greet, point, pick up, carry, hand over | M1 |
-| Prince Rama | idle, walk, greet, listen, gesture | M1; original cultural review |
-| Gate | closed, opening, open, closing | M0 |
-| Gardening/delivery cart (shared chassis allowed) | idle, rolling, turning, loading/unloading visual, watering/empty state as applicable | M0/M1 |
-| Flower bed and individual flowers | empty, planted colour variants, placing/bloom transition, optional gentle sway | M0 |
-| Mango tree | dry/needs-water and watered/readable state, water effect, optional gentle leaf sway | M1 |
-| Baskets and pots | empty, loaded, carried, placed; item type variants | M1 |
-| Banners, lamps and Sarayu vista | still/animated banner, lamp off/on/lighting, still/looping water | M0/M1 |
-| City modules | road, wall, gatehouse, stall, garden ground, palace courtyard, home nook, foliage, distant skyline | M0 gate and avenue; remainder M1 |
-
-Each move/carry loop has consistent foot contact; each one-shot has a clear start, action and return to idle. No sliding characters, popping between unrelated frames or dialogue-only substitutes for required actions. Provide a small contact sheet of frames and a looping preview for each imported clip; previews are internal QA artifacts, not required in the player UI. No combat, death or damage clips are required for this episode. Later stables, boats, instruments and animal actors receive their own capability-specific clip lists; quadrupeds use their own rigs rather than humanoid retargeting.
-
-### A03 / Free-first sourcing catalogue (start on day one)
-
-Sources checked 15 Dec 2026 at the catalogue or pack level. The following are specific acquisition candidates, not assets already downloaded, imported or approved. Prefer CC0 for a reusable open-source game and keep provenance even when credit is optional. Use only appropriately licensed files; verify the exact version's terms at ingestion, including add-on assets, clothing and textures. Free of charge does not necessarily mean freely redistributable.
-
-| Source / specific candidate | Use in Episode 1 | Licence / caveat |
-|---|---|---|
-| [Poly Haven – Large Sandstone Blocks 01](https://polyhaven.com/a/large_sandstone_blocks_01), [Sandstone Blocks 05](https://polyhaven.com/a/sandstone_blocks_05) | Realistic wall and gateway surfaces | CC0; adapt colour and scale; not a complete Indian building |
-| [Poly Haven – Wicker Basket 01](https://polyhaven.com/a/wicker_basket_01), [Wicker Basket 02](https://polyhaven.com/a/wicker_basket_02), [Planter Pot Clay](https://polyhaven.com/a/planter_pot_clay) | Marketplace baskets, pottery, garden props | CC0; reduce meshes or bake sprites; review shape/period fit |
-| [Poly Haven – Shrub 02](https://polyhaven.com/a/shrub_02), [Grass Medium 01](https://polyhaven.com/a/grass_medium_01), [nature/tree library](https://polyhaven.com/models/nature/trees) | Realistic vegetation and ground detail | CC0; high source polycounts; use for baking; do not label generic trees as mango trees |
-| [ambientCG materials](https://ambientcg.com/), [Wood 095](https://ambientcg.com/view?id=Wood095) | Timber, ground, cloth, clay and stone material candidates | CC0; choose visually coherent materials and bake consistent lighting |
-| [MakeHuman / MPFB](https://static.makehumancommunity.org/mpfb/faq/is_it_really_free.html) | Natural-proportion human base meshes and skin for explorer and NPCs | Core art/output CC0; check separately downloaded community assets; create period-appropriate clothing and hair; export dressed figures only |
-| [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app), [source art](https://github.com/Mesh2Motion/mesh2motion-assets) | Retargetable motion source, rigging/export workflow | Art/animations CC0, tool code MIT; inspect individual motions and retarget/test rather than assuming all required clips exist |
-| [Quaternius Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html), [Library 2](https://quaternius.com/packs/universalanimationlibrary2.html) | Additional humanoid locomotion and gesture clips | Named pack pages list CC0; confirm archive terms/version; retarget to realistic rigs, filter irrelevant clips |
-| [Quaternius Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html), [Ultimate Animated Animal Pack](https://quaternius.com/packs/ultimateanimatedanimals.html) | Importer/rig testing, future animal references or adaptation | Named pack pages list CC0; stylised art is not the target realistic production look |
-| [Kenney UI Pack](https://kenney.nl/assets/ui-pack), [Input Prompts](https://kenney.nl/assets/input-prompts), [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Readable controls and gentle optional sounds | Listed CC0; recolour for cohesive UI; audit sound intensity |
-| [OpenGameArt – Warrior (Animated Character / Isometric)](https://opengameart.org/content/warrior-animated-character-isometric) | Secondary example for testing pre-rendered directional atlas ingestion | Listed CC BY 3.0, requires attribution; not an Ayodhya character or complete production clip set |
-| [Adobe Mixamo FAQ](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) | Optional fallback for missing humanoid movements | Free with Adobe ID; royalty-free game use, not CC0. Check raw/derived redistribution terms before use; exclude from default publicly redistributable source pack unless rights confirmed |
-
-Primary license references: [Poly Haven](https://polyhaven.com/license), [ambientCG](https://docs.ambientcg.com/license/), [MakeHuman](https://static.makehumancommunity.org/about/license.html), and the linked pack pages. Blender is the proposed free authoring/baking tool (https://www.blender.org/).
-
-**Known content gaps:** no verified free, cohesive, historically/culturally appropriate realistic Ayodhya environment and fully dressed, fully animated Ramayana cast has been identified. The realistic base models and motion libraries reduce production effort but do not eliminate original work. Build carved gates, palace modules, wooden carts, mango-tree variants and Indian clothing/jewellery from reusable meshes/materials; adapt existing clips or author missing planting/watering/carrying motions. A cultural reviewer signs off references and hero appearances. Do not copy film/game character designs, rip assets or use unlicensed web images. A P0 sourcing spike must determine whether these exact candidates deliver the desired visual quality; if not, find other permissively licensed candidates or reduce quantity rather than lower the visual quality target.
-
-### A04 / Asset architecture: replace art without changing code
-
-Gameplay refers exclusively to semantic entity IDs and logical actions, never filenames, atlas coordinates, source-model bone names, animation frame counts or art-specific node paths.
-
-```text
-World state + canonical action (e.g. gardener.water)
-                |
-                v
-Entity capabilities + presentation state (watering, facing NE)
-                |
-                v
-Asset registry resolves role ID through active art pack
-                |
-                v
-Renderer adapter selects sprite frames/rig clip + anchors
-                |
-                v
-Visual result (replaceable, no gameplay authority)
-```
-
-Store stable semantic entity IDs and logical footprints/interaction zones in game content, independent of the visual pack. Art supplies compatible anchors, bounds and sockets; it must not alter a quest's reachability or collisions. A different art pack may supply different atlas size, frame count, timing, colour palette or rig as long as it satisfies the same renderer/schema contract. Use a registry with a default pack and validated overrides; select by config or developer preview UI, not by hardcoded paths. A compatible replacement may need export/import or metadata edits and a reload/rebuild of the assets, but no source-code change. A new rendering technology or a genuinely new gameplay action may require an adapter or capability implementation; this is outside the no-code guarantee.
-
-### A05 / Illustrative manifest contract (not yet implemented)
-
-```yaml
-schema_version: 1
-pack_id: ayodhya_realistic_sample_a
-art_profile: ayodhya_iso_v1
-assets:
-  npc.gardener:
-    renderer: directional_sprite
-    atlas: characters/gardener.webp
-    frames: characters/gardener.frames.json
-    anchor: feet
-    directions: [N, NE, E, SE, S, SW, W, NW]
-    logical_size_m: [0.6, 1.65]  # compatibility metadata, not collision authority
-    animations:
-      idle: {clip: idle, loop: true}
-      walk: {clip: walk, loop: true}
-      greet: {clip: greet, loop: false}
-      point: {clip: point, loop: false}
-      kneel: {clip: kneel, loop: false}
-      plant: {clip: plant, loop: false}
-      water: {clip: water, loop: false}
-    sockets: [hand_right, hand_left]
-    reduced_motion: {idle: idle_still, water: water_still}
-    provenance_id: gardener_sample_a
-  prop.city_gate:
-    renderer: state_sprite
-    atlas: architecture/gate.webp
-    frames: architecture/gate.frames.json
-    anchor: ground_center
-    states: {closed: closed, open: open}
-    animations:
-      opening: {clip: opening, loop: false}
-      closing: {clip: closing, loop: false}
-    provenance_id: city_gate_sample_a
-```
-
-Each atlas frame record stores source dimensions, trimmed rectangle, offset, ground anchor and duration; per-direction clip lists refer to named frames. Hand and carried-item sockets can be per frame. A separate `role_contracts.yaml` declares required states and facings for each role, independently of pack authoring. Validate unique IDs, all referenced files, clips, directions, frame bounds and durations, profile compatibility, required sockets, licence records and reasonable resource limits before activation. Reject incompatible packs without overwriting the current one. A development-only diagnostic placeholder may help identify missing files; it is not a P0 release substitute for required art.
-
-### A06 / Animation and gameplay synchronization
-
-Logical action validation, state updates, execution budgets and branching are independent of art. A canonical action produces a semantic visual event with an action ID. The renderer queues or transitions to the matching animation and may signal a cosmetic contact marker (e.g. hand reaches pot or water begins). The marker must not grant resources, determine puzzle correctness or control authoritative state. Commit game state exactly once under the action engine's existing transaction rules; replay/reset/pause/reduced-motion must never duplicate deliveries or rewards. A presentation scheduler may wait for clip completion within a bounded interval or skip it when stopped; missing art cannot deadlock execution. Resuming a save reconstructs visual state from logical state, not from an old frame number. Run the same action trace under two packs and compare authoritative state hashes.
-
-For sensory settings, allow idle/environmental loops to stop, reduce motion, disable optional effects, slow execution and mute. Provide a static state change plus descriptive feedback if animation is suppressed. No flashing, abrupt camera shake, surprise audio or loss of information; full animation support does not mean constant motion.
-
-### A07 / Suggested asset repository and artist workflow
-
-```text
-art/
-  source/                    # only redistributable source assets
-  references/                # rights-cleared references / links
-  profiles/ayodhya_iso_v1.json
-  contracts/role_contracts.yaml
-  packs/
-    realistic_sample_a/pack.yaml
-    realistic_sample_a/characters/
-    realistic_sample_a/architecture/
-    realistic_sample_a/props/
-    realistic_sample_b/pack.yaml
-  provenance/assets.csv
-  licenses/
-  tools/                     # import, retarget/bake, atlas and validation
-  previews/                  # contact sheets and clip previews
-```
-
-Artist workflow: acquire and record licence -> inspect and culturally adapt -> normalize scale and rig -> retarget and fill clip gaps -> bake under locked camera/light profile -> pack atlases and metadata -> validate -> preview all directions/clips -> select in game config -> run regression tests. Original and converted assets are versioned with hashes; large source files may use Git LFS or an asset store if needed. No untrusted scripts or executables in downloadable asset packs. Do not hotlink assets in runtime; serve approved optimized files from the game service. Cached art never grants play access.
-
-### A08 / Licence and provenance gate
-
-Keep per-file or per-source-bundle entries: logical asset ID, title, creator, exact source URL, source version/date, acquisition date, original file hash, SPDX licence identifier or licence reference, archived licence text, modification notes, attribution, redistribution status, approval status and reviewer. Generated/baked derivatives retain source links. Default to CC0; CC BY is allowed with correct credit and change notices. CC BY-SA and custom terms require explicit compatibility review before inclusion; noncommercial, editorial-only, no-derivatives (where adapted), ambiguous and ripped assets are rejected for the production pack. Keep non-redistributable assets out of the public repository and published source bundle. Maintain `THIRD_PARTY_ASSETS.md` and in-game credits where required. Audit again before distribution.
-
-### A09 / Art acceptance criteria (P0 release gate)
-
-| ID | Acceptance test |
+| Objective | Product outcome |
 |---|---|
-| ART-01 | M0 gate/avenue renders with coherent, sourced realistic materials, dressed realistic explorer, guard and gardener, not primitive placeholders; reviewer records approval. |
-| ART-02 | At M1 every A02 required actor action and object state is present, previewable and demonstrated in gameplay or an animation test scene; no static stand-ins for required clips. |
-| ART-03 | Replace explorer A with a visibly different dressed explorer B (different atlas dimensions/frame counts allowed), and replace one animated NPC and one gate/prop using manifests/config only; no gameplay or rendering source changes; rerun the same quests successfully. |
-| ART-04 | Default and alternate art packs produce equal authoritative state/action/reward results for a fixed seed and identical child inputs across U0–U2 and supported editors. |
-| ART-05 | Missing/corrupt atlas, invalid clip, bad anchor, incompatible profile or absent licence entry fails validation; previous valid pack stays active. |
-| ART-06 | Directional walk/carry/turn and one-shot animation transitions have stable feet, plausible movement, correct carried-object attachment and depth sorting; no clipping that obscures interactive objects. |
-| ART-07 | Pause, step, skip, stop, reset and save/reload during animation preserve gameplay semantics and cannot duplicate an effect. Reduced motion retains readable outcomes. |
-| ART-08 | All shipped external assets have verified source/rights records, required notices and redistribution approval. No third-party asset fetches or accounts required at runtime. |
-| ART-09 | Art is consistent with the camera profile, culturally reviewed, readable at target screen sizes and performs within measured device budgets; no visibly modern props or accidental conflicting art styles. |
-| ART-10 | At least one fully animated sample sprite sheet with metadata, source recipe and clip previews is delivered at M0; the replacement pack and preview/validation workflow are demonstrated before expanding the city. |
+| Exploration | Freely navigate a believable ancient Indian city from a first-person viewpoint. Observe its people, architecture, occupations, plants and objects. |
+| Realistic interaction | Learn through approaching, pointing, reaching, picking up, carrying, placing, exchanging and using objects with coherent physical responses. |
+| Communication | Practise initiating interactions, asking questions, explaining needs, taking turns, clarifying misunderstandings and expressing preferences through voice, text, selection or actions. |
+| Flexible thinking | Discover that plans, people and circumstances can change; choose another route, ask for assistance, adapt a program or take a break. |
+| Coding | Experience the relationship between an instruction and a visible result. Introduce print(), comments, parameters, sequences and Turtle-style movement. |
+| Cultural learning | Discover Valmiki-inspired Ayodhya, its river, streets, gardens, crafts, music and social life through environmental storytelling. |
+| Language and literacy | Hear and optionally use natural English/Hindi dialogue; interpret words in signs, basket labels, requests and replies; learn words connected to actual objects and actions. |
+| Numeracy and spatial reasoning | Count actual flowers, containers and trees; compare quantities and repeating patterns; reason about route direction, order, capacity and remaining work. |
+| Environmental observation and creativity | Notice water/soil/trees and everyday materials, observe craft and design, make a meaningful contribution through colour, arrangement and optional sound. |
+| Learning agency | Discover opportunities at one's own pace, experiment with accessible physical or programmable tools, ask for demonstrations and apply a concept in different real scenes. No prescribed school-style lesson order. |
 
-### A10 / Production and performance priorities
+Communication and flexibility are central goals, not secondary rewards for completing coding puzzles. This is an educational game, not a clinical treatment or diagnostic instrument. Do not assess a child's worth, emotional state, eye contact or social conformity. Real-world transfer is a research question, not an established effect of the game.
 
-M0 starts with asset sourcing, license recording, camera/style lock, one reusable human rig and the gate/avenue scene. Run the two-pack compatibility spike before adding all districts. M1 fills only the remaining required roles and actions, reusing locomotion/gesture clips and modular city art. M2 verifies all code modes drive the same presentation events; M3 reviews cultural coherence and sensory/readability feedback during pilot sessions. Proposed starting runtime budgets (subject to platform profiling): compressed atlases no larger than 2048x2048 per page, source textures downsampled to 1K–2K for baking as appropriate, district-local preloading, and at least 30 fps on the agreed baseline device with 60 fps as a stretch. Establish actual memory, download and frame-time budgets in M0; these numbers are starting targets, not measured performance. Ship no high-poly source model merely because it is free if the runtime uses sprites.
+### 1.2 Audience and product constraints
 
-## Player journey & exploration loop
+| Dimension | Baseline |
+|---|---|
+| Age | 6–16; designed inclusively, including children who are autistic or have diverse communication and sensory preferences |
+| Device | Desktop/laptop browsers and tablets with touch controls; no installation of a game, plugin or native client |
+| Experience | First-person, contiguous compact 3D world, no combat, no countdown, no forced dialogue |
+| Session | 20–40 minutes for a suggested first visit; shorter visits and unlimited free exploration supported |
+| Input | Default WASD/arrow walking, mouse-look and in-world interaction; optional touch, click-to-walk, voice, typed input and assisted choices |
+| Audio | Spatial ambient sound, recorded or synthesized NPC voices, optional mic input, captions and separate volume controls |
+| AI | LLM-enabled NPC dialogue and hints are P0 features; authored and deterministic fallback must remain playable without AI |
+| Programming | Drag-and-drop for beginners; forgiving typed syntax; progressively stricter Python subset; freely switchable |
+| Uncertainty | U0 stable, U1 announced, U2 bounded surprise in P0; U3/U4 later, independent of sensory and language settings |
+| Art | Realistic or grounded semi-realistic 3D assets, complete action animations, free-first sourcing, data-driven replacement |
+| Persistence | Local-first browser save; online synchronization optional later |
 
-### Opening sequence • first 2–5 minutes
+**Browser delivery** requires a live HTTPS connection. Only the server handles provider credentials. Authoring tools run separately.
 
-The player arrives on a road with a distant palace, banners, mango trees and the Sarayu. A short, skippable narration introduces the kingdom. The avatar is chosen with a generated nickname or local-only alias; no real identity is required. At the gate, the guard offers a welcome-message activity.
+### 1.3 Success scenario
 
-Narrator: “Beside the river Sarayu stood the city of Ayodhya. Its streets were filled with flowers, music and travellers. Today, you can explore it.”
+A child enters the city without being forced to speak, discovers a gardener, uses a short exchange to understand a task, arranges flowers through direct actions or a program, visits a merchant or garden, encounters a chosen level of change, explores alternatives, makes a contribution and meets Rama. The exact path and conversation vary while the underlying world remains coherent.
 
-### Core loop
+### 1.4 Exploration-first education design (P0 Must)
 
-> Explore -\> Notice -\> Observe / interact -\> Choose a task<br>
-> -\> Program -\> Preview / run -\> Watch the effect<br>
-> -\> Edit / retry / save -\> Explore again
+Gameplay is the medium for education, not a reward following education. Every learning opportunity must be situated in an existing meaningful activity, a physical object, a visible phenomenon, a person, a route or an event. The child is motivated by curiosity and contribution, not by marks or compulsory curriculum questions. A child who spends a whole visit exploring without completing the episode still has access to observation, culture, language and social opportunities.
 
-| **Phase**        | **Player agency and exit condition**                                                                                                                          |
-|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Arrival          | Enter by running a greeting or selecting “Explore first”. Tutorial remains available.                                                                         |
-| Discovery        | Visit any district; inspect objects and citizens. Discover at least one activity.                                                                             |
-| Participation    | Complete any two distinct activities from flowers, delivery and watering; at least one of the completed participation activities must be advanced by a successful program. Direct-action completion is allowed for the other. |
-| Creation         | Choose a simple lamp or flower arrangement in the courtyard; use direct actions or code.                                                                      |
-| Meet Rama        | Invitation appears after participation. Meeting and creation can occur in either order; both may be deferred.                                                 |
-| Episode complete | Player confirms the final celebration after completing the contribution and meeting. Continue free exploration or proceed.                                    |
+**Learning loop** (non-linear; every step can be optional except validation of an attempted action):
 
-### Open-world rules
+1. **Discover:** Walk towards something interesting, notice a work action, hear a natural exchange, read a sign or investigate an actual object. Nothing opens automatically as a lesson.
+2. **Wonder or act:** Ask a natural question in voice/text, watch what a citizen is doing, read a label, pick up an item, try a path or use a real tool. No quiz is required to proceed.
+3. **Experience:** An action causes a visible, audible, persistent result; NPC speaks briefly about the actual situation only when useful. For example, the first flower occupies one slot and the remaining empty slots are visible.
+4. **Connect:** If the child wants a hint/explanation, a citizen demonstrates or names the idea in a short contextual line; inspectable objects show simple optional information. Never require the child to recite a concept.
+5. **Apply or experiment:** Encounter a second place where the same idea is useful (sequence, quantity, route, label, repetition, cooperation), or use code to automate a repeated action. The child observes whether the real-world result matches the intended goal.
+6. **Continue:** Walk on, ask more, revisit, or make a contribution. Journal records actual discoveries and optionally explains them after the fact; it is not a mandatory reading, answer or grading screen.
 
-All P0 districts are reachable after entering the gate; no locked route depends on syntax proficiency. Players can abandon, pause or repeat quests without penalty. A quest remains available even if its NPC changes routine. A visual journal shows recommended next steps, not compulsory chores.
+**Content acceptance rule:** For every proposed educational objective, author (a) an observable world cue, (b) the child's meaningful world action or curiosity, (c) the actual world consequence or fact, (d) an optional concise explanation, (e) at least one natural alternative or revisit where appropriate, and (f) an accessible non-voice equivalent. If no believable world cause/consequence exists, redesign the opportunity rather than insert an unrelated question or mini-lesson. Never require a correct answer to a factual, language or maths question to walk through the world, speak with an NPC, acquire legitimate resources or access a district.
 
-### Interaction model
+**P0 discovery and activity map** — designer metadata, not an on-screen subject menu:
 
-Move using keyboard, touch or click-to-walk. Select objects to observe, directly interact, or open a context-specific programming panel. A nearby NPC offers optional context-sensitive responses; physical objects expose actions independently of dialogue. See B00–B09 for the branching interaction contract. No mandatory voice input, eye contact, or inference from facial expressions.
-
-## Branching interaction design • P0 implementation specification
-
-**Design rule:** NPC dialogue is feedback on a living situation, not the mechanism that advances it. A child can talk, inspect, move an object, run a program, offer an item, ask for help, leave or return. Each action may change the world and therefore the next available interactions. Branches are consequences of actions and state, not merely alternative lines in a scripted conversation.
-
-This section takes precedence over any linear reading of the quest examples below. Their sample dialogue is illustrative, not a mandatory sequence. All quotes here are original game writing, not Valmiki quotations.
-
-### B00 / Shared interaction grammar
-
-| Intent | Input | Engine result |
+| Real situation | What the child does and observes | Concepts that arise naturally |
 |---|---|---|
-| Observe | Select an object, citizen or activity marker | Reveal relevant facts, labels and possible actions; optionally add discovery |
-| Ask | Choose a topic such as “What is this?”, “What needs doing?” or “Show me” | Retrieve a response conditioned on NPC role and current state; do not alter task progress |
-| Act | Tap, keyboard-select or drag an object; choose an explicit operation | Dispatch a validated action against the object |
-| Program | Select an object, assemble blocks or enter Python, run or step | Dispatch the same actions as direct interaction, in program order |
-| Offer | Select a carried item or saved creation and a compatible receiver | Transfer or display item if permitted; emit an event |
-| Decide | Choose a proposed goal, target pattern, route or creation | Set the relevant task parameter; retain freedom to change it where safe |
-| Leave / return | Walk away, close the panel, go home, revisit | Save ongoing state; reconstruct available interactions on return |
+| Road, river vista, city gate | Looks at Sarayu, wall, arch, avenues and signs; asks why the place looks this way, follows physical route | Spatial orientation, river/city names, literary setting, environmental observation |
+| Guard and visitor message stand | Hears greetings, reads welcome plaque, chooses words, runs one SAY/print instruction to show actual message | Vocabulary, communication, text strings, visible input/output, optional comment |
+| Flower beds and baskets | Takes a flower, notices remaining spaces and colours, makes or copies a pattern, uses helper when repeating work becomes useful | Counting, grouping, comparing quantities, patterns, parameters, sequence, iteration enrichment |
+| Missing flowers | Inspects empty labelled basket; substitutes colour, gets more or restores; edits only affected command if using code | Availability, flexible reasoning, planning, debugging and changing a parameter |
+| Market and basket labels | Explores goods, reads destinations and identifies recipient; accepts an actual basket, carries/delivers it | Vocabulary and literacy, matching/name recognition, count and capacity, task sequencing, cooperation |
+| Moved market receiver | Encounters a changed sign; follows actual path or asks guide; adjusts destination and reuses delivery plan | Map/directions, clarifying questions, adapting task plan, code debugging |
+| Mango grove | Looks at soil markers and water, waters a real target, observes state change, decides which remains; automates if desired | Plant-care observation, cause/effect, count remaining targets, repetition, routes, loops if chosen |
+| Closed path | Notices real barrier, explores an accessible alternate way; optionally changes helper route | Spatial reasoning, route planning, problem-solving, acceptable help-seeking |
+| Quiet nook | Inspects saved flowers, reuses a discovered idea, practises on an isolated station if desired, rests | Reflection and creative transfer without score; self-directed pacing |
+| Courtyard and Rama | Makes lamp/flower arrangement, compares patterns, shares/spoken or silent acknowledgment, asks an in-context question | Creative design, sequence, repetition, explaining a real experience, literary/cultural curiosity |
+| Completion | Sees actual contribution and what changed; may revisit and try a different approach | Agency, application and reflection; not examination |
 
-Context panel: display the observed facts first, then up to three prominent relevant actions and an expandable “More” control. For example, a tree may show “Needs water” and offer Water, Program cart, Learn about tree. No interaction requires a specific dialogue choice before acting if the physical prerequisites are satisfied. Actions are never hidden behind colour alone. Players may switch between direct and programmed actions; only successful program runs count toward the programming milestone.
+This is a proposed embedded learning framework, not evidence that any skill has been acquired or transferred. The primary P0 coding curriculum remains print(), comments, arguments and ordered instructions, plus optional loops and conditions. Language, numeracy, environment, art/cultural/social opportunities use the **existing** P0 world and interactions, without adding full subject syllabuses or new mandatory quest templates. Optional new musical/rhythm, detailed science, Sanskrit and further academic activities can be designed later if actual assets and scene needs support them; do not add unrelated drills.
 
-### B01 / City gate — greeting, observation, assistance
+**Adaptive depth, not age gates:** let the child observe and try direct activity first; visual blocks (6–8 recommended), hybrid (8–10), forgiving (9–12) and strict subset (13–16) all manipulate the same actual world. A simple tactile/visual example and optional plain-language explanation are available to every age. Offer additional complexity on request or based on actual selected coding mode/explicit preference, not inferred ability, disability, emotion or gaze. Natural dialogue can use shorter or richer language as explicitly requested. No compulsory voice or reading test; translations and captions remain alternatives.
 
-**Trigger:** Enter the gate approach or select the guard, visitor board, banner or gate. No forced conversation. The city is always accessible through a clearly marked Enter city action, including without speaking.
+**Diegetic learning support:** start with observation, a physical demonstration and actionable object cues. An NPC provides one short in-character hint at a time in response to a question, meaningful inspection or actual action result; allow silence. If the child asks for more, provide a deeper grounded explanation or optional journal entry. Coding opens only at the relevant helper/workstation, contains current goal and actual state, offers Preview then Run, and closes back to the same scene. Debug feedback reports what physically happened or which next command is invalid. Do not replace the reward with a “Correct!” screen.
 
-**Initial facts:** Gate tutorial not completed; a visitor board is nearby; a trader with a cart may be present (seeded); the gate has no danger or time limit.
+**Learning observations:** local semantic records may capture actual discovered landmark/object, valid action, accepted program-caused world delta, successful alternative route, restored practice, or explicitly requested hint. These are optional descriptive evidence for content QA and, with appropriate consent, an educational review; not proof of mastery. The journal may show “You delivered a basket” or “Your pattern repeated red and white,” not a score. Do not infer language level, cognition, social success or clinical progress, collect raw conversations by default, penalize assistance, or use hidden ranking to gate access. Existing contribution eligibility still derives from real city activity and one meaningful program contribution, never a lesson or test score; all districts remain explorable and formal meeting/finish can be deferred indefinitely.
 
-| Node | Child action / condition | World effect | Next possibilities / example feedback |
-|---|---|---|---|
-| G01 | Inspect city banner | Journal records a banner discovery | Inspect visitor board, ask about city, enter |
-| G02 | Ask guard about Ayodhya | Show short city introduction based on chosen topic | Ask about gardens or markets; pin district on map; enter |
-| G03 | Choose greeting or write `print("Namaste!")` | Explorer speech bubble appears; successful program records command milestone | Guard: “Welcome! The garden and market are open to visitors.” Enter; edit greeting; repeat without duplicate reward |
-| G04 | Run empty or ambiguous greeting | No speech event; show repair choices | Retry, use sample, switch to blocks or enter |
-| G05 | Select trader cart if present | Reveal visible labels and intended market destination | Guide to market, observe only, decline |
-| G06 | Guide trader using map marker | Set optional escorted flag on arrival at market; trader becomes available at stall | Merchant acknowledges help; ordinary delivery offers remain available if escort skipped |
-| G07 | Enter without greeting | Unlock city; tutorial remains available at visitor board | Explore any district; no penalty |
-| G08 | Return after greeting | Preserve city access and greeting record | Guard acknowledges return; ask directions or replay greeting |
+---
 
-**Branching examples:** A quiet player walks directly into the city. A curious player inspects banners and asks about the Sarayu. A coding-oriented player creates several greetings. A helper follows a trader to the market. All four reach the same explorable city; only their discoveries and optional state differ. The escort is an optional navigation interaction, not a fifth required quest template.
+## 2. World and literary grounding
 
-### B02 / Royal Avenue — flower design and optional delivery connection
+Primary literary basis: Valmiki Ramayana, Bala Kanda, Sargas 5 and 6. The game represents an original, respectful interpretation of the literary city, not an archaeological reconstruction.
 
-**Trigger:** Select a flower bed, flower basket, gardener or garden-helper cart. A bed can be used without first talking to the gardener.
+| Literary inspiration | Game realization |
+|---|---|
+| 1.5.5–7: Kosala by the Sarayu, planned city and roads | River vista, long central avenue, distinct districts and landmarks |
+| 1.5.8–11: decorated and watered roads, gateways, craftsmen, banners and towers | Flower beds, street maintenance, grand gate, artisan and merchant stalls |
+| 1.5.12–14: gardens, mango groves, fortifications, animals and merchants | Shaded grove, walls, carts and travelling traders |
+| 1.5.15–18: fine buildings, board-like layout, abundance of food and musical instruments | Consistent modular streets, granary-related trade, royal courtyard and optional music |
+| Sarga 6: idealized prosperity and civic order | Helpful citizens, occupations, learning and cooperative tasks |
 
-**Example seed:** Four empty cells; yellow and red flowers available; a target alternating pattern is optional. Free-design mode never enforces a specific colour arrangement.
+Exact road widths, building plans, character appearances, festival details, NPC names and all dialogue in this screenplay are creative adaptations. Use the discovery journal to distinguish textual inspiration from fictional gameplay. Review translations, costumes, gestures, architecture, names and depictions with a cultural advisor before pilot release.
 
-| Node | Child action / condition | State transition | Next possibilities / example feedback |
-|---|---|---|---|
-| A01 | Inspect bed | Reveal cells, available stock and optional pattern | Choose free design, copy pattern, ask for demonstration |
-| A02 | Place yellow flower directly or program `place_flower("yellow")` | Current cell becomes yellow, stock decreases by one | Place another, move helper, change design |
-| A03 | Choose pattern mode | Store selected target; retain existing flowers | Compare current vs target; fill missing cells or replace |
-| A04 | Attempt placement in occupied cell | No mutation until explicit replace/keep selection | Keep flower or replace (return old flower to stock) |
-| A05 | Request unavailable flower | No mutation; show available colours and optional supply source | Use another colour, request delivery, choose free design |
-| A06 | Request supply from market | Create or reuse a compatible optional delivery order, reserve delivery stock | Go to market or continue using existing stock; order remains available |
-| A07 | Compatible delivery arrives | Credit reserved flowers to bed supply once | Gardener offers new colours; resume design without clearing previous flowers |
-| A08 | Complete current target | Persist pattern, mark participation once; unlock save-to-journal | Save design for courtyard, edit, explore elsewhere |
-| A09 | Change target mid-activity | Keep placed flowers; update validator and target | Continue designing or return to free design; no extra milestone for repeat |
-| A10 | Leave and return | Save colours, stock, target and helper position | Gardener: “Your flowers are still here.” Resume/edit/start separate variant |
+### 2.1 First-person playable layout
 
-**Supply guardrail:** The base challenge always has sufficient flowers. Extra colours or designs may offer a market connection, but a child never needs to complete a second quest merely to unblock the base activity. Optional delivery is implemented using Q03, not a bespoke system. A generic “Get more flowers” fallback is available if the linked order is not generated.
-
-**Playable trace:** Inspect bed → choose free design → run yellow/move/red → request a blue flower for an optional design → visit market → deliver blue flowers to the avenue → resume existing arrangement → save pattern for palace. Another child fills all four cells yellow and finishes without a delivery.
-
-### B03 / Marketplace — label, choose, deliver, recover
-
-**Trigger:** Inspect a stall, basket, order board or delivery cart; interaction with merchant is optional. Each order shows its item, receiver and status using text and icons.
-
-**Example seed:** A rice basket for grain stall; a mango basket for courtyard; optional flowers for Royal Avenue if requested. Cart holds one basket.
-
-| Node | Child action / condition | State transition | Next possibilities / example feedback |
-|---|---|---|---|
-| M01 | Inspect order board or item | Reveal item and matching receiver; no task state change | Select order, inspect destination, ask for directions |
-| M02 | Pick up available basket (direct or code) | Order becomes in_transit; basket moves into cart | Navigate, unload at origin, inspect label |
-| M03 | Try second pickup with full cart | No mutation | Deliver first, return basket, inspect cart capacity |
-| M04 | Choose destination on map / run `go_to("grain_stall")` | Cart follows validated path to selected location | Deliver, inspect receiver, redirect cart |
-| M05 | Attempt delivery at incompatible receiver | Basket remains in cart; order remains in_transit | Receiver: “This is the garden. Your basket label says grain stall.” Pin correct destination or return basket |
-| M06 | Deliver at matching receiver | Atomically transfer basket; mark order delivered; emit receipt | Return to merchant, choose another order, explore; no additional reward for replaying delivery |
-| M07 | Leave while cart loaded | Save cart position and order reservation; no timeout | Resume from map/cart marker, return cart to origin, abandon safely |
-| M08 | Cancel active order | Return undelivered basket to origin and clear cart/reservation; delivered items unaffected | Choose another order; cancellation not treated as failure |
-| M09 | Complete generated required order set | Mark Q03 participation once | New optional order, revisit a recipient, return to city exploration |
-| M10 | Deliver linked flower order | Increase avenue supply once and update gardener context | Return to avenue to continue design; optional order does not alter required set retroactively |
-
-**Multiple valid solutions:** Complete required orders in any order; walk with cart, use destination shortcut or program the cart. Direct delivery changes the same inventory state as coded delivery. Wrong destinations provide explicit matching information, never a social reprimand. Map navigation remains open during recovery.
-
-**Sample older-player branch:** The program attempts the wrong destination and pauses on `deliver()`. The child changes only the destination, previews and resumes or restarts the remaining actions. Pickup cannot silently duplicate a basket. A structured error reports `wrong_receiver` and the expected receiver ID.
-
-### B04 / Mango garden — exploration and state-dependent help
-
-**Trigger:** Select a tree, cart, path marker or gardener. Individual trees expose a simple watered/not-yet-watered status with icon and text, not a simulated health diagnosis.
-
-**Example seed:** Three target trees; helper starts beside tree 1; trees are connected by a safe path. In harder variants, a fork or turn offers more than one valid route.
-
-| Node | Child action / condition | State transition | Next possibilities / example feedback |
-|---|---|---|---|
-| T01 | Observe tree or grove | Add discovery; display current tree state | Water tree, ask about mangoes, select cart, continue exploring |
-| T02 | Water a dry target tree beside helper | Mark tree watered; emit visible effect | Move to another tree, check progress, leave |
-| T03 | Water already-watered tree | Harmless no-op; no additional credit | Inspect remaining dry trees or continue free play |
-| T04 | Attempt watering where no target is adjacent | No mutation; identify nearby reachable target | Move cart, preview route, ask for hint |
-| T05 | Choose fork at higher difficulty | Change helper position along valid path | Visit either branch; return and water the other |
-| T06 | Try moving beyond path | Stop at current safe tile; pause program | Turn, change instruction, switch to direct control |
-| T07 | Ask for help | Reveal next dry target or optional example based on current state | Show direction, highlight next tile, offer one instruction; child may decline |
-| T08 | Inspect fallen mango prop | Record optional discovery; optionally collect a decorative item from explicit available supply | Display in home nook, keep exploring; not required for watering |
-| T09 | All required trees watered | Persist state; mark Q04 participation once | Gardener acknowledges actual number watered, offer optional new path or free play |
-| T10 | Return after partial completion | Restore cart and watered states | Show remaining targets; no restart or decay |
-
-**Branching trace:** Water tree 1 → go to marketplace → return → tree 1 remains watered → ask gardener for help → receive a hint pointing to the next dry tree, not the original tutorial → program remaining actions → complete. A second player explores all trees first, chooses a route, writes a loop and finishes in one run.
-
-### B05 / Royal courtyard — finale reacts to the player's journey
-
-**Trigger:** All courtyard spaces remain accessible. Invitation becomes available after any two distinct participation templates from Q02–Q04 are completed, with at least one successful program used to advance one of those completed activities. Greeting alone does not satisfy this rule.
-
-| Node | Child action / condition | State transition | Next possibilities / example feedback |
-|---|---|---|---|
-| R01 | Visit before invitation | No milestone change | Explore home nook, inspect palace, create contribution; journal shows optional next activity |
-| R02 | Open creation panel | Choose lamp or flower canvas; restore saved draft | Build directly, program pattern, import saved avenue design |
-| R03 | Import saved avenue pattern | Copy compatible cells into courtyard draft; no change to source | Preview, modify, save; if layout differs, show fit preview and confirm |
-| R04 | Save contribution | Persist design; set contribution_ready | Edit, display, meet Rama or explore |
-| R05 | Approach Rama after invitation, flowers completed | Offer topic about actual arrangement | Show saved pattern, choose another relevant topic, skip |
-| R06 | Approach Rama after invitation, garden or deliveries completed | Offer topics based on actual completed activity IDs | Show discovery, explain program using simple choices, skip |
-| R07 | Approach Rama after invitation but no contribution yet | Acknowledge exploration, set meeting_acknowledged when child chooses Meet or Skip | Create later; no forced dialogue |
-| R08 | Meeting and contribution both ready | Enable explicit Finish / Celebrate action | Preview celebration or continue exploring |
-| R09 | Finish | Mark episode complete once, show optional quiet display of actual saved design | Return home, keep exploring, next episode if available |
-| R10 | Revisit after finale | Preserve creation and episode milestone | Edit courtyard; optional replay without rewards or progress loss |
-
-Rama's responses are selected by actual state (e.g., “Your flower design is here in the courtyard” only if it is actually displayed). If multiple topics are available, show the child's choice; do not infer interests, emotions or a diagnosis. A quiet celebration with no crowd or audio is equivalent to the standard ending.
-
-### B06 / Cross-district consequences and state rules
-
-P0 needs a few meaningful connections, not a full economic simulation. Implement only these authored event bindings initially:
-
-| Event | Persistent effect | Observer / downstream branch |
-|---|---|---|
-| `trader_escorted` | Optional trader arrival flag | Market NPC acknowledges escort; regular stall remains accessible regardless |
-| `flower_supply_requested` | Linked optional order or local fallback | Market order board offers flowers |
-| `order_delivered` (linked flowers) | Avenue stock credited once | Avenue context shows additional colour and enables placement |
-| `flower_design_saved` | Versioned pattern snapshot | Courtyard can import it |
-| `tree_watered` | Watered flag on target | Gardener offers remaining-target hint on return |
-| `participation_completed` | Distinct template ID + evidence of program contribution | Invitation eligibility re-evaluated |
-| `contribution_saved` + `meeting_acknowledged` + eligibility | Finale ready | Finish becomes available; only player triggers celebration |
-
-All effects must be queryable from current world state. No required event expires (an original plan may become unavailable but an equivalent path remains); no NPC anger, trust score, social compliance score, or hidden reputation system. No physical route is blocked by a declined conversation. Optional branches can converge back into main objectives without erasing the choices that led there.
-
-### B07 / Data-driven interaction engine contract
-
-Use a small condition/action graph layered on top of the existing action dispatcher. Do not implement each NPC as an isolated hard-coded conversation tree. Both direct and programmed interactions submit the same typed actions. The graph selects valid options and contextual feedback; the dispatcher owns authoritative mutation. The quest manager owns completion and credit.
-
-Illustrative content definition (YAML; field names are proposed, not a final schema):
-
-```yaml
-id: market.delivery.wrong_receiver
-trigger: action_result
-match:
-  action: deliver
-  status: rejected
-  reason: wrong_receiver
-when:
-  all:
-    - cart.has_order: true
-    - order.status: in_transit
-response:
-  text_key: delivery.wrong_receiver
-  args:
-    expected: $order.destination_label
-    actual: $receiver.label
-options:
-  - id: pin_expected_receiver
-    label: Show correct destination
-    action: {type: pin_map, target: "$order.destination_id"}
-  - id: edit_program
-    label: Change instructions
-    action: {type: open_editor, target: "$cart.id"}
-  - id: return_basket
-    label: Return basket
-    action: {type: return_order, target: "$order.id"}
-  - id: leave
-    label: Explore later
-    action: {type: close_panel}
+```text
+                   SARAYU RIVER (vista)
+                           |
+                     Mango grove
+                     /         \
+                West path    East path
+                     \         /
+                       Garden gate
+                           |
+City gate -------- Royal avenue -------- Palace courtyard
+                           |                   |
+                       Marketplace        Quiet home nook
+                  West stall / East stall
 ```
 
-Example persisted state (illustrative):
+The player walks the same connected world, rather than loading an isolated puzzle screen for each task. The first version uses five compact playable districts with distant scenery implying a larger city. The river is a vista behind a safe environmental boundary; boating and stables are future districts.
+
+Design targets: 80–120 m of traversable central avenue; each core district within roughly a minute of comfortable walking from the hub. Exact dimensions are established through the first-person prototype and accessibility review. Include clear sightlines, recognizable exits, map labels and a home shortcut. The garden has two accessible routes; the market has two equivalent delivery points to support uncertainty events.
+
+| District | First-person visual experience | NPCs and objects | Purpose |
+|---|---|---|---|
+| City gate | Approach sandstone towers with fabric banners; pass through shaded arch | Gatekeeper, optional trader, sign or visitor board | Orientation, greeting, first print() |
+| Royal avenue | Walk past gardens, watered stone, carts and households | Gardener, flower baskets, planting beds, helper cart | Choice, planning, creative sequencing |
+| Market | Walk between stalls, see labelled goods and customers | Merchant, order board, baskets, receiving stalls and cart | Requesting, clarification, delivery, changed plans |
+| Mango grove | Enter calmer shade; hear birds and water; examine trees at eye level | Gardener, water cart, watering can, path sign | Observation, directions, adapting a route |
+| Royal courtyard | See carved columns, lamp stands and decoration platforms | Palace attendant, Rama, contribution surface and home nook | Share a creation, reflect, finish or keep exploring |
+
+---
+
+## 3. First-person experience and realistic movement
+
+### 3.1 Player control
+
+The default is a first-person camera at adjustable child-relative eye height, not a top-down or third-person view. The player physically walks through one continuous 3D city; screens, menus or dialogue selections never stand in for walking to districts, finding characters or interacting with objects. Natural movement is based on a grounded character body with predictable collision boundaries. A lightweight body/hand rig supports looking down at carried objects and seeing hands reach, lift, pour and place; it need not render a full visible avatar torso in every view.
+
+| Control | Desktop | Touch / accessible option |
+|---|---|---|
+| Walk | WASD or arrows | Virtual joystick or tap reachable ground to walk |
+| Look | Mouse after explicit capture; drag-look alternate | Drag to turn; fixed-step look controls |
+| Interact | Aim at an actual reachable target; press E or left-click to perform its visible contextual action (talk, take, place, hand over, operate) | Tap actual object/NPC or focused-object equivalent |
+| Speak / type | Hold V to speak to the engaged NPC; release to send. Enter opens optional one-line typed reply | Tap start/stop or optional typed input; visible listening indicator |
+| Inspect | Aim at object; press F for a label or inspect detail | Tap an actual object or use accessible focus list |
+| Map / journal | M / J | Persistent buttons |
+| Pause / release input | Escape | Persistent pause button |
+| Home | Walk along the marked route to the quiet nook | Optional explicitly enabled navigation assist or confirmed accessible home shortcut |
+| Code | Aim at a programmable stand or helper; press C to open the editor | Touch/focus equivalent; docked or full-screen editor |
+| Accessibility | Adjust FOV, turn speed, walking speed and motion | Same controls, including click-to-move |
+
+Pointer lock is optional because browser support varies. Enter on explicit user gesture; Escape, menu opening, permission requests and browser focus loss release capture and clear movement keys. The fallback drag-look mode supports all required tasks. Voice activation must not trap camera controls. Touch movement and look must not conflict with interaction buttons.
+
+### 3.2 Locomotion model
+
+- Use a capsule character controller with ground detection, continuous collision checks, step handling and slope limits. No walking through walls, opening a route by clipping through NPCs, or falling through terrain.
+- Comfortable walking only by default; no mandatory running, jumping or platforming. Proposed initial speed 1.2–1.6 m/s with a slower accessibility setting. Accelerate and decelerate smoothly. Normalize diagonal input.
+- Use fixed-step simulation with interpolation between updates. Start with 30 Hz simulation and target at least 30 rendered FPS on an agreed baseline device, with higher refresh where available. Rendering speed must not alter movement, collision or puzzle outcomes.
+- Camera height is configurable (initial range 1.20–1.65 m); use a comfortable field of view, adjustable sensitivity, optional snap turns and no compulsory head bob, camera shake or motion blur. Keep horizon stable.
+- Doors, stairs, ramps and furniture have authored navigation and collision shapes, not raw complex visual-mesh collision everywhere.
+- In optional click-to-walk assist, a clicked ground point is projected onto validated navigable ground; the character walks along a safe path using the same controller. Default mouse clicks interact with focused physical targets, not destination menus. Maps orient players and may mark routes, but never replace exploration by loading or teleporting to the selected district. Only an explicitly enabled accessibility shortcut may relocate to a named safe anchor on player confirmation, never during a conversation.
+- The player can stop at any time. Conversations have no compulsory movement lock; an NPC can politely conclude when the player leaves. Clipped, blocked or unreachable targets should prompt clear repositioning instructions.
+
+### 3.3 Natural physical interactions
+
+Actions have a visual preparation, contact and completion phase. For example, pickup: turn slightly or present a repositioning cue; extend arm; make hand contact with handle; attach basket to grip socket; blend to carry pose. Game state commits once after the action's validated contact phase or equivalent deterministic simulation milestone; animation markers are presentational cues and never bypass validation.
+
+| Action family | Realistic rendition | Gameplay requirement |
+|---|---|---|
+| Approach | Character walks and slows near target | Stops at an accessible interaction distance |
+| Look/inspect | Camera remains under player control; object highlight optional | Readable caption/label, keyboard equivalent |
+| Greet/listen | NPC turns to face the virtual camera, natural direct gaze, small head/hand gestures, pause for reply | No required reciprocal gaze or speech; no blocking navigation |
+| Pick up / carry | Arms grip basket, appropriate carry posture and matching weight | Inventory and physical attachment update atomically |
+| Place / hand over | Hand reaches surface or NPC hand, object transfers once | Requires valid reachable receiver and item |
+| Garden work | Kneel, reach, set flower, withdraw hand; tilt watering can and water stream | Persistent bed/tree change after validated action |
+| Cart movement | Handle grip, wheel rotation proportional to travel, turn radius | Cart uses reachable path; never pushes player through obstacle |
+| Gate / lamp | Hinged door movement, lamp lighting transition | Collision updates with safe traversal; accessible static cue |
+| Talking | Mouth/viseme animation synchronized to speech, natural camera-facing gaze, blinks, turn-taking and gestures | Caption transcript always available; stop or skip speech |
+
+Use inverse kinematics (hands and feet), animation blending and authored contact poses. NPC root motion must be reconciled with the navigation/controller position so footfalls and actual travel agree. For player movement use controller-authoritative locomotion; do not alter camera position based solely on model root animation.
+
+### 3.4 NPC routines
+
+NPCs have deterministic role-specific states: idle, work, walk, wait, greet, listen, speak, assist, return to work. Each has a short safe patrol/work route, reachable talk anchors, interaction lock for object transactions and a non-blocking timeout if a player walks away. When speaking or listening during an active conversation, the selected NPC naturally aligns body, head and eyes toward the first-person camera position so their gaze appears directly at the player on the screen. NPCs do not require the child to look at their eyes. A child who approaches from the side can interact equally well.
+
+Routines are bounded and paused when an active task needs the NPC; moving a merchant through a planned uncertainty event must leave a visible clue and equivalent access. No simulated hostility, crowd pushing or emotional penalties. Repeated visits show actual completed tasks and current state, not invented memories.
+
+---
+
+### 3.4.1 Organic encounters and world-first interaction (P0 Must)
+
+**Default experience:** no dialogue choice boxes, mission-selection screens, destination pickers, forced cutscenes or modal conversation menus in normal play. The world itself is the interface. The child walks by WASD/arrow keys, looks with the mouse and interacts using E or left-click on an actual reachable NPC, object or sign. Every district and activity is discoverable by normal movement; entering a region never forces a conversation or locks the camera.
+
+- **Encounter detection:** NPC routines continue independently. Entering a reasonable nearby detection area with line of sight makes a character visibly notice the player (head turn or a small greeting gesture); if ambient greeting is enabled, one short authored greeting may play. NPCs do not shout across town, automatically open a panel, start mic capture or chase the player. A per-encounter cooldown prevents repeated greetings on boundary crossing. An explicit E/click or an optional deliberate voice gesture while targeting the NPC engages conversation. Direct NPC gaze then follows §3.5.
+- **Spatial targeting:** choose the nearest valid target under the camera ray within its role-specific interaction reach (initial NPC talk range 1.5–2.5 m; prop reach calibrated with the actual hand rig). Use occlusion and reach tests; do not select through walls or another actor. Highlight subtly with accessible label only while relevant (e.g. E — Talk to Malati, E — Take flower, E — Place flower here). A small optional reticle or cursor is sufficient. Mouse clicks and E dispatch the same contextual action. Avoid a generic list of actions in the default view.
+- **Physical branching:** a child decides by walking to a place, looking at a sign, picking one of the actual baskets, using a helper, moving to another available path, handing an item to its actual receiver, walking away or returning later. Tasks are offered in-world by people, objects and workstations, not required conversation choices. Direct actions and meaningful program commits update the same deterministic state.
+- **Dialogue:** voice (explicit push-to-talk) or optional typed free-form reply; NPC audio, facial animation and optional unobtrusive subtitles. The player can listen silently, simply do the task, or leave at any time. No forced speech, multiple-choice reply prompts or mandatory text input. For silent default play use object interactions, signs, receipts, gestures and real work surfaces, not a dialogue list.
+- **Deliberate confirmation:** a physical target action can itself be the confirmation (e.g. E on a labelled reserved order, E on a matching receiver while holding a basket, E on Save display tablet). For consequential changes requiring a separate confirmation, e.g. an announced U1 practice change or scoped restore, show one short non-modal contextual prompt at a related in-world sign/notice: E — accept/apply; walking away or Escape cancels, no state change. The event explanation remains readable. Do not execute LLM proposals just because the player approached.
+- **Intentional conclusion:** the eligible player approaches Rama and greets via E/click or chooses a silent acknowledgment through a nearby clearly marked greeting/visit tablet, with no required conversation. Merely walking near Rama does not acknowledge. Finish requires a deliberate E/click on the courtyard visit ledger labelled Finish visit, with single inline confirmation; walking away continues exploration. No automatic ending.
+- **Accessible alternatives:** retain opt-in assisted choices/nearby-object list, click-to-walk, full keyboard focus, touch and text-only mechanisms for players who benefit from them, without lowering rewards or changing story. These alternatives must not be shown as the default dialogue interface. Settings, consent, optional programming editor, journal and save confirmations are legitimate UI; none is required to navigate the city. All navigation and encounters remain available without microphone.
+
+Encounter state: `far → nearby → noticed → engaged (optional) → disengaged → cooldown`. It is separate from task acceptance, dialogue state, code execution, and uncertainty. NPC may offer a contextual greeting only at valid proximity; walking away cancels pending reply work, gaze engagement and mic capture while preserving completed work and inventory. No surprise task change during ongoing interaction. Persist task/encounter history only as semantic game facts, not recorded player gaze or voice.
+
+### 3.5 Direct-to-player NPC gaze (P0 Must)
+
+**Requirement:** Every speaking character (including the guard, both gardeners, trader, merchant, receivers, attendant and Rama) appears to look directly at the child when addressing or listening to them. The look-at target is the **virtual first-person camera's world-space position**, not a fixed screen-space point, not the camera's forward direction, and not physical webcam data.
+
+- On explicit E/click interaction with the NPC, pause work at a safe natural boundary and blend from idle/work into a conversational facing pose. Use articulated body/head alignment and independent left/right eye aim where supported by the rig. Set the eye target to the virtual camera's position, adjusted through the configurable gaze-style policy. Update the target smoothly as the player moves or changes camera height.
+- Preserve realistic blinking, small eye/head movements and comfortable intermittent gaze. Briefly look at relevant objects while pointing, showing, receiving or demonstrating, then return gaze to the camera when speaking directly to the player. Do not freeze the face, rotate eyes beyond anatomical limits, twist the neck, intersect objects, step into the player or slide feet.
+- Use safe talk anchors and bounded head/eye rotation; turn the torso/feet naturally when necessary. No forced camera centering, movement lock, zoom, approach or character tracking after the conversation ends. On Stop, Leave or talk termination, release the conversation gaze target and blend back to idle/work.
+- Default **Natural direct gaze**; provide **Gentle gaze** (more frequent brief averted glances) and **Indirect gaze** (look near rather than precisely at the virtual camera). Gaze style is independent of uncertainty, coding and voice settings. Every option has identical narrative eligibility. No reciprocal eye-contact requirement or measured child gaze; no physical camera permission, gaze tracking or biometric analysis.
+- Art-pack contract: every speaking NPC must provide anatomically compatible eye/head/neck controls, neutral orientation and approved aim limits, blink capability, and viseme map. Implement gaze as a procedural animation layer blended with gestures and speech; verify models of varying proportions and camera height. Rigs missing the required look-at capability do not pass production asset validation.
+- M0 demo and P0 acceptance: demonstrate the guard and gardener looking at the virtual camera during speaking/listening, direct gaze maintained naturally across front and side approach, different player heights, typed/voice/choice interaction, object-directed glances and return, and release on leaving. Test all speaking roles in the final episode. Reduced gaze modes must preserve functionality.
+
+---
+
+## 4. Graphics and animation production
+
+### 4.1 Art quality direction
+
+Aim for grounded cinematic realism suited to a child-friendly ancient Indian setting: believable human anatomy, culturally appropriate clothing, weathered sandstone, timber grain, clay vessels, woven baskets, foliage, dappled sunlight and consistent geographic scale. Use physically based rendering (PBR), calibrated colours, real material texture maps and baked or inexpensive real-time lighting. Avoid photographic plates in place of walkable geometry, unrelated modern objects, geometric placeholder people, inconsistent perspective and recognizable proprietary film/game character likenesses.
+
+Realistic motion is as important as mesh quality. An attractive model with foot skating or rigid puppet-like movement is not accepted as production-ready.
+
+### 4.2 Asset representation — replaceable without code changes
+
+The first-person runtime uses 3D assets, superseding v0.4's directional sprite atlases for actors. Retain sprites for icons, portraits, distant vegetation, effects and optional low-detail impostors. Use glTF 2.0/GLB for rigged characters and props; compressed standard texture formats supported by the selected renderer, e.g. KTX2/Basis where verified; PBR materials; semantic named animations; modular building meshes and separate collision/navigation proxies. Preserve editable source models and export recipes where licensing permits.
+
+```text
+Physical world / entity IDs / logical collision and interactions
+                         |
+                  Presentation registry
+                         |
+     role ID + semantic action + target socket + pose
+                         |
+       active art pack + animation controller + adapter
+                         |
+        rigged GLB, material set, LOD, audio, effects
+```
+
+The simulation refers to stable entity IDs and capabilities, not file paths, bone names or specific animation frame counts. A compatible pack can replace a character's model, facial rig, costume, texture, animation clips, building appearance or sound data without changing gameplay code. Each replacement must meet the contract (scale, collision envelope, interaction anchors, named clips, eye/head gaze rig and blink/viseme mapping, and socket compatibility). New gameplay capabilities or a different rendering technology may require code.
+
+Example pack entry (proposed):
+
+```yaml
+schema_version: 2
+pack_id: ayodhya_realistic_a
+art_profile: ayodhya_3d_v1
+entities:
+  npc.gardener:
+    mesh: characters/gardener.glb
+    material_profile: grounded_pbr
+    scale_m: 1.65
+    rig_profile: humanoid_v1
+    animation_map:
+      idle: Idle
+      walk: Walk
+      turn: Turn
+      greet: Namaste
+      listen: Listen
+      speak: Talk
+      point: Point
+      plant: KneelPlant
+      water: WateringCan
+    sockets:
+      hand_right: grip_r
+      hand_left: grip_l
+    facial_profile: basic_visemes_v1
+    gaze_profile: humanoid_camera_lookat_v1 # semantic head/eye aim, blink and approved limits
+    provenance_id: gardener_01
+  prop.city_gate:
+    mesh: props/gate.glb
+    animation_map: {closed: Closed, opening: Open, open: OpenIdle, closing: Close}
+    interaction_anchor: gate_handle
+    provenance_id: gate_01
+```
+
+Separate role contracts declare required clips, anchors, collider envelope and named capabilities. Validate files, dimensions, skeleton compatibility, clips, texture limits, sockets, licence records and navigation compatibility before selecting a pack. Reject an incompatible replacement; preserve the previous valid pack. A developer preview shows model, animation, first-person scale reference, prop attachments and facial poses. Runtime swaps occur at safe scene boundaries; no hot reload during a handover transaction.
+
+### 4.3 Mandatory animation coverage
+
+| Model | Required full action set for P0 |
+|---|---|
+| Player arms/body | Idle, walk, turn, reach, grasp, carry, place, give, water, interact, sit/rest; optional first-person greeting gesture |
+| Gatekeeper | Idle, walk, turn, greet, listen, talk, point, operate gate |
+| Gardener | Idle, walk, turn, speak/listen, point, kneel, plant, pick up, water |
+| Merchant and receiver | Idle, walk, turn, speak/listen, point, pick up, carry, hand over, receive |
+| Palace attendant and Rama | Idle, walk, turn, greet, speak, listen, gesture, receive/show creation |
+| Wooden cart | Wheel roll, steering, load/unload, handle attachment, stationary state |
+| Gate | Closed, opening, open, closing with safe collision transition |
+| Flowers, trees, water | Flower placement and colour state; watering stream, wet-soil state; optional restrained leaf and water motion |
+| Lamp and banner | Lamp off/on, lighting transition; cloth rest and sway |
+
+Animations must be viewable in a standalone in-browser asset test scene. All required semantic clips map to approved animation data (not an idle placeholder). Use a shared compatible humanoid rig and motion library for non-hero NPCs, with individualized clothing, proportions and gestures. Original hero art and cultural review for Rama are mandatory.
+
+### 4.4 Free-first acquisition from the beginning
+
+Use the v0.4 source shortlist as acquisition candidates. Download, inspect and verify specific file licences on day one; do not assume an entire website, community add-on or derived asset shares the same terms.
+
+| Candidate | Use |
+|---|---|
+| [Poly Haven](https://polyhaven.com/license): [large sandstone blocks](https://polyhaven.com/a/large_sandstone_blocks_01), [wicker basket](https://polyhaven.com/a/wicker_basket_01), [clay pot](https://polyhaven.com/a/planter_pot_clay), nature models | Photorealistic materials, props and vegetation; candidate CC0 assets |
+| [ambientCG](https://docs.ambientcg.com/license/) | Stone, timber, cloth, clay and ground materials; candidate CC0 materials |
+| [MakeHuman / MPFB](https://static.makehumancommunity.org/mpfb/faq/is_it_really_free.html) | Natural proportion human base meshes; check community add-ons and create dressed culturally fitting characters |
+| [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-assets) | Retargetable animation and rig samples; verify exact clip licence |
+| [Quaternius Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html), [second pack](https://quaternius.com/packs/universalanimationlibrary2.html) | Starting humanoid motion library; retarget to realistic bodies |
+| [Kenney](https://kenney.nl/assets) | Accessible UI and optional interaction sound samples; inspect exact pack |
+| [Freesound](https://freesound.org/) | Ambient and foley candidates; filter CC0 or approved attribution licences; avoid unlicensed recordings |
+| [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) | Optional missing animation fallback; free use is not equivalent to permission to redistribute raw files |
+| [Blender](https://www.blender.org/) | Free authoring, retargeting, mesh/material cleanup, clipping tests and GLB export |
+
+The preceding PRD's source list is carried forward, not proof of current individual-file clearance. No cohesive, realistic, culturally accurate free Ayodhya cast and environment pack has been identified. Custom Indian architecture, costumes, hero appearances, mango trees and missing motions require production work. Record creator, URL, file/version, hash, exact licence, attribution, derivative notices and approval for every acquired asset. Prefer CC0; compatible attribution licences permitted; reject unclear, ripped, editorial-only or incompatible restricted assets. Do not include restricted source material in public packs. Bundle optimized assets locally in the web deployment, not by runtime hotlinking.
+
+### 4.5 Visual performance and quality
+
+Initial engineering targets (to be profiled, not guaranteed): 30 FPS sustained on a specified integrated-GPU laptop; 30 FPS on agreed tablet; adaptive render resolution and texture quality; 2K textures primarily for hero/close assets, smaller for background; LODs and occlusion/culling; instanced vegetation and modular geometry; compact staged loading of district assets; no avoidable main-thread pauses. Establish actual triangle, draw-call, GPU-memory, download-size and startup budgets in the M0 spike. A low-quality rendering profile should preserve action readability and natural motion, not silently replace characters with primitives.
+
+---
+
+## 5. Audio, natural conversation and LLM integration
+
+### 5.1 Audio is a first-class input and output
+
+Visitors can speak to selected NPCs in ordinary language. The NPC recognizes the likely intent, responds in voice, accompanies the reply with an appropriate gesture, and offers actions based on the real world state. The child can interrupt, change topic, ask for clarification, decline or leave. The audio system is not merely narrated dialogue buttons.
+
+Use separate channels and volume controls: NPC voice, narration, effects, ambience, optional music. Spatial sounds are attached to world positions and attenuated by distance; speech intelligibility wins over backgrounds. No sudden loud sounds or surprise audio events. Every essential instruction, sound cue and reply has visible captions or a text equivalent. A reduced sensory preset suppresses optional loops and lowers motion independently of uncertainty.
+
+### 5.2 P0 speech interaction pipeline
+
+```text
+Player selects NPC/object
+     |
+Explicit push-to-talk / typed text / choice / physical action
+     |
+Mic audio (only while explicitly enabled)
+     |
+STT -> editable or confirmable transcript
+     |
+Remove unnecessary personal details; bounded context
+     |
+Intent resolver + scoped world-state snapshot
+     |
+LLM proposes grounded utterance + approved intent/options
+     |
+Schema, fact, safety and permission validation
+     |
+Authored fallback if invalid, unavailable or timed out
+     |
+Caption + TTS + NPC speech/gesture animation
+     |
+Child confirms any world-changing action
+     |
+Deterministic dispatcher validates and commits
+```
+
+Mic capture uses browser media APIs on HTTPS, requests only audio permission, shows a clear listening indicator, releases tracks on exit/pause/permission revoke, and never listens in the background. Push-to-talk is default; no passive microphone, always-on wake word, webcam or compulsory voice use. If local speech processing is selected, verify that it actually runs on-device; do not assume a browser speech-recognition implementation is local. Remote transcription is separately disclosed and opt-in. Prefer local/browser-capable STT where device performance and language quality permit; allow a consented streaming STT service for the initial implementation if local recognition is insufficient.
+
+No unvalidated raw audio model output is played to a child. For P0 use chained STT → text LLM → validated text → TTS (rather than unrestricted live speech-to-speech), so the reply can be checked before playback. WebRTC/streaming speech-to-speech may be evaluated later provided equivalent output safety, consent and server-side controls are demonstrated. TTS may use approved browser voices where supported or a consented service; prerecorded authored responses provide deterministic fallback. Do not clone identifiable voices without appropriate rights.
+
+### 5.3 Conversation mechanics
+
+1. Player walks through the city, encounters the NPC in its real location, aims at it within talk radius (proposed 1.5–2.5 m) and presses E/clicks to engage. An eligible nearby NPC can give a brief, optional natural greeting without opening UI; no forced conversation.
+2. NPC turns to face and naturally look at the virtual first-person camera during address/listening (respecting selected gaze style); greets only if relevant. No mandatory greeting or reciprocal eye contact.
+3. Child may hold V to talk or use an optional one-line typed reply. The microphone indicator appears only when capturing. They can also act on objects or leave without giving a reply.
+4. Recognized transcript appears. A likely misunderstanding is shown as a clarification, not as failure.
+5. LLM reads scoped scene facts and can recognize intents such as asking directions, requesting items, negotiating alternatives, asking why, saying "no," asking for help or changing the activity.
+6. A validated brief reply plays with captions and gestures. If a meaningful action is offered, indicate its actual world object or destination (e.g. the white flower basket or market sign); the child deliberately interacts with it, or uses a single contextual confirmation if necessary.
+7. Child may speak, walk, aim and interact, cancel or leave. No default reply buttons. Leaving cancels speech and capture without ever locking free movement.
+8. The next turn uses updated facts and actual completed events. NPC does not claim memories beyond the game state.
+
+Example utterance variants for the same intent:
+
+- "Where are the mango trees?", "I want to see the garden", "Garden, please", "मुझे बगीचे में जाना है" → `ask_directions(garden)` (in an enabled supported language).
+- "Could I have yellow flowers?", "yellow please", "Can I use something else?" → request or ask-about-availability intent, grounded in current supply.
+- "No", "not now", silence, walking away, closing panel → safe decline/end interaction; never interpreted as misbehavior.
+
+The initial supported spoken languages should be English and Hindi, subject to tested STT/TTS and cultural/language review. Additional languages, Sanskrit listening samples and pronunciation activities may follow. Code tokens remain standard Python; localized instructions can explain them. Avoid evaluating accents, stutters or pronunciation as wrong if intent is understandable. Any pronunciation practice is explicitly chosen and separate from general speech interaction.
+
+### 5.4 LLM roles and authority boundaries
+
+| Responsibility | LLM may do | LLM must not do |
+|---|---|---|
+| NPC dialogue | Rephrase approved facts, respond naturally to bounded questions, ask clarification | Invent game facts, make new commitments, impersonate real people, solicit personal information |
+| Intent extraction | Propose allowlisted intent and arguments | Execute actions or alter inventory directly |
+| Hints | Explain a known error or suggest reachable alternatives | Evaluate Python arbitrarily or reveal unsafe instructions |
+| Cultural Q&A | Explain curated text-grounded journal facts at chosen reading level | Present creative screenplay details as authenticated Valmiki quotations |
+| Adaptation | Suggest an already validated option or invite retry | Raise uncertainty based on inferred emotions, diagnosis or child profile |
+| Procedural content | Propose optional phrasing or candidate content for validation | Generate arbitrary world geometry, quest dependencies or uncontrolled events |
+| Safety | Offer a brief approved safe redirect | Claim therapeutic authority, request secrets, encourage dependency or concealment |
+
+P0 must include working integration with at least one configured LLM provider (initially a hosted public model via server-side API, model/version chosen during integration spike). Provider adapters keep local or self-hosted inference possible. The game remains playable using authored responses while connected if the provider fails or AI is disabled. Do not ship merely a mocked chatbot as the final P0 AI feature.
+
+### 5.5 Structured model contract
+
+All user utterances, NPC dialogue and model results are untrusted data. The prompt includes approved character role, scene ID, safe factual context, allowed actions, style constraints, language and the last few necessary turns. Do not send code, saved child dialogue histories, profile details, device identifiers, diagnosis, location or real name unless an explicitly approved minimal use requires it; this episode does not require them. Use anonymous session-scoped IDs. Do not promise perfect anonymization of free speech: provide a transcript review route and redact unnecessary identifiers before LLM processing.
+
+Example request:
 
 ```json
 {
-  "seed": 1842,
-  "contentVersion": 2,
-  "flags": {"gateEntered": true, "traderEscorted": false},
-  "orders": {"rice_01": {"status": "in_transit", "receiver": "grain_stall"}},
-  "cart": {"location": "garden_receiver", "orderId": "rice_01"},
-  "avenue": {"pattern": ["yellow", "red", null, null], "mode": "free"},
-  "garden": {"watered": ["tree_01"]},
-  "progress": {"completedTemplates": [], "programmedTemplates": []},
-  "finale": {"contributionReady": false, "meetingAcknowledged": false, "finished": false}
+  "scene": "A03_flowers_changed",
+  "npc": "gardener_01",
+  "language": "en",
+  "player_utterance": "Can I use white flowers instead?",
+  "facts": {
+    "yellow_available": 0,
+    "white_available": 4,
+    "red_available": 4,
+    "goal": "decorate_four_cells",
+    "placed": ["yellow", null, null, null]
+  },
+  "allowed_intents": ["ask_availability", "choose_colour", "request_delivery", "decline", "ask_help"],
+  "allowed_actions": ["select_white", "select_red", "request_flowers", "leave"],
+  "max_reply_words": 45
 }
 ```
 
-Execution sequence: load context → compute eligible options from facts → player chooses action (or editor emits action) → validate → commit world changes and event atomically → update quest validator → re-evaluate affected contexts → render visible outcome → autosave/checkpoint. On a rejected action, preserve authoritative state and present specific recovery options. Recheck action prerequisites on execution, since a previously visible option may become stale.
+Example validated response:
 
-Use stable IDs for entities, orders, actions, templates and event bindings. Use declarative allowlisted predicates, never executable expressions from content files. Resolve conflicts by selecting the most specific eligible contextual response (error recovery first, then state-specific feedback, then generic role fallback). Always include a non-blocking close/leave action. Event effects use idempotency keys; an order receipt cannot credit a stock twice. Do not allow a generated cycle of mandatory prerequisite quests. The world stays deterministic without an LLM; future LLM use may vary phrasing but never choose actions, mutate state or invent requirements.
+```json
+{
+  "intent": "choose_colour",
+  "arguments": {"colour": "white"},
+  "reply": "Yes. We have white flowers. Your first yellow flower can stay where it is. Would you like to use white for the remaining spaces?",
+  "gesture": "point_to_basket",
+  "options": ["select_white", "request_flowers", "leave"],
+  "requires_confirmation": true
+}
+```
 
-### B08 / Three end-to-end player paths
+Validate response against a strict schema, known entities, world facts, allowed intent/argument enumeration, word/length caps and child-content safety controls. Recheck current state at execution; reject stale or unexpected actions. If the model suggests unavailable goods, unauthorized movement, unsafe content, an unsupported topic or an unknown ID, discard output and return a safe authored response. Do not play raw output. The validated text is rendered as text, never executable HTML. No provider tools beyond constrained data access are exposed; no browsing, email, messaging, payments or arbitrary code execution for NPCs.
 
-| Step | Explorer / low-dialogue path | Builder / cross-district path | Debugger / programming path |
-|---|---|---|---|
-| Arrival | Enters directly; inspects banner | Greets guard, follows trader | Runs greeting; asks directions |
-| Activity 1 | Waters garden trees directly | Creates partial avenue pattern; requests extra colour | Attempts market delivery to wrong receiver; repairs and completes via code |
-| Activity 2 | Programs simple flower sequence | Delivers required merchant orders via code and optional flower order | Runs garden program; corrects blocked move; finishes watering |
-| Optional branch | Observes mango, returns home | Returns to avenue and completes saved design | Revisits market for optional order |
-| Finale | Direct lamp pattern; skips Rama dialogue | Imports flower pattern; shows creation to Rama | Programs lamps; chooses delivery topic |
-| Result | Episode complete | Episode complete | Episode complete |
+Example system role (illustrative):
 
-Each path satisfies the same two distinct participation + one programmed participation rule. No path requires all dialogues, matching a social script, helping every NPC, or using a specific order of districts.
+```text
+You are the gardener in a fictional, Valmiki-inspired educational game.
+Reply briefly and warmly in the enabled language. Use only supplied scene facts.
+Recognize valid requests including decline, help and alternative plans.
+Never require eye contact, personal details, a particular emotional response,
+or a particular spoken phrase. Do not claim medical or historical authority.
+If a fact is missing, say you do not know or offer a curated journal topic.
+Return the specified JSON shape and only allowed action IDs.
+Your reply proposes actions; it does not change the game world.
+```
 
-### B09 / Branching release tests and content limits
+### 5.6 Voice privacy and operation
 
-| ID | Acceptance test |
+- Parent/guardian settings where appropriate, child-facing assent and a clear per-session voice-mode choice before mic capture. Distinguish local, remote STT and LLM processing in plain language. No unnecessary identifiers or permanent raw voice recordings.
+- No child-specific audio or conversation history retention by default in application logs. Process only what is needed, use short-lived session context, set provider retention controls where available and verify their actual terms before deployment. Application deletion cannot imply provider deletion if that is not verified.
+- Server keeps provider credentials; TLS transport; ephemeral scoped session credentials if a specific direct-media integration is used; rate limiting, quotas and per-session timeouts. No permanent provider secret in browser JS, local storage or a downloadable content pack.
+- Do not infer feelings, neurotype, identity, age, gaze, physiological state or clinical progress from microphone audio or voice characteristics. If comprehension is uncertain, ask the player, point to actual valid targets or demonstrate an action; offer selectable choices only in opted-in assisted mode.
+- Abuse/injection tests include requests to ignore rules, reveal secrets, invent unavailable items, share personal information or switch to adult topics. Route sensitive real-life concerns to a brief safe response encouraging appropriate trusted adult support, not in-world task progression.
+- A separate child privacy and provider-policy review is a release gate. The game makes no legal compliance claim based only on the design.
+
+Proposed service-level targets: transcript appears promptly (median ≤2 s after release for short utterances on agreed test connection); first safe voiced reply median ≤3 s and p95 ≤7 s from confirmed transcript; show visible processing state, allow cancellation immediately, and use a local authored fallback after a bounded timeout. Measure with representative devices, network and selected providers; latency and accuracy are not guaranteed. Speech may be replayed, muted, interrupted or read silently without progress loss.
+
+---
+
+## 6. Core gameplay, branching and progression
+
+### 6.1 Interaction grammar
+
+Every NPC/object exposes relevant contextual physical actions: Observe, Talk/Ask, Act, Program, Offer, and Leave/Return. Discover these by walking, targeting actual things, and using E/left-click (C for code). Branches correspond to world actions or free speech/typing, not a dialogue-menu decision tree. Use one unobtrusive target cue, visible world state and readable signs; assisted-choice lists are optional accessibility settings only. No speech is required.
+
+```text
+Explore -> notice -> approach/inspect -> speak or act
+  -> understand situation -> choose a goal -> direct action or program
+  -> see and hear real-world result -> adapt/help/continue
+```
+
+Each activity must serve a real scene purpose and a learning opportunity (§1.4); the child can discover and start it without an explanation or quiz. All input modes share a deterministic action dispatcher and world-state validator. Dialogue is a view of the world; it never establishes reality by itself. The child can begin tasks by acting on physical objects without first speaking to a quest giver.
+
+### 6.2 Episode progression
+
+| Milestone | Exit condition |
 |---|---|
-| BR-01 | All four gate routes enter the city; skip remains available after failed syntax. |
-| BR-02 | Each core quest can be initiated from at least one physical object without NPC conversation. |
-| BR-03 | Every listed valid branch yields expected state and next options; invalid preconditions leave authoritative state unchanged. |
-| BR-04 | Direct and coded actions produce equivalent world effects; direct action alone never grants program evidence. |
-| BR-05 | Wrong delivery, full cart, empty watering location, occupied flower cell and blocked movement each offer distinct recovery actions. |
-| BR-06 | Leave/reload/return mid-quest restores exact relevant state; completed actions and deliveries cannot duplicate rewards or stock. |
-| BR-07 | Linked flower delivery works once, including after reload; base flower challenge is solvable without it and fallback works when link unavailable. |
-| BR-08 | Hints and NPC topics match actual state (remaining trees, current order, saved design); no dialogue asserts unperformed actions. |
-| BR-09 | All three B08 paths reach finale with equivalent milestone eligibility; replay and declined topics do not block progress. |
-| BR-10 | Across generated seeds and all editor modes, every required goal has a legal completion path and no mandatory dependency cycle. |
-| BR-11 | Calm mode, silent mode, keyboard and tap alternatives expose equivalent branch opportunities at the same uncertainty setting; no time limits or forced speech. |
-| BR-12 | Only explicit player Finish triggers finale; repeated Finish is idempotent. |
+| Arrival | Physically walk through the gate (keyboard/mouse or optional accessible walk assistance); greeting optional |
+| Discover | Visit and inspect any city district |
+| Participate | Complete any two distinct activity templates from flowers, delivery and watering; at least one uses a successful program that meaningfully advances that activity. |
+| Create | Save a lamp/flower display in the courtyard; may occur before invitation |
+| Meet | Walk to Rama after participation; deliberately greet/engage with E/click or use silent visit acknowledgment tablet, optionally show creation or converse |
+| Finish | Contribution ready, invitation eligible, meeting acknowledged; deliberately interact with Finish visit ledger and confirm in place |
+| Continue | All districts, saved creations and repeatable tasks stay accessible |
 
-P0 content budget: reuse the four existing quest templates and finale; implement the listed interaction conditions as small reusable rules, with five short cross-district bindings plus progression bindings. No full dialogue editor, free-form NPC chat, autonomous agents or multi-quest economic simulation is required. The trader escort, extra-colour delivery and courtyard import are proposed optional additions; if scope must shrink, cut escort first, then import, while retaining object-first interaction, state-dependent feedback and safe recovery. Branches and example responses are authored specifications and have not been implemented or playtested.
+Accommodations: any spoken requirement has equivalent controls, and U0–U2 give identical narrative/reward access. The first greeting program is not sufficient for the two-activity coding milestone. Offer simple one-action block programs when the player prefers minimal coding. Free exploration remains available even if the player never finishes the episode.
 
-## P0 quest guide • gate & avenue
+### 6.3 Procedural structure
 
-Each specification defines the baseline activity, variable parameters and deterministic success checks. The branching interaction design above specifies the available alternate paths and state transitions.
+Fixed map and cultural landmarks remain stable. A seeded world builder selects compatible modular props, stall goods, flower beds, tree arrangements, order requests and optional visitors. Task validators ensure reachable objects, sufficient resources, compatible targets, at least one legal completion plan at the chosen coding level and no cyclic dependencies. Generate once and persist; never relocate whole landmarks on reload.
 
-### Q01 / Welcome to Ayodhya
+Initial P0 target: 12 validated non-identical variants across the four quest templates. Greeting can vary guard topic and optional visitor rather than required syntax. Flower tasks vary 3–6 planting slots, colours and optional target pattern; market 1–3 orders; garden 3–6 targets and path choice. Sample values are controlled authored parameters, not unconstrained LLM generation.
 
-Gate • 1–3 minutes • print(), text parameters, execution
+---
 
-Guard: “Welcome, traveller! Would you like to make a greeting for the city?”
+## 7. Detailed interactive screenplay
 
-Play: Choose a suggested greeting, assemble a SAY block or type a command. Preview, run, see the avatar’s speech bubble and optional voice. Gate opens; the child can also choose Explore first.
+### 7.1 Screenplay format
 
-Variation: Choose from authored greetings and nicknames; avoid unrestricted external text processing.
+This is an **event-driven, first-person playable screenplay**, not a fixed film or conversation tree. Scene IDs specify entry conditions, visual staging, performance, sound, permitted player actions, branch predicates, world state and exits. Dialogue examples are authored fallback lines and style anchors; a constrained LLM can paraphrase them or respond to an allowed free utterance. No specific spoken wording is required.
 
-Completion: Any permitted non-empty greeting produces a visible bubble; mark first program executed and unlock gate. If skipped, unlock gate without learning credit.
+All camera descriptions refer to what is visible as the player moves. Tables of choices, intent examples and branches are for content authoring and engine implementation, not displayed dialogue boxes. Map physical choices to reachable scene targets, intentional world interaction, natural speech/typing or walking away. Optional assisted-choice mode can expose equivalent controls. Do not forcibly rotate the view or seize locomotion for a cinematic. Scenes run as small overlapping situations in the shared world. The player may leave, revisit and discover them in another order. Arrival and finale are framing scenes; avenue, market and garden may be visited in any order.
 
-> Blocks: SAY \[Namaste, Ayodhya!\]<br>
-> Forgiving: print Namaste Ayodhya<br>
-> Python: print("Namaste, Ayodhya!")
+All dialogue below is original writing inspired by the setting, not quotations from the Ramayana.
 
-Failure handling: empty message offers sample text. Ambiguous syntax shows choices. Gate stays accessible after a successful or skipped tutorial. Replay never closes it.
+### Scene 00 — On the road to Ayodhya (0–2 minutes)
 
-### Q02 / The flower streets
+**Trigger:** New game, saved profile settings loaded.
+**Environment:** Bright morning; shaded path leading to sandstone gate; distant palace above walls; banners and mango trees; river visible beyond the city. A merchant cart travels slowly toward the entrance if the seeded visitor is present. The player starts on a flat safe surface.
+**Audio:** Low river and birds, optional distant drum/veena motifs from rights-cleared original assets. No voice until audio playback has been enabled by the player's gesture.
+**Performance:** Natural footfalls matching ground surface. NPC cart wheels rotate; no approaching animal or cart crosses the player's safe space unexpectedly.
 
-Royal avenue • 3–7 minutes • sequence, movement, parameters
+Narrator (optional): “Beside the river Sarayu stood Ayodhya, a city of beautiful streets, gardens and people from many places. Today, you can explore it.”
 
-Gardener: “These spaces are ready for flowers. Can you make the road beautiful?”
+**Player interaction:** Move, look, adjust controls, choose a local-only nickname from suggestions or type it, select uncertainty and speech mode. A visible invitation offers movement practice, not a timed tutorial.
 
-Play: Inspect a 3–6 tile flower bed; choose a free design or a visible target pattern. Select the helper, arrange commands, run and watch flowers appear one at a time.
+| Choice or action | Result / next situation |
+|---|---|
+| Walk toward gate | Trigger G01 approach; no required tutorial |
+| Turn toward river vista and inspect | Journal adds Sarayu discovery and optional narration |
+| Say or select “How do I move?” | Short demonstration of current controls; no game-state mutation |
+| Follow trader | Optional visitor encounter G03 |
+| Change speech/motion/uncertainty settings | Apply settings independently; resume at same location |
+| Pause or enter without introduction | Skip narration; retain access to all tutorials |
 
-Variation: Generate a straight reachable row, two or three flower types, and optional alternating pattern. Free design is always allowed.
+**Exit:** Player walks to gate approach by ordinary movement or optional click-to-walk assistance. Persist visited/observed facts. No Enter city menu.
 
-Completion: Required tiles contain allowed flowers; if pattern mode, compare exact requested pattern. Persist the arrangement and award one journal stamp.
+### Scene 01 — A welcoming gatekeeper (G01–G03; 1–4 minutes)
 
-> Blocks: PLACE yellow -\> MOVE -\> PLACE red<br>
-> Python: place_flower("yellow")<br>
-> move_forward()<br>
-> place_flower("red")
+**Trigger:** Player reaches gate's approach anchor; gatekeeper stands beside gateway rather than blocking passage.
+**Visual staging:** Guard notices nearby visitor; on interaction he turns naturally to face the virtual camera, establishes camera-facing gaze in the selected style and raises hands in a brief namaste gesture if greeted. Door and visitor board are separate interactable objects.
+**Audio:** Fabric, wood, distant street sounds; speech spatialized from guard; captions on request or default.
 
-Older extension: repeat a colour pair in a for loop; avoid moving past the final tile. Occupied tiles show replace/keep choice, and out-of-bound moves pause safely. The player can reset only the activity, not the city.
+Gatekeeper: “Welcome to Ayodhya. Would you like to know where to go, or would you rather look around?”
 
-## P0 quest guide • market & garden
+**G01: Open conversation and exploration.**
 
-### Q03 / The merchant’s delivery
+| Player intent/action | NPC response example | Performance and state |
+|---|---|---|
+| Greets in any supported way | “Namaste! Come in.” | Greet animation, optional `greeting_acknowledged`; gate access remains open |
+| “What is this city?” | “Ayodhya is beside the Sarayu. Our streets lead to the market, gardens and palace.” | Point toward avenue; journal opens curated map |
+| “Where is the garden?” | “Follow the broad road. The shaded path leads to the mango grove.” | Point to sign; pin valid garden entrance |
+| “I do not want to talk” / leaves / silence | “Of course. You can explore.” (optional, no repeated prompt) | Stop listening; guard returns to routine |
+| Walk through passage | None required | `gate_entered=true`; all five districts accessible |
 
-Marketplace • 4–8 minutes • sequencing, item/destination parameters
+**G02: First program — create a greeting.** Available at an optional message stand near the gate.
 
-Merchant: “These baskets are ready. Their labels tell us where they belong. Can you help?”
+Guard: “Would you like the welcome stand to show a message? You can tell it what to say.”
 
-Play: Inspect icons and text labels; load a one-item delivery cart, choose a reachable destination, run the route, unload and watch the recipient acknowledge delivery. The player can follow the cart.
-
-Variation: Use 1–3 orders of rice, flowers, mangoes or pottery. P0 destinations are compatible stalls or marked garden/courtyard receiving points, not unbuilt districts.
-
-Completion: Every requested order is delivered exactly once to its matching receiver; save completed order IDs and inventory state.
-
-> Blocks: PICK UP rice -\> GO TO grain stall -\> DELIVER<br>
-> Python: pick_up("rice")<br>
-> go_to("grain_stall")<br>
-> deliver()
-
-Failure handling: wrong destination gives a specific matching-label hint; no items disappear. Full cart or blocked path pauses the program. Advanced extension: iterate over a list of item/destination pairs.
-
-### Q04 / The mango garden
-
-Mango garden • 3–7 minutes • movement, sequences, optional repetition
-
-Gardener: “The young trees need water. Can you guide this cart to each one?”
-
-Play: Inspect tree markers; move a helper cart along a small path; water the tree beside its current position. Use step mode to see the state change.
-
-Variation: Generate 3–6 trees along a reachable path, with straight paths at entry level and a turn at higher levels.
-
-Completion: All target trees have been watered at least once. The helper may stop anywhere safe. Rewatering is harmless and does not increase rewards.
-
-> Blocks: WATER -\> MOVE -\> WATER -\> MOVE -\> WATER<br>
-> Python: for i in range(3):<br>
-> water_tree()<br>
-> if i \< 2:<br>
-> move_forward()<br>
-
-Failure handling: a move off the path stops the cart; watering an empty tile shows a hint and does not consume resources. Trees never wilt as a punishment. Free play lets the player revisit the garden without a task.
-
-## Finale & expansion activities
-
-### F01 / A gift for Ayodhya • P0 finale
-
-After the participation milestone, a palace attendant invites the player to the courtyard. The child can choose a lamp sequence or flower arrangement and preview it before displaying it. The same placement/sequence mechanic from Q02 is reused. The courtyard includes a quiet home nook with saved creations.
-
-Rama: “Welcome, explorer. What did you enjoy discovering today?” The child may select a remembered activity, choose “Show my creation”, or skip the conversation. Rama acknowledges the selected contribution. A short, skippable celebration shows the creation and a gentle invitation to future adventures. No forced crowd or audio.
-
-> print("Welcome to Ayodhya!")<br>
-> for i in range(4):<br>
-> light_next_lamp()
-
-Completion: contribution saved, meeting acknowledged (including skip), player selects Finish. Afterward, the city remains playable and the journal records the episode milestone.
-
-### P1+ content backlog • reuse rather than new engines
-
-| **Activity**       | **Gameplay and programming**                                                                             | **Procedural variation**                        |
-|--------------------|----------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| Elephant care      | Observe fictional elephant Gajendra; caretaker-supervised feed, water, brush. Parameters and conditions. | Needs, safe action counts; no animal suffering. |
-| Music square       | Compose a short melody or drum pattern; visual notes, optional audio.                                    | Instrument, pattern, tempo; free composition.   |
-| Sarayu boat        | Guide a flower-carrying boat between safe docks. Movement and coordinates.                               | Dock locations, route length; no drowning.      |
-| Artisan workshop   | Create pots, weave colour patterns or draw Turtle-style geometry.                                        | Palette, shape, pattern; saved creations.       |
-| Watchtower signals | Send a fictional flag message; distant tower responds.                                                   | Sequence length, message dictionary.            |
-| Learning courtyard | Experiment with commands; read or listen to journal stories.                                             | Optional challenges and creative prompts.       |
-
-All expansion quests use the same action API, feedback, validation and save system. They are not P0 release blockers.
-
-## Controlled procedural generation
-
-### Generation layers
-
-| **Layer**       | **Contract**                                                                                                              |
-|-----------------|---------------------------------------------------------------------------------------------------------------------------|
-| Fixed topology  | Gate, central avenue, garden, market, palace and home routes do not relocate between sessions.                            |
-| Seeded layout   | Choose decor, shop fronts, flower-bed placement and compatible props from authored sets. Save seed and generator version. |
-| Quest instances | Generate parameters from validated templates; persist instance ID, targets, state and solution metadata.                  |
-| Ambient events  | Authored routines and bounded situational changes selected by the uncertainty controller. Never remove all accessible routes or expire required tasks.                          |
-
-### Example quest instance
-
-> id: delivery_042<br>
-> template: delivery_v1<br>
-> seed: 1842<br>
-> orders: \[{item: rice, destination: grain_stall}\]<br>
-> allowed_actions: \[pick_up, go_to, deliver\]<br>
-> max_orders: 1<br>
-> status: offered<br>
-> validator: all_orders_delivered_once
-
-### Generation algorithm
-
-1\. Select a template allowed by the chosen district and difficulty. 2. Sample parameters using the saved seed. 3. Validate object existence, reachability, stock, item compatibility and action prerequisites. 4. Simulate at least one legal solution within the instruction budget. 5. If invalid, resample up to a bounded retry count; fall back to an authored instance. 6. Persist before presenting it.
-
-### P0 variation target
-
-At least 12 validated non-identical variants: three each for greeting, flowers, delivery and garden. A new quest can be requested explicitly. Current quests and creations must survive regeneration elsewhere; completed rewards cannot be duplicated by reload.
-
-### State and NPC behaviour
-
-NPCs follow small state machines (idle, work, greet, task). Event commits happen at safe simulation boundaries (e.g. district entry or between program runs), but their timing and content need not be announced at higher uncertainty levels. Quest NPCs or equivalent help remain accessible. Store the map seed, player location, accepted quests, entity state, saved creations, settings and journal locally. No real-time resource decay or time-based losses. At opted-in uncertainty levels, unannounced changes may occur within the selected bounds; a player can pause, undo the practice event or switch levels.
-
-## U00–U09 / Progressive, tunable unpredictability
-
-### U00 / Educational objective and boundaries
-
-The child learns that the world does not always follow their original plan, and that multiple reasonable responses may exist. The intended practice loop is **plan → encounter change → notice what changed → choose a response → try → reflect or continue**. The goal is agency and flexible problem-solving, not compliance, emotional suppression, tolerance of distress, or clinical treatment. Asking for help, taking a break, declining an activity and returning later are valid responses. Do not require a child to accept an unwanted event to finish the episode.
-
-Keep geography, controls, home, save data, safety boundaries and previously earned progress stable. Vary situations rather than arbitrarily breaking the rules of the world. Make the cause discoverable even when the event itself was not announced. Preserve a safe and reachable completion path. Sensory intensity, language demands, programming complexity and uncertainty are separate settings.
-
-### U01 / Uncertainty progression
-
-| Level | Announcement | Event budget per opted-in activity | Example | Scope |
-|---|---|---|---|---|
-| U0 Stable | No disruptive change | 0 | Flower stock and destination remain fixed | P0 |
-| U1 Announced | Explain specific change before it occurs; confirm readiness | 1 | Merchant tells player the next delivery will have red rather than yellow flowers | P0 |
-| U2 Surprise | Player opts into the level, but no advance announcement of the specific change | 1 | Yellow flowers are unavailable when the player returns | P0 |
-| U3 Adaptive | Specific changes may be unannounced; consequences discoverable | Up to 2 sequential changes, one resolved before another | Merchant moves to a nearby stall; stock differs | P1 |
-| U4 Dynamic | Interconnected changes with readable causal clues | Up to 3 sequential changes, bounded across districts | Rain alters garden tasks and redirects a delivery | P2 |
-
-Budgets are proposed maxima, not targets. A session may generate no change. U0 remains permanently available and does not block rewards, narrative progression or coding learning. Start a new profile at U0 unless the child selects another level after previewing examples. U1 is an invitation, not an automatic escalation. At U2+ uncertainty is real within declared limits: do not preview the exact event. Do not increase complexity merely because the player is older, has completed more quests or types Python correctly.
-
-### U02 / Player controls and progression policy
-
-- Settings: uncertainty level, event frequency (off/occasional/standard within level caps), allowed event types (availability, route, routine, weather where supported), hints and sensory options. Show an example and maximum number of changes, not an event spoiler.
-- A practice invitation after a stable successful run: “Would you like to try a version where something might change?” Options: try, stay here, later. No repeated nagging in the same session.
-- Offer advancement only after an observed successful recovery or explicit request, with affirmative choice. Never auto-escalate from latency, diagnosis, inferred anxiety or task completion alone. Reduce level on request immediately; pause new events and offer to keep or revert an active practice change safely.
-- At any point: inspect what changed, get help, pause, return home, resume, restore the practice checkpoint, or choose an equivalent activity. No penalty, reward reduction, streak loss or visible resilience ranking. Keep a stable baseline for future practice.
-- Do not make changes while the editor is open, a program is running, a hint is being read, a previous change is unresolved, the player is in the home nook or the finale is committing. Show changed facts after resume; never surprise a player with changes accumulated during a disconnect.
-
-### U03 / Concrete branching interactions — P0
-
-These branches extend B02–B05 and reuse the same action API. None requires mandatory dialogue; inspectable world cues expose the changed state and available actions.
-
-| Event ID | Trigger and world change | Observable cue | Valid response branches | Learning link |
-|---|---|---|---|---|
-| UC-FLOWER | After a flower plan is saved and player leaves the bed, one optional colour becomes unavailable at the supply stall; preserve planted flowers | Empty labelled basket; stock display updates | Substitute another colour and edit program; collect available stock from market; request replenishment; choose own pattern; restore checkpoint | Update parameter or revise a plan |
-| UC-DELIVERY | After accepting an order, before loading or between runs, recipient moves to a reachable nearby stall; order ID and contents unchanged | Old stall sign and map marker identify new stall | Inspect sign; ask merchant; update destination in code; follow marked route; request return to original destination or alternate order | Update a variable or sequence; verify current state |
-| UC-GARDEN | After planning a watering route, one optional path segment becomes unavailable for maintenance; all trees still reachable from an alternate route | Visible barrier and map link; no collision damage | Choose another path; edit movement commands; water in different order; ask gardener for route; restore | Debug a route; separate goal from plan |
-| UC-FINALE | Before selecting contribution, one uncommitted display position changes for maintenance | Clear sign; other display positions remain | Use alternative position; bring saved creation elsewhere; choose different contribution | Transfer learning to a new situation |
-
-P0 must implement the first three templates; finale change is optional. U1 announces the specific change and allows confirmation before application; U2 applies it at the next eligible boundary without announcement. The player may inspect the explanation afterward. A requested colour never becomes permanently impossible when it is a required objective; provide guaranteed replenishment or equivalent accepted goal. A route change never blocks all district exits. No change confiscates a carried item, invalidates earned program evidence or destroys a creation.
-
-### U04 / Worked playthrough — The flowers have changed
-
-1. The player chooses a yellow/red pattern. The original plan and its required colours are visible. At U0, stock remains unchanged and the plan succeeds.
-2. At U1, the gardener explains that the next basket contains red flowers instead of yellow; the player may choose to try this version. At U2, the player discovers the changed stock after opting into surprise mode earlier.
-3. The player inspects the empty yellow basket. The game shows “Yellow flowers are not here right now.” It does not imply the player made a mistake.
-4. Branch A: substitute red or white flowers and modify `place_flower("yellow")` to `place_flower("white")` (white guaranteed available for this instance). The new pattern grows in the world.
-5. Branch B: retain the original plan, obtain a guaranteed replacement basket from the market and return. Branch C: choose an alternative design. Branch D: ask for help or restore the practice checkpoint. Branch E: pause and return later.
-6. On success, reflect optionally: “Your plan changed when the flowers changed. You found another way.” Other responses: “I asked for help”, “I took a break”, “I want to explore”. No forced verbal or emotional self-report.
-
-Intermediate and advanced children can inspect the current stock and use a conditional instead of assuming a colour is always available. Optional API extension (P1):
+The player selects `SAY` block, fills text from suggested greetings or types:
 
 ```python
-if stock_available("yellow"):
-    place_flower("yellow")
-else:
-    place_flower("white")
+# My welcome message
+print("Namaste, Ayodhya!")
 ```
 
-The P0 challenge works with a parameter edit alone; do not add conditional syntax or stock APIs as a release prerequisite. The same event is playable directly or using blocks.
+Preview renders the text locally. Run displays an in-world message plaque; optional read-aloud voice speaks the exact approved greeting. The gatekeeper acknowledges once. Do not transmit free-text nickname or greeting to the LLM by default.
 
-### U05 / Later progression — interacting changes
+- Successful execution: record tutorial and program evidence; not participation completion.
+- Empty/invalid text: offer visual block or a specific syntax repair; never close gate.
+- If player speaks “Can I say something else?” recognize request, open editable message options rather than automatically passing speech as executable code.
+- If scene skipped, tutorial remains available whenever the child revisits.
 
-In U3, a child intending to collect flowers may discover the seller is now at another stall. After resolving that change, the available colours might differ. In U4, an authored rain event may cause gardeners to suspend watering and request a different activity, while a delivery moves under shelter. The task goal and substitute activities remain discoverable. Weather events use static icons/text if motion and sound are reduced. These are expansion concepts, not P0 simulation requirements.
+**G03: Optional visiting trader.** Seeded cart pauses at a marked pull-off. Trader: “I am carrying baskets to the market. Do you know the way?” Player can pin the route, walk alongside at a comfortable pace, ask what is in cart, continue alone or decline. Trader proceeds safely without needing the player. Arrival state `trader_escorted` can later change the merchant's greeting, never availability of required quests.
 
-### U06 / Engine contract and deterministic event selection
+**Exit:** Gate passage is safe and open. Journal suggests several places without selecting for the child.
 
-Use seeded, bounded event selection independent from map generation. The same seed, policy version, event counter and action history should reproduce the same event for QA; the player need not know the outcome in advance. Do not let an LLM select or mutate uncertainty events. Recheck eligibility and solveability immediately before committing. Apply state changes atomically, refresh interaction predicates, keep a scoped recovery checkpoint and persist an event receipt before display.
+### Scene 02 — The flowering royal avenue (A01; 2–4 minutes)
+
+**Trigger:** Reach avenue or inspect a flower bed/basket.
+**Visual staging:** Rows of decorative beds beside watered roads; gardeners kneel and place flowers; wet patches reflect light subtly; pedestrians stay on bounded schedules. Player looks down at empty planting spaces at natural eye height.
+**Sound:** Soft watering, basket rustle and footsteps. Gardener rises or pauses task before speaking.
+
+Gardener: “We are decorating the road. There are some empty spaces here. Would you like to choose how they look?”
+
+| Player | World and branch |
+|---|---|
+| Inspect empty bed | Show available target slots, labelled colour supply and optional pattern; record discovery on request |
+| “Why are there flowers?” | Respond with curated Bala Kanda-inspired explanation: “The poem describes beautiful streets decorated with flowers.” |
+| “Let me try” / directly reach for available flower | Select compatible flower and slot; show reach preview; enter A02 |
+| “Make a pattern” | Choose free design or sample red/yellow arrangement; record plan |
+| Ask how | Gardener demonstrates one placement with natural kneel/reach and hand contact; not charged to player supply unless explicitly using sample |
+| “Later” / walks away | Preserve any selected plan and supplies; NPC works without overwriting child's bed |
+
+### Scene 03 — Decorate the street (A02–A04; 3–7 minutes)
+
+**Trigger:** Player accepts a flower activity or directly manipulates a free planting slot.
+**Initial state:** Seeded 3–6 slots, compatible stock. Required task can be completed with available materials; optional colour plan may be changed by an uncertainty event.
+**Performance:** Child selects basket, visible hand reaches and grips flower, carries it, places it into indicated bed. Object attachment follows hand socket. Gardener gestures or returns to work; flower persists at correct world position. A program instead moves the helper along the small bed route and causes the same placement animation.
+
+Block example: Place yellow → Move forward → Place red. Python:
+
+```python
+place_flower("yellow")
+move_forward()
+place_flower("red")
+```
+
+The editor highlights each step as the helper carries out the action in first person. The player may step through, pause, move camera independently within safe area, or stop. Program preview uses a ghost route and proposed positions, not changed world state.
+
+**A02 branches:**
+
+| Current condition / action | Feedback and next branch |
+|---|---|
+| Empty compatible slot | Place and decrement reserved stock once; update pattern |
+| Occupied slot | Offer Replace / Keep; no automatic destruction |
+| Free-design target fulfilled | Save pattern, mark Q02 completion once, allow more creation |
+| Pattern target matches | Save pattern; optional select new design |
+| Request a colour not in supply | Enter A03; preserve previous placements |
+| Unclear spoken request | “Do you mean red flowers or yellow ones?” Show available options; no transfer yet |
+| Player leaves mid-pattern | Preserve current bed and helper position; return to same task |
+
+**A03: Circumstances change.** See uncertainty event UC-FLOWER. If U1 is active, the gardener announces the basket supply change and waits for agreement; if U2 is active and selected conditions permit, the child returns to find a labelled empty yellow basket. The bed still contains everything already placed.
+
+Gardener (after inspection): “The yellow flowers have run out at this stall. We have red and white ones. What would you like to do?”
+
+Possible response classes and actual branches:
+
+- “White is fine” → confirm substitute; show white basket; re-plan requirement or edit target; child places remaining flowers.
+- “I want yellow” → offer a market pickup or guaranteed replenishment. Create one linked supply order if player confirms. Garden progress remains intact.
+- “Can you help me change my program?” → editor opens on the actual unavailable-colour instruction; deterministic hint suggests changing its parameter.
+- “I want to do something different” → choose new design or leave; no penalty.
+- “Can I undo this change?” → offer scoped practice checkpoint recovery; no unrelated progress loss.
+- Silence or unclear speech → expose visible action alternatives; no insistence on repeating phrase.
+
+**A04: Return to an existing design.** If linked order delivered, stock receipt shows exactly once. Gardener: “The new flowers are here. Your earlier design is still ready.” The child may complete original plan or choose another. Save a snapshot for future courtyard display.
+
+**Exit:** Q02 complete when accepted target criterion is met. Free creation continues; no forced next district.
+
+### Scene 04 — The marketplace of Kosala (M01; 2–4 minutes)
+
+**Trigger:** Enter market, inspect stall labels or approach merchant.
+**Visual staging:** Cloth awnings; baskets of rice, mangoes, flowers and pottery; a merchant organizes goods, handles baskets with realistic reach and places them on waist-height counter. Each good has a physical model and readable label; no colour-only cues.
+**Sound:** Low conversational murmur and basket sounds, reduced in calm preset. NPC replies clear above ambient audio.
+
+Merchant: “These baskets have labels showing where they are going. You may look, help, or choose something else.”
+
+| Player intent/action | Branch |
+|---|---|
+| “What are you selling?” | Read actual stock, not fabricated stock; inspect goods |
+| “I need flowers for the gardener” | If linked request exists or stock is available, offer compatible order; otherwise explain available alternative |
+| “Can I help?” / inspect order board | Offer seeded 1–3 compatible delivery orders; select one |
+| “Where is the grain stall?” | Pin current actual receiving location |
+| “I saw the trader at the gate” | Acknowledge only if stored encounter; otherwise offer generic answer |
+| Directly select basket | Show item and receiver; require explicit pickup, no compulsory conversation |
+
+### Scene 05 — A delivery through the city (M02–M04; 4–8 minutes)
+
+**Trigger:** Accept an order or select a compatible package for delivery.
+**World state example:** Rice → grain stall; mangoes → courtyard; optional flower order → avenue. Cart capacity one basket. Each order has stable ID and reservation.
+
+Merchant (state-specific): “This basket of rice belongs at the grain stall. Its label will help you find the recipient.”
+
+**M02 physical/coding choices:** Pick up manually with grip animation or use a short script:
+
+```python
+pick_up("rice")
+go_to("grain_stall")
+deliver()
+```
+
+The player watches the cart follow a validated nav path, may follow it at walking pace, inspect label, or stop and continue later. Because logical movement/actions are validated, the child may not teleport a cart through walls by entering an invalid destination.
+
+**M03 recovery branches:**
+
+| Trigger | NPC/object feedback | Subsequent choices |
+|---|---|---|
+| Cart full | Existing basket visibly occupies cart | Deliver current order, return it, review label |
+| Wrong receiving location | Receiver gestures to label; “This is the garden; the label says grain stall.” | Inspect map, reroute, return goods; basket not lost |
+| Route blocked | Cart slows and stops before obstacle | Find alternative route, ask for help or use valid destination command |
+| Unclear voice request | “Which basket do you mean: rice or mangoes?” | Choose physically, via text or speech |
+| Player cancels order | Return undelivered reservation safely | Browse other order; no duplication of items |
+| Player walks away mid-delivery | Save cart's actual safe position and reserved item | Resume from map or request safe return to origin |
+
+**M04: Merchant/receiver has moved.** Under valid UC-DELIVERY conditions (accepted order, before loading or safe boundary), the receiver relocates to east stall. U1 announces first; U2 reveals on revisit. The old stall is empty and labelled with a readable sign and directional marker. NPC walks to new location through a safe route or starts there at a legitimate scene boundary; no magic disappearance in front of the player.
+
+Player may follow the sign, ask a nearby citizen where the seller went, update the destination in the program, ask for assistance, restore practice state or choose another valid order. The receiver ID remains the same, so the item is still accepted by the right person. Delivery transfers physically once. On linked flower order completion, the avenue gets its reserved supply once; returning gardener's conversation reads actual receipt.
+
+**Exit:** Required order set delivered exactly once marks Q03 completion. Optional orders never expand an already accepted mandatory requirement retroactively.
+
+### Scene 06 — Enter the mango grove (T01; 1–3 minutes)
+
+**Trigger:** Reach garden entrance.
+**Visual staging:** Shade under mango trees; subtle canopy movement; two visible routes around a bed and water basin; hand-sized fruit or other inspectable props at safe positions.
+**Sound:** Birds and gentle water with optional silence. No loud animal entrances. NPC notices when approached, does not interrupt exploration.
+
+Gardener: “Some of these young trees need water. You can see which ones by looking at their soil markers.”
+
+Branches: ask about trees (curated journal fact), inspect tree soil, follow either open path, examine water cart, request demonstration, sit in calm resting place, leave. Tree status displays text/icon and wet-soil appearance; no simulated suffering or wilting penalty.
+
+### Scene 07 — Watering and finding another way (T02–T04; 3–7 minutes)
+
+**Trigger:** Select water cart or tree.
+**Initial state:** Seeded 3–6 targets and two valid approaches to relevant groups; stable target IDs.
+**Performance:** Player reaches watering can, grips handle, tilts it toward selected target; visible stream contacts ground; soil shows wet state. Helper program makes cart approach targets and animate water flow. Watering an already-watered tree is a harmless no-op.
+
+Beginner program: Water tree → Move forward → Water tree. Advanced optional loop:
+
+```python
+for i in range(3):
+    water_tree()
+    if i < 2:
+        move_forward()
+```
+
+For P0 use controlled authored helper paths; loops do not authorize unsafe locomotion. The scene's sequence/route is validated and stepping shows the selected path.
+
+**T02 ordinary branches:** Soil dry → valid watering updates target once; already watered → readable status and identify remaining targets; no target within reach → preview nearest route; player leaves → preserve all watered targets, cart position and plan.
+
+**T03 uncertainty event UC-GARDEN:** After an agreed/selected plan and during eligible return boundary, one optional path sector is closed for maintenance. The barrier is visible, has physical collision and a sign. Alternate accessible route remains. NPC voice only on approach/selection.
+
+Gardener: “That path is being repaired. The trees are still reachable along the other path.”
+
+- Player looks toward sign and follows arrows or asks direction → navigate alternative path, water remaining targets.
+- Player edits the helper sequence or previews alternative route → visible changed route, safe execution.
+- Player chooses another order of targets → validator accepts any complete target set.
+- Player asks for a demonstration → gardener points to next reachable tree; optional route assist.
+- Player wants to keep original plan → restore practice event, preserve unrelated progress, or park task and return later.
+
+**T04 completion:** Gardener acknowledges actual result: “You watered [number] of the young trees.” If child used another route, optional reflection: “The path changed, but your goal stayed the same. What did you choose?” Accept silent continuation, text, voice or selection. No forced feeling or explanation.
+
+**Exit:** Every required target watered; mark Q04 once, allow optional new variant.
+
+### Scene 08 — A familiar quiet space (H01; available throughout)
+
+**Trigger:** Walk into home nook along the physical route (optional explicitly enabled accessible shortcut only).
+**Visual staging:** Shaded courtyard seat, saved pot/flower designs, small desk or message stand. No surprise event inside.
+**Audio:** Quiet or entirely muted, chosen by player. No NPC unsolicited voice.
+
+Player may rest, organize saved creations, practise programs in a separate sandbox, change camera/motion/audio/uncertainty settings, revisit journal or resume any active task. Walk out through the nook entrance and choose a direction by walking; journal or signs may guide the route without relocating the player. Home does not reset inventory, task or world state. The mic and unexpected-event controller are inactive here unless an explicit, separately chosen practice activity enables them.
+
+### Scene 09 — Invitation to the royal courtyard (R01; conditional)
+
+**Trigger:** Two distinct qualifying participation templates complete, including one meaningfully advanced by code. Player may discover courtyard before this; only the formal invitation is gated.
+
+Attendant (if approached): “You have explored Ayodhya and helped with some of its preparations. Prince Rama is nearby. You can visit whenever you are ready.”
+
+The actual topic changes based on completed activities. No claims about actions not performed. The attendant points to Rama and the display surface. Child may visit, open creation area, return to another district or decline. A journal marker is added without forcing travel. Invitation cannot expire.
+
+### Scene 10 — Make a contribution (R02–R04; 2–6 minutes)
+
+**Trigger:** Inspect contribution table, lamp stand or flower canvas in courtyard.
+**Visual staging:** Low platform and accessible reach; lamps unlit; arrangements clearly visible. Player sees hand place flowers, or helper light simulated ceremonial lamps. No real-world fire instructions.
+**Audio:** Quiet optional chime after validated creation save.
+
+Attendant: “Would you like to bring a design from your journey, make something here, or look around?”
+
+Player chooses:
+
+- Lamp sequence through direct interaction or program. Lamp states persist; lighting animation and soft warm light appear.
+- Flower arrangement, using supplied courtyard stock independently of avenue inventory.
+- Import saved avenue design (if available and compatible) as a copy with preview; source remains intact.
+- Return to editing later; contribution not yet ready until saved.
+
+Example:
+
+```python
+# A welcome for the courtyard
+print("Welcome to Ayodhya!")
+light_next_lamp()
+light_next_lamp()
+light_next_lamp()
+```
+
+If optional future display change event is enabled, an unavailable stand has a readable alternative placement. No saved creation is destroyed. P0 may leave this event disabled. Mark `contribution_ready` on confirmed save; allow later edits.
+
+### Scene 11 — Meeting Rama (R05–R08; 2–5 minutes)
+
+**Trigger:** Invitation eligible and child approaches Rama in the courtyard, then deliberately engages with E/click or interacts with a nearby silent visit acknowledgment tablet.
+**Visual staging:** Rama in original culturally reviewed attire in a shaded courtyard, at respectful comfortable distance. He pauses his current routine, naturally faces the virtual camera and makes direct-to-player gaze while greeting with a small gesture (respecting selected gaze style). No forced camera framing, reciprocal eye contact, physical closeness or required spoken response.
+**Sound:** Gentle voiced line, captions and optional muted ambience. Cultural and language review required.
+
+Rama: “Welcome, young explorer. What did you discover in our city?”
+
+The conversation is genuinely open within allowed topics. The LLM receives only actual task/discovery facts and approved topics; examples:
+
+| Prior state / child's utterance | Valid response and continuation |
+|---|---|
+| Avenue complete; “I made flowers” | “Would you like to show your arrangement?” Offer saved pattern or skip |
+| Delivery complete; “The merchant moved” | “You found another way to reach the recipient.” Only say this if state records that recovery; otherwise ask which route they chose |
+| Garden complete; “The path changed” | “There was another path to the trees. You could choose how to continue.” Offer optional reflection |
+| “I asked for help” | Acknowledge help as a reasonable choice, not lesser achievement |
+| “I liked the birds” / journal discovery | Respond with curated relevant observation if available; do not invent discovery |
+| “I do not know” / silence | “That is all right. You can show me something or keep exploring.” |
+| “I don't want to talk” / Skip | Mark meeting acknowledged through explicit skip; end mic session; return control |
+| Unrelated safe curiosity | Brief approved cultural explanation or offer journal; no new mandatory quest |
+| Unsafe, private or out-of-scope request | Safe neutral fallback; no roleplay coercion or private-data solicitation |
+
+If player shows a creation, Rama's visual gesture follows actual displayed object. The conversation can happen before creation; if so, invite optional contribution but remain available on return. Meeting is acknowledged once on deliberate E/click greeting or interaction with the clearly labelled silent acknowledgment tablet (or accessibility equivalent), not inferred from mere proximity, gaze, silence or voice confidence.
+
+### Scene 12 — Celebration and continuing exploration (R09–R10; 1–3 minutes)
+
+**Trigger:** Participation eligible, contribution saved, meeting acknowledged; player explicitly interacts with Finish visit ledger and confirms in place.
+**Visual staging:** Show chosen actual contribution in situ; subtle lamps/flowers, a handful of optional participants at safe distances. Quiet alternative displays only creation and brief acknowledgement. Camera remains player-controlled.
+**Audio:** Optional short original or approved licensed celebration music at configured volume; no automatic sudden crowd noise.
+
+Rama (optional): “You have discovered many ways to help and create. You are welcome to explore Ayodhya whenever you wish.”
+
+After completion, keep the player in the world. They can simply walk on, walk to the home nook, revisit an activity station, or deliberately use a next-episode sign if a next episode actually exists. Optional accessibility controls can provide these equivalents. Save episode completion transaction once. No compulsory credits or lockout. Later return reconstructs displayed creation and actual milestones.
+
+### 7.2 Sample alternative journeys
+
+| Stage | Explorer / low speech | Social explorer | Coder / surprise practice |
+|---|---|---|---|
+| Arrival | Skip narration, walk gate, inspect banner | Greet guard using voice, ask garden directions | Create print() greeting, choose U2 |
+| First district | Garden, inspect and water directly | Avenue, ask gardener to demonstrate, create pattern | Market, plan delivery; receiver relocates; revise command |
+| Second district | Avenue, short block sequence | Market, ask for goods; deliver using simple program | Garden, program water actions; choose another route if later practice enabled |
+| Optional | Rest in home nook, journal | Ask merchant about flower supply and return | Preview and debug helper routes |
+| Finale | Direct lamp display, skip conversation | Show design and speak with Rama | Share creation, discuss changed plan if desired |
+| Outcome | Equivalent completion | Equivalent completion | Equivalent completion |
+
+The screenplay never requires a particular spoken sentence or emotional response. Voice and interaction quality are observed only in optional, consented educational evaluation, not graded as obedience.
+
+---
+
+## 8. Progressive uncertainty — learning that life changes
+
+Unpredictability is a central educational objective. The city is familiar, but situations can change. The child practises noticing a change, choosing a response, adjusting a plan or asking for help. Uncertainty is not a performance test or sensory distress exercise.
+
+| Level | Policy | Maximum proposed plan-disrupting events per opted-in activity | Scope |
+|---|---|---:|---|
+| U0 Stable | All task-relevant facts remain stable | 0 | P0 |
+| U1 Announced | Explain a specific change before applying; child confirms | 1 | P0 |
+| U2 Surprise | Opt into possible change, not its exact type/timing | 1 | P0 |
+| U3 Adaptive | Multiple sequential changes with understandable causes | 2, resolved sequentially | P1 |
+| U4 Dynamic | Bounded interconnected changes across districts | 3, resolved sequentially | P2 |
+
+Default new profile U0 unless child/guardian settings explicitly select another level. Offer preview examples and a choice to increase after comfortable practice or explicit request, never automatic escalation based on age, diagnosis, speech latency, apparent mood or coding performance. Frequency and permitted event categories are configurable independently of voice and sensory controls. No reward difference.
+
+P0 events:
+
+| Event | Eligible trigger | Change | Required evidence and alternatives |
+|---|---|---|---|
+| UC-FLOWER | Optional colour plan saved; leave and return | Optional planned colour unavailable at one supply point | Empty labelled basket; alternative colours, guaranteed supply/replenishment or goal revision |
+| UC-DELIVERY | Accepted order, before pickup or safe boundary | Receiver moves to reachable east stall | Sign, map clue, optional NPC direction, stable order/receiver ID |
+| UC-GARDEN | Route plan saved; safe revisit | Optional path under maintenance | Visible barrier and alternate route; all target trees remain reachable |
+
+Selection uses seeded deterministic event rules. Persist uncertainty level, categories, seed, counter, active event, receipts and scoped recovery checkpoint. Before committing, verify every required goal remains achievable, no reserved items are lost and alternative route exists. Do not apply new changes while speaking/listening, coding, executing, reading a hint, paused, inside home, during unresolved event or finale. No accumulated offline surprises. If a candidate fails validation, skip it. U2 reveals current facts after change, without preannouncing exact event.
+
+At any point player may ask what changed, request help, pause, go home, choose another route, restore the scoped practice state or lower level. Recovery must preserve unrelated work and prevent duplicate stock/rewards. Distinguish code errors from external world change. Asking for assistance and declining are valid responses. Reflection optional: “What changed?”, “Which other route did you choose?”, “Would you like the same level or less next time?” Do not rank resilience or infer distress.
+
+---
+
+## 9. Programming in a first-person game
+
+Programming remains central but is not the movement controller for every step. The child moves normally; scripts control designated helper objects, message stands, lamp stands and carts. A relevant need arises through exploration (show a message, complete an arrangement, deliver a basket, repeat watering); the helper is a useful tool the player discovers in that place. Let them perform or observe a physical action first, then offer a one-step program or a short reusable sequence. No stand-alone programming lesson or separate quiz is needed. The child watches instructions produce results in the physical scene, may edit/step/try again, then resumes walking. Explain syntax and concept only contextually or on request. The coding contribution milestone remains a real validated action in a finished activity, not an answer to a school question.
+
+| Mode | Recommended starting age | Interaction |
+|---|---|---|
+| Visual | 6–8 | Drag/drop or tap-to-add icon/text blocks; reorder; explicit values; valid structures |
+| Hybrid | 8–10 | Text blocks, displayed equivalent Python, editable arguments and optional repeats |
+| Forgiving | 9–12 | Accept whitelisted unambiguous errors; display corrected form and request confirmation when needed; explain valid Python |
+| Strict subset | 13–16 | Standard supported Python syntax, comments, calls, parameters, optional loops and conditions |
+
+Ages are recommendations; all modes are selectable. All translate into one canonical typed intermediate representation. Switching modes preserves convertible programs; keep original text if a construct cannot be converted. No silent execution of ambiguous repairs.
+
+Examples:
+
+| Input | Handling |
+|---|---|
+| `Print("Namaste")` | Forgiving mode normalizes case, displays `print("Namaste")` |
+| `print Namaste` | Offer quoted text form; strict mode explains error |
+| `move forward 2` | Offer canonical `move_forward(2)` within supported action set |
+| `repeat 3:` | Offer block or valid `for i in range(3):` translation |
+| `move sideways` | Ask which allowed direction is intended |
+| Speech: “Water three trees” | Offer a proposed sequence in editor; never execute spoken text as code without selection/confirmation |
+
+P0 curriculum: print(), comments, ordered commands, text/numeric arguments, inspect/preview/run, debugging and basic Turtle-like movement in a third-party helper visible from first person. Optional advanced loops and conditions are enrichment, not assumed mastery. Actual Python examples use a restricted language subset and a game-action API; it is not unrestricted Python execution.
+
+A browser worker performs restricted parsing/interpreting; no eval/exec of arbitrary input, no imports, network/files/system calls or access to DOM/credentials. Validate permitted actions, bounded loops (initial max 50 iterations) and instruction/time limits (initial max 100 actions per run); interrupt safely. Preview uses isolated state; run/step/pause/stop/reset do not duplicate actions. When the world changes between preview and execution, revalidate on each action and present recovery, not a false success.
+
+
+## 10. Browser-native technical architecture
+
+### 10.1 Recommended stack (subject to M0 selection gate)
+
+| Layer | Proposed implementation | Reason |
+|---|---|---|
+| Application | TypeScript, modern browser build tooling, responsive HTML/CSS controls | Accessible browser-native interface, typed contracts and no native installation |
+| 3D renderer | Babylon.js with WebGL2 baseline; optional WebGPU on verified supported devices | Integrated glTF scene, animation and camera tooling; evaluate against Three.js in M0 if existing project constraints warrant it |
+| Movement/physics | Capsule controller and collision/navmesh adapter; evaluate Babylon/Havok integration or lightweight validated controller | Stable walking, interaction distances and navigation; avoid bespoke full physics engine |
+| Navigation | Authored navmesh, validated links and safe markers; Recast-compatible pathfinding if useful | Shared paths for player assist and NPCs; path closures have explicit nav-state updates |
+| Asset format | GLB, PBR textures, compressed/LOD meshes, JSON/YAML role/pack metadata | Swap compatible art without changing simulation |
+| Audio | Web Audio graph, browser media capture, STT/TTS provider adapters | Spatial mixer, explicit microphone lifecycle and portable input/output |
+| LLM | Provider-neutral backend adapter; constrained text responses and intent schema | Protect credentials, moderate and validate output before speech; later self-host option |
+| Python teaching | Restricted AST/IR interpreter in worker; visual and forgiving adapters | Same deterministic action semantics in every learning mode |
+| Persistence | Versioned IndexedDB checkpoints and drafts | Require fresh service confirmation before resume |
+| Backend | Small HTTPS API for remote STT/LLM/TTS, consent/session policy and rate limits; Django/DRF if aligning with existing backend | Browser-only client without exposing service credentials |
+| Testing | Unit tests for simulation, schema and generators; browser integration/e2e tests; device and accessibility profiling | Deterministic reproducibility; user-visible verification |
+
+Babylon.js is a proposed replacement for the earlier PIXI.js 2D renderer, not a decision to discard reusable quest, content or instruction logic. Select the 3D engine following a short prototype using real rigged assets rather than a technology-only benchmark. Neither VR nor headset support is part of P0.
+
+### 10.2 Architecture and trust boundaries
+
+```text
+                      BROWSER CLIENT
+ ┌─────────────────────────────────────────────────────┐
+ │ First-person 3D renderer ← validated asset packs    │
+ │ Player controller / NPC navigation / animation      │
+ │                                                     │
+ │ UI + Voice input     Blocks / forgiving / Python    │
+ │         │                         │                 │
+ │  conversation UI            bounded IR worker       │
+ │         │                         │                 │
+ │         └───────────┬─────────────┘                 │
+ │                     v                               │
+ │   Action dispatcher / simulation / entity store     │
+ │   Quest validator / event engine / procedural seed  │
+ │         │                     │                     │
+ │      Local save           semantic events → 3D/audio│
+ │         │                                           │
+ │   Optional local STT/TTS and authored fallback      │
+ └─────────┼───────────────┬───────────────────────────┘
+           │               │ bounded, consented requests
+      asset cache          v
+                  HTTPS APPLICATION GATEWAY
+            Session/consent policy • quotas • schema
+            STT adapter • text safety • LLM adapter
+            Output validation • TTS adapter
+                           |
+                 Configured remote providers
+```
+
+Trust boundary: the model and any provider output are suggestions. Browser simulation owns single-player gameplay truth; a backend need not simulate every rendered action. If multiplayer or shared economies are introduced later, move authoritative action validation and state to a trusted server. Server validates consent/session policy, input limits and provider calls; it must not trust browser assertions for account/security operations. Browser confirms and validates the game action locally regardless of LLM outcome.
+
+Cache immutable assets for performance only. On disconnect or confirmation expiry pause immediately, cancel pending turns and stop recording. Preserve the last committed checkpoint and draft. Require explicit resume after fresh confirmation. Apply save migrations atomically with rollback.
+
+### 10.3 Content package structure
+
+```text
+packages/engine/
+  simulation/        # world state, commands, transactions, validators
+  first_person/      # camera, input, character controller
+  navigation/        # navmesh, path checks, routine controller
+  presentation/      # asset registry, animation, audio, interaction overlay
+  conversation/      # intent schema, provider adapter, authored graph
+  interpreter/       # visual/forgiving/strict adapters, IR worker
+  uncertainty/       # event selection, checkpoints, recovery
+episodes/ayodhya/
+  world.json         # stable districts/entities/anchors/nav areas
+  roles.yaml         # capability, clip, socket and interaction contracts
+  screenplay/        # scene nodes, triggers, lines, intents, branches
+  quests/            # validated templates, compatible items/targets
+  events/            # U0-U2 templates and policy
+  journal/           # reviewed facts, source references, translations
+  art_packs/         # validated GLB/material/animation/audio manifests
+  provenance/        # third-party licence catalogue and notices
+web/
+  app/               # browser interface and settings
+  service_worker/
+server/
+  speech/            # opt-in STT/TTS API adapters
+  dialogue/          # scoped model prompts and validation
+  consent/
+tests/
+  engine/ content/ assets/ browser/ voice/
+```
+
+### 10.4 World-state and action contracts
+
+Stable entity IDs are separate from the active pack. Save semantic world state instead of specific mesh or animation frame positions. Track player location and orientation, active quest/order, reservations, completed template IDs, program evidence, pattern snapshots, watered targets, helper/cart location, NPC routine state, uncertainty policy/checkpoint, journal, settings and consent. Store transient voice turn context separately; do not add it to saved world state by default.
+
+Example action:
+
+```json
+{
+  "action_id": "local-session-1842:0048",
+  "actor_id": "gardener_helper_01",
+  "type": "place_flower",
+  "target_id": "avenue_bed_01.cell_03",
+  "args": {"colour": "white"},
+  "source": "program",
+  "expected_revision": 117
+}
+```
+
+Validate actor capability, path/reach, stock, target state, current permissions and revision. Commit at a deterministic simulation contact milestone once; return typed result with authoritative state diff and semantic presentation events. Animation schedules hand contact around that milestone but does not own inventory, reward or quest state. If animation is reduced or interrupted, final logical state and feedback still agree.
+
+```json
+{
+  "status": "committed",
+  "revision": 118,
+  "action_id": "local-session-1842:0048",
+  "events": [
+    {"type":"flower_placed","target":"avenue_bed_01.cell_03","colour":"white"},
+    {"type":"play_semantic_animation","actor":"gardener_helper_01","clip":"plant"}
+  ]
+}
+```
+
+Rejected result example: `wrong_receiver`, `target_out_of_reach`, `path_closed`, `missing_stock`, `ambiguous_intent` or `stale_revision`. No mutation on reject; return visible/audio recovery options. Use idempotency keys for action execution, stock receipts and milestone rewards. Checkpoint rollback uses scoped compensating effects without erasing unrelated progress.
+
+### 10.5 Screenplay node contract
 
 ```yaml
-id: UC-DELIVERY
-min_level: U1
-max_per_activity: 1
-category: routine
-trigger: district_enter_after_order_accepted
-preconditions:
-  - order_open
-  - cart_not_loaded
-  - no_program_running
-  - no_active_unresolved_change
-  - uncertainty_allowed
-changes:
-  - move_recipient_to_valid_nearby_stall
-preserve:
-  - order_id
-  - required_items
-  - prior_rewards
-validation:
-  - destination_reachable
-  - at_least_one_supported_completion_path
-  - original_plan_or_equivalent_goal_recoverable
-recovery:
-  - inspect_new_destination
-  - update_route
-  - ask_for_help
-  - restore_practice_checkpoint
+id: A03_flowers_changed
+district: avenue
+trigger: inspect_supply_basket
+when:
+  - event.UC_FLOWER.active
+  - stock.yellow == 0
+view:
+  anchor: basket_yellow
+  cue: empty_labelled_basket
+  npc: gardener_01
+  gesture: point
+audio:
+  fallback_line_id: avenue.yellow_unavailable
+  caption_required: true
+dialogue:
+  allowed_intents:
+    - ask_availability
+    - choose_colour
+    - request_delivery
+    - ask_help
+    - restore_practice
+    - decline
+  fact_refs:
+    - stock.available_colours
+    - bed.current_pattern
+    - quest.required_cells
+branches:
+  - on: choose_colour
+    guard: selected_colour_available
+    proposal: change_design_colour
+    require_confirmation: true
+    next: A02_continue
+  - on: request_delivery
+    guard: replacement_supply_exists
+    proposal: create_linked_order
+    require_confirmation: true
+    next: M01_market
+  - on: ask_help
+    proposal: show_context_hint
+    next: A03_flowers_changed
+  - on: restore_practice
+    proposal: restore_scoped_checkpoint
+    require_confirmation: true
+    next: A02_continue
+  - on: decline
+    next: free_exploration
 ```
 
-Persist `uncertainty_level`, `event_frequency`, `allowed_categories`, `policy_version`, `event_seed`, `event_counter`, `active_event_id`, `event_receipts`, and scoped checkpoint delta. Restore uses idempotent compensating changes and does not roll back unrelated work or duplicate supplies. Suppress resampling an event the child declined in that activity. If a candidate event cannot pass validation within bounded retries, skip it. On reload, restore the exact active event and do not trigger it twice. Changing the uncertainty setting never regenerates the city.
+The pseudo-predicates above are declarative identifiers interpreted by a permitted rule evaluator, not arbitrary executable strings. Validate all nodes and transitions at build time. Apply a fixed priority for responses: safety/recovery, actual state-specific response, generic role fallback. A child leaving a scene cancels pending speech/model work and returns to free exploration. No story node locks locomotion indefinitely.
 
-### U07 / Progress and feedback
+### 10.6 Audio and animation event synchronization
 
-Track locally, if enabled, whether a child noticed a change, found an alternative, requested a hint, chose help, revised a program or chose to restore/pause. Treat all as descriptive observations, not a score of distress tolerance. Optional reflection asks whether the change was understandable and whether the player wants more, less or the same level next time. Do not infer a diagnosis or emotional state from play behaviour. No cloud upload of child-specific interaction histories by default. Transfer can be explored in later everyday-life scenario packs (shop out of stock, changed bus route, cancelled activity) but real-world generalisation is an untested hypothesis.
+Use a common timeline keyed by action/utterance IDs. On validated spoken response, publish caption and TTS playback state; map phoneme/viseme timings if supplied by chosen TTS or approximate mouth movement from amplitude for the sample. A missing viseme track falls back to neutral mouth and approved speech gesture, not uncontrolled animation. A stop event cancels playback, clears speaking state and restores idle/listen. Kinematic gestures are selected from known clip IDs. Blend the NPC camera-position gaze layer with speech visemes, natural blink and object-directed gestures; clear the gaze target on ending the conversation. Animation interruptions, tab visibility changes, audio suspension and reload must never re-run a logical action. Avoid continuous AI voice loops while the user explores.
 
-### U08 / Release acceptance criteria
+---
 
-| ID | Test |
+## 11. User experience, accessibility and safety requirements
+
+### 11.1 Screen design
+
+The game world fills the viewport. Default UI is a minimal optional reticle, location text, small target-specific E/F/C prompt, optional subtitles (speaker name and line), active mic indicator, and quiet map/journal/pause affordances. The world and the character's face remain visible. No response boxes, list of dialogue choices, scene selectors or blocking dialogue panel. Walk, turn, interact and leave at any time outside intentional editing/settings. The map is a reference, not a fast-travel menu. Assisted-choice UI and focus lists are only available on request through accessibility settings.
+
+```text
++ Ayodhya • Royal Avenue                        M Map  J Journal +
+|                                                                |
+|              FIRST-PERSON 3D WORLD                             |
+|           Malati looks directly towards camera                 |
+|             [yellow basket]    [white basket]                  |
+|                              ·                                 |
+|                         E — Take white flower                  |
+|                                                                |
+|  Malati: We have red and white flowers.                        |
++---------------------------------------------------------------+
+```
+
+The coding editor opens in a dock or accessible full-screen mode, with a persistent Return to world control. On narrow devices prefer full-screen editor with clear execution preview/return rather than tiny text. While editing, movement controls are inactive. On program run, show relevant helper in the world through an optional guided viewport cue; never seize camera orientation. Support text scaling, clear focus, captions, icon+label, non-colour-only state cues, keyboard navigability and adequate touch targets.
+
+### 11.2 Sensory and communication settings
+
+Calm (low ambience, reduced motion, sparse citizens), discovery (moderate ambience), living city (later richer routines) configure presentation separately from uncertainty. Optional assisted choices, proximity-greeting mute and click-to-walk can be enabled independently; default remains free-roaming with physical encounters. Provide FOV, movement speed, look sensitivity, stable view, reduced animations, optional fixed-step turn, text size, speech speed, volume per channel, mute, captions and speech-mode selection. Natural direct, Gentle and Indirect NPC gaze styles are selectable; all target the virtual scene only. No physical camera, mandatory microphone, facial-expression decoding, emotion inference, real-player eye-tracking or automated social score in P0. This episode can support the broader communication research project without adding biometric capture.
+
+No loud failure effects, jump scares, combat, timers, public leaderboards, streak losses, or punishments for refusal. In-program errors identify the actual failed step, distinguish external change and suggest specific options. No typing or voice-performance score is used to decide eligibility. All sensory/voice settings preserve content, narrative eligibility, rewards and required learning goals.
+
+---
+
+## 12. P0 delivery scope and implementation plan
+
+P0 is a representative, playable browser episode, not an exhaustive reconstruction of the city. Reduce geometry/district size or optional décor before sacrificing first-person movement quality, real action animations or live voice/LLM interactions.
+
+| Included in P0 | Deferred |
 |---|---|
-| UC-01 | U0 never injects a plan-disrupting event; all core quests and finale remain completable at U0. |
-| UC-02 | U1 announces the concrete event and waits for affirmative readiness; decline leaves original state intact. |
-| UC-03 | U2 can change one eligible situation without advance event-specific warning, within opted-in categories and budget. |
-| UC-04 | All three required event templates expose at least two distinct recovery actions, including an accessible completion path and pause/restore. |
-| UC-05 | Generated event candidates with unreachable goals, depleted required resources or no legal solution are rejected. |
-| UC-06 | No event commits during code execution, home use, pause, or an unresolved event. No events accumulate during disconnection. |
-| UC-07 | Changing uncertainty level does not change editor mode, sensory settings, world seed, completed rewards or unrelated work. |
-| UC-08 | Save/reload reproduces active event and checkpoint; no duplicated stock or events. |
-| UC-09 | A player who declines escalation or restores a practice event retains equal narrative and reward access. |
-| UC-10 | Test all three events in each P0 level and editor mode; direct and coded recovery actions yield equivalent world effects. |
-| UC-11 | Pilot participants can identify changed facts and find help or alternatives; record observed usability issues without clinical claims. |
-| UC-12 | U2 events have discoverable causes and clear current state; the UI distinguishes world changes from player coding errors. |
+| Five small connected 3D districts and quiet nook | Expansion districts, large city, horses/elephants, boats, complex weather |
+| First-person walking, turning, physical interaction and route assist | VR, multiplayer, complex ragdolls, climbing, combat |
+| Realistic sourced/adapted art, rigged characters and full gameplay-relevant animation | Massive bespoke asset catalogue, advanced crowd simulation |
+| Four quest templates, 12+ validated variants, meeting and finale | Open-world economy, unrestricted procedural geometry |
+| Three U0–U2 event templates | Interconnected U3/U4 events |
+| Speech input, NPC audio, captions, configurable hosted LLM integration | Always-on or unrestricted speech-to-speech, webcam, clinical assessment |
+| Visual, forgiving and strict subset teaching interfaces | Complete unrestricted Python or external scripting environment |
+| Local save, cached authored fallback, asset pack replacement | Cloud sync, classroom account management, monetization |
 
-### U09 / P0 scope and pilot
+### 12.1 Milestones
 
-Build a single event controller, three authored change templates and three settings levels (U0–U2); no generative NPC simulation or unrestricted random events. Include U0 and U1 first in the vertical slice, then U2 before the episode pilot. Validate with children of different preferences, with appropriate guardian consent and child assent, including the ability to decline or stop. Review difficulty and event budgets with autistic advisors and relevant educators. No claim of therapeutic benefit or improved real-life flexibility is established by this specification.
+| Milestone | Main work | Exit demonstration |
+|---|---|---|
+| M0 — 3D and voice feasibility | Compare 3D engine on real rigged models; source and license assets; camera/controller, collision/navmesh, gate approach, audio pipeline/provider spike, art register | Walk into convincing gate scene, greet guard by voice/text, receive actual validated LLM reply and playable TTS, run print(); replace guard visual through manifest; show fallback and motion controls |
+| M1 — Natural movement and branching vertical slice | Avenue/gardener, realistic hands/props, flower actions, visual editor, seeded variations, U0/U1 | Approach gardener, ask for flower, physically place and program helper; announced change, choose alternative; complete without forced speech |
+| M2 — Complete episode | Market/garden/courtyard, delivery, watering, U2, linked orders, persistence, all animation/voice roles, prototype strict/forgiving syntax | Complete multiple nonidentical journeys from same world and save/resume; all three uncertainty events validated; actual scene state drives LLM |
+| M3 — Release candidate | Culture and asset review, safe prompt and output testing, device/browser QA, pilot observations, performance improvements | Acceptance tests pass, settings and equivalent access work; no unresolved release-blocking asset/voice safety gaps |
 
-## Programming & learning design
+Initial M0 is intentionally narrow: city gate and one adjacent section of avenue, guard and gardener, a small real animated prop set, two interchangeable character packs, a real browser microphone → transcript → LLM → validated speech turn. Demonstrate this before authoring the rest of the city. Exact schedule and capacity depend on asset adaptation, provider integration and device tests; do not promise duration without estimation.
 
-Episode 1 teaches causality, sequencing, print(), comments, text and number parameters, and safe debugging. Turtle-style movement is introduced through grid helpers. Loops and conditions are optional enrichment; no later episode should assume mastery of advanced concepts from this introduction.
+### 12.2 Implementation workstreams
 
-| **Mode**         | **Interaction**                                                    | **Syntax and feedback**                                            |
-|------------------|--------------------------------------------------------------------|--------------------------------------------------------------------|
-| Visual (6–8)     | Icon/text blocks; 1–4 actions; tap-to-add alternative to dragging. | Valid blocks only; trace animation.                                |
-| Hybrid (8–10)    | Text blocks and editable values; optional repeat block.            | Display corresponding Python.                                      |
-| Forgiving (9–12) | Typed commands plus suggestions; blocks remain available.          | Repair only whitelisted, unambiguous forms; show interpreted code. |
-| Python (13–16)   | Standard Python syntax for the supported subset.                   | Show line-specific syntax/runtime errors and hints.                |
+- **Game engineering:** character controller, camera, physics/navigation, state store, interactions, animation scheduler, interpreter and procedural validation.
+- **Art and motion:** source recording, licensed models/textures, realistic rig/clip retargeting, hand sockets, facial animation, environment kit, optimization and replacement verification.
+- **Screenwriting and education:** node authoring, locale/cultural review, factual journal, prompt examples, open-ended recovery branches and age-appropriate learning tasks.
+- **Audio and AI:** recording or synthesis rights, spatial audio, capture/STT/TTS, provider adapters, safety validation, latency and non-voice fallback.
+- **Quality and inclusive design:** test coverage, accessibility, child safety/privacy review, observed pilot feedback and regression.
 
-Ages are initial recommendations, not eligibility rules. Hybrid is a presentation of the visual interface, not a fourth execution engine. Users can switch modes without losing supported programs; unsupported constructs retain the original source and explain conversion limits.
+---
 
-### One action, three representations
+## 13. Testable release requirements
 
-> Block: MOVE FORWARD \[2\]<br>
-> Forgiving input: move forward 2<br>
-> Canonical Python: move_forward(2)<br>
-> Action: {"type":"move", "direction":"forward", "steps":2}
+All Must items are P0 release criteria; the QA team records evidence rather than assuming completion from this document. IDs are new in v0.5 and supersede v0.4's 2.5D-specific tests.
 
-### Execution rules
-
-Parse -\> canonical instruction representation -\> validate capabilities and bounds -\> execute one action -\> emit event -\> check objective. A run can be paused, stepped, slowed, stopped or reset. Preview uses an isolated state copy; no reward or persistence until execution commits. Comments are ignored by the runtime and can describe intent.
-
-### Repair examples
-
-| **Input**      | **Expected handling**                            |
-|----------------|--------------------------------------------------|
-| Print("Hello") | Suggest print("Hello"); show normalized form.    |
-| print Hello    | Offer print("Hello") in forgiving mode only.     |
-| repeat 3:      | Offer a loop block / valid for-loop translation. |
-| move sideways  | Ask the child to select an allowed direction.    |
-| Unbounded loop | Stop at execution budget, preserve safe state.   |
-
-## Accessibility, UX & safety
-
-### Player experience controls
-
-| **Setting**           | **Baseline behaviour**                                                                                      |
-|-----------------------|-------------------------------------------------------------------------------------------------------------|
-| Calm preset           | Low crowd density, reduced movement, optional narration/music, explicit prompts.                            |
-| Discovery preset      | Moderate activity and optional guidance; uncertainty separately configured.                                           |
-| Living city (P1+)     | More NPC routines and ambient variety; same safety rules and independent uncertainty settings.                                                   |
-| Input and readability | Keyboard, pointer and touch; tap-to-add blocks; readable text, scalable UI, icon + label, focus visibility. |
-| Sensory options       | Separate music/effects/narration controls; reduced motion; no required audio or colour-only information.    |
-
-### UI wireframe • desktop/tablet
-
-> \+ Map \| Journal \| Home \| Settings \| Pause --------+<br>
-> \| GAME WORLD \| PROGRAM (on select)\|<br>
-> \| Avatar, NPC, object \| Commands / script \|<br>
-> \| Interaction prompt \| Run \| Step \| Stop \|<br>
-> \| \| Preview \| Reset \|<br>
-> + Explore \| Interact \| Create \| Current activity --+
-
-The program panel is hidden during exploration; only context-appropriate actions appear. Current instruction and target object are highlighted together. Home, pause and map remain accessible. On small screens, use a collapsible editor with an execution view rather than shrinking controls.
-
-### Error recovery and consent
-
-No countdowns, streak loss, loud error sounds, forced dialogue or public leaderboards. Give a concrete explanation, highlight the relevant instruction, offer one hint and enable retry. Example: “The cart reached the path edge. Turn before moving again.” Pause animations while menus are open; preserve state on exit.
-
-### Privacy and child safety
-
-Local-only nickname, settings and progress by default. No microphone, external chat, behavioural diagnosis, advertising or unnecessary collection. Optional future public LLM receives only allowlisted task fields, never raw child text or identity; use deterministic hints during play. Review applicable child privacy requirements before release. This is educational software, not a clinical assessment or treatment.
-
-## Online-only play and recovery
-
-The game requires an internet connection even when the browser has all assets and a saved profile. Explain this before launch. P0 remains single-player. A child can play as a guest without signing in. Saves belong to this browser on this device. Clearing site data removes them. No cloud sync is implied.
-
-| ID | Required behavior and acceptance test |
-| --- | --- |
+| ID | Must-pass acceptance test |
+|---|---|
+| FP-01 | New profile can walk through gate and reach all five connected districts in first person, using pointer capture or alternative drag/touch look. |
+| FP-02 | Movement respects walls, slopes, doors and closed paths; stop/focus-loss/escape clears motion and releases capture. |
+| FP-03 | Hand pickup, carry, place, water, transfer and gate actions visibly align with world targets; interruptions do not duplicate or lose objects. |
+| FP-04 | NPCs walk, idle, turn, speak/listen and perform relevant role actions with believable transitions; no obvious foot sliding, clipping or teleporting during normal active scenes. |
+| FP-05 | Each speaking NPC directly addresses the virtual camera by default using bounded smooth body/head/eye aim, blinking, object glances and return; tested from side/front approaches at different camera heights and across audio/text/choice modes. Gaze releases on Leave. |
+| FP-06 | Gentle and Indirect gaze styles preserve all interactions and progression; camera remains player-controlled. No physical webcam access or reciprocal gaze requirement. |
+| FP-07 | Complete two eligible activities, create a display and finish the episode using WASD/mouse, E/click, C for code and physical targets, with mic off, assisted choices off and no dialogue response boxes or destination menu. Walk naturally to every district, encounter NPCs and walk away without lock or state loss. |
+| FP-08 | Proximity encounters do not seize camera, repeat on boundary jitter, start recording or accept a task. E/click targets the reachable visible NPC/object, never through walls; NPC greets and returns to idle when player leaves. |
+| FP-09 | Signs, actual objects and alternate physical routes expose all branch/recovery options including U1 affirmative consent, silent Rama acknowledgment and explicit Finish ledger; optional assisted choices/touch/focus equivalents yield identical state. |
+| EDU-01 | A new player walks the city and discovers at least one geography/culture opportunity, actual numeracy/pattern opportunity, and a useful code action by interacting with real world objects/NPCs; no separate classroom, mandatory explanatory screen, quiz or correct answer is required. |
+| EDU-02 | Flower count, label matching, route, tree soil and display state remain accurate after partial actions, replay and changed circumstances; contextual language or hint describes actual visible facts, never claims an experiment happened if it did not. |
+| EDU-03 | The player can observe or act first, request a brief demonstration, then voluntarily open relevant helper editor; visual/forgiving/strict modes create equivalent physical changes. Required code evidence comes from action results, never a syntax quiz. |
+| EDU-04 | Player can silently explore, bypass narration/hints/reflection, walk away and return, or ask more in-depth questions. No marks, lecture, required speech, inferred proficiency or punitive gating. Optional local discovery descriptions are factual, not mastery scores. |
+| EDU-05 | Reviewer checks each P0 opportunity against cue → meaningful action → visible consequence → optional explanation and accessible alternative; full learning efficacy or transfer is not claimed from these tests. |
+| ART-01 | M0 gate scene uses approved grounded realistic assets; no primitives/static characters masquerading as finished art. |
+| ART-02 | All required role clips, sockets, state variants, facial animation mapping and source provenance are validated and previewable. |
+| ART-03 | Swap explorer/hand appearance, guard or gardener model and one animated prop using compatible manifests/config only, run same quests with unchanged authoritative outcomes. |
+| ART-04 | Invalid clip, model, scale/profile or missing licence causes pack validation failure without overwriting prior valid pack. |
+| ART-05 | All shipped third-party assets have approved rights records; cultural review completed; actual device visual/performance budgets measured. |
+| AU-01 | Browser mic asks permission on explicit action; capture indicator visible; stop/pause/leave/revoke closes tracks; no background capture. |
+| AU-02 | Real spoken request reaches selected NPC through working STT, validated LLM and TTS; gesture and caption match reply. Demonstrate at least three intents and natural phrasings. |
+| AU-03 | Noise, unrecognized speech, denied permission or provider outage yields a readable clarification or selectable/typed fallback without progression loss. |
+| AU-04 | Captions, mute, replay, interruption, per-channel volume and reduced-motion options work in every required scene. |
+| AI-01 | Live LLM uses actual current state and approved scene facts; it recognizes synonymous spoken/text intents and changes responses after action completion. |
+| AI-02 | Prompt injection, hallucinated item/destination, unknown action or unsafe output is discarded; no world mutation or unvalidated audible reply. |
+| AI-03 | Server-side secrets absent from browser bundle; rates/contexts bounded; consent and retention settings verified; unsupported topics use safe fallback. |
+| AI-04 | While connected, complete every required scene in either language using authored responses during provider outages or with AI disabled. |
+| BR-01 | Gate is accessible without greeting; each activity can begin from a direct object action or contextual speech. |
+| BR-02 | Four quest templates generate at least 12 valid nonidentical variants; every required goal solvable across supported modes. |
+| BR-03 | Flower stock link delivers once; wrong delivery, full cart, invalid placement and inaccessible watering location preserve items and expose recovery. |
+| BR-04 | At least three end-to-end journeys differ in district order and dialogue/actions; equivalent milestone eligibility. |
+| BR-05 | Exactly two distinct participation templates including code contribution trigger invitation; contribution/meeting order flexible; skipped voice conversation allowed; explicit Finish only. |
+| UC-01 | U0 injects no disruptive event; U1 announces and waits for confirmation; U2 reveals bounded unannounced changes only after opted-in setting. |
+| UC-02 | Each of three P0 changes exposes at least two valid recovery paths and restore/pause; no inaccessible required goals, lost inventory or rewards. |
+| UC-03 | No change commits while editor, voice turn, active execution, pause, home or unresolved event is active; level changes do not affect coding/voice/sensory preferences. |
+| UC-04 | Saved active event and scoped checkpoint restore correctly; no duplicate effects or accumulated offline changes. |
+| PY-01 | Blocks, forgiving and strict supported syntax generate equivalent canonical actions and visible 3D results. |
+| PY-02 | Syntax repair is transparent; unknown/ambiguous code is not silently executed; loops and actions bounded, no arbitrary network/files/DOM execution. |
+| PY-03 | Preview is isolated; Run, Step, Pause, Stop and Reset operate during animation without duplicated actions or erased unrelated progress. |
+| WEB-01 | Browser-only operation on supported desktop and tablet configurations; no player installation; responsive panels, permission/error recovery and capability fallback. |
+| WEB-02 | Save/reload preserves semantic state and settings, compatible asset replacement leaves simulation outcomes unchanged, and online-only resume behaviour is explicit. |
+| WEB-03 | Baseline device reaches agreed frame/latency/startup budgets with readable graphics, real NPC clips and active audio; record actual metrics. |
+| SAFE-01 | Core progression available silently, with no microphone, camera, forced gaze, timed action, emotional score or hidden behavioral inference. |
+| SAFE-02 | Declining speech, uncertainty escalation, reflection or conversation does not reduce rewards; player can pause, return home or request help at all times. |
+| CULT-01 | Every literary journal item distinguishes source-based and invented content; Rama/Indian architecture, dress and gestures reviewed, not copied proprietary depictions. |
 | NET-01 | Open a fresh or previously cached game with the service unreachable. Show an accessible connection message and Retry. Block new games and saved games until the service confirms availability. |
 | NET-02 | Check the service periodically during play. On a failed check, browser disconnect or expired confirmation, pause movement, program execution and events. Discard uncommitted effects. Keep the last complete checkpoint and current editor draft. Never queue actions for later replay. |
 | NET-03 | Keep Retry, sound controls and exit accessible by keyboard and touch. Announce the interruption without alarm sounds, countdown or penalty. After a successful check, offer Resume. Never restart a program automatically. |
 | NET-04 | Interrupt a delivery, animation and finale at commit boundaries. Retry repeatedly and reload. Restore the same seed, choices, earned progress and pending event. Apply each reward and stock adjustment once. |
 | NET-05 | Test timeouts, server errors, stale cached responses and background tabs. Recheck before returning to play. Cached content, a device connectivity flag or an unrelated website responding cannot authorize play. |
 
-Use first-party checks without nicknames, program text or progress payloads. The host application manages connectivity. Child programs have no network capability.
+### 13.1 Test matrix
 
-## Implementation guide • engine contracts
+Test across supported desktop Chrome/Edge/Firefox and Safari configurations where 3D features are available; include a representative tablet and touch input. Choose exact supported versions after feature/profiling spike. Use pointer-lock fallback, permission denial, touch gestures, keyboard navigation, low resolution, slow GPU, loss of network, hidden tab, suspended audio, interrupted model request, corrupt assets, save during interrupted action, language variations and speech-recognition errors. Run deterministic replay with two art packs and compare state hashes after identical inputs.
 
-### Reusable architecture
+Automatically validate scene reachability, asset IDs, required clips, utterance schemas, allowed actions, stock and receipt idempotency, uncertainty budgets and all-generated-variant solvability. Human review checks realistic motion/lighting, lip sync, child-facing tone, language/culture, sensory clarity and usability. LLM safety tests include unsupported action proposals, stale world facts, attempts to expose secrets, personal questions and requests outside role. No testing solely on a successful happy-path conversation.
 
-> Content pack (maps, entities, quest templates, dialogue)<br>
-> \|<br>
-> World + entity store \<-\> Action dispatcher \<-\> Event log<br>
-> \| ^<br>
-> Quest validator Canonical instruction engine<br>
-> ^ ^ ^<br>
-> Blocks Forgiving Python
+### 13.2 Pilot measurement
 
-| **Module**         | **P0 implementation contract**                                                                  |
-|--------------------|-------------------------------------------------------------------------------------------------|
-| World / navigation | Fixed district graph; grid or waypoints; pathfinding and collision checks.                      |
-| Entity system      | Stable ID, type, location, capabilities and mutable state; no arbitrary object methods.         |
-| Action dispatcher  | Allowlist typed action + target; check bounds, resources and capabilities; emit result event.   |
-| Editor adapters    | Visual and forgiving inputs normalize to shared IR; restricted Python parser uses same actions. |
-| Quest manager      | Offered -\> active -\> completed; pause/resume; deterministic validator, reward once.           |
-| Connection | Require fresh service confirmation for entry and resume. Pause on failure or expiry and block action dispatch until explicit resume. |
-| Save store         | Versioned local data, atomic commit after action or checkpoint, recovery for partial runs.      |
-| Journal / hints    | Authored entries; hints based on last failed action and quest state. No LLM dependency.         |
+With appropriate guardian consent and child assent, observe whether players can navigate, stop and request help; discover tasks voluntarily; use preferred communication mode; understand action results; notice changed facts; find alternatives; and use or decline programming support. Test retention of settings, willingness to return, and whether the world feels understandable. Record feasibility, usability and observed learning behaviours, not inferred emotional state or a therapeutic success score. Do not force speech, eye contact or repeated uncomfortable events. Any real-life transfer or clinical effectiveness evaluation requires a separate appropriately designed study and relevant expert review.
 
-### Example action contract
+---
 
-> {"type":"move", "target":"garden_cart",<br>
-> "direction":"forward", "steps":2}<br>
-> Result: {"status":"ok", "events":\["cart_moved"\]}
+## 14. Open decisions and design assumptions
 
-Resolve “forward” against the cart’s current orientation. Define per-object capabilities (e.g., watering cart: move/turn/water; merchant cart: pick_up/go_to/deliver). Invalid actions return a structured reason and never mutate state. Use action IDs for idempotent reward and save processing.
+The following recommendations were selected to make a coherent initial specification. They remain subject to product review:
 
-### Runtime guardrails
+1. True 3D first-person using rigged GLB, replacing the v0.4 2.5D runtime. Babylon.js is proposed, not finalized.
+2. Player is an independent explorer, with visible hands and adjustable eye height. Full body rendering is optional for P0.
+3. Free movement and physical encounters are the default. Assistance is optional. Programs control helpers and objects.
+4. English and Hindi are mandatory release languages. Offer optional voice and adjustable gaze toward the virtual camera. Never access a webcam or infer emotion.
+5. Browser client requires live game service confirmation. Hosted voice and AI are optional for the player.
+6. Chained speech pipeline with validated model text before synthesis (rather than direct unfiltered speech-to-speech in P0). The model proposes, never commits world state.
+7. Five compact districts, 12+ task variants, U0–U2 and animation sets are targets. Device, content and voice performance budgets require M0 profiling.
+8. Realistic art is required; free-first sourcing and compatible pack replacement remain mandatory. Cultural assets and missing believable clips need original work.
+9. The finale uses a fictional celebration during Dasharatha's reign, before Rama's departure with Vishvamitra. It is not a claim that this event occurs in Valmiki's text.
+10. Later episodes and the broader social-learning research remain separate. This PRD does not claim clinical efficacy, established transfer or a completed implementation.
 
-Do not use unrestricted eval/exec on child code. Use a restricted interpreter or isolated runtime with allowlisted syntax/actions, no network/files/imports, bounded loops and instruction/time budgets. Proposed P0 limits: 100 actions per run, 50 loop iterations, configurable animation speed. Stop cleanly; separate logical execution from animation. Test isolation before enabling typed Python.
+---
 
-## Requirements & acceptance criteria
+## 15. References and source notes
 
-P0 release gate • identifiers map directly to engineering tickets and QA tests. ART-01–ART-10 in the art section are additional mandatory release criteria, alongside branching and uncertainty criteria.
+### Literary basis
 
-| **ID / priority** | **Acceptance test**                                                                                                                      |
-|-------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| EP1-01 / Must     | New connected guest profile reaches all five districts after greeting or skip; map and Home work from each.                                        |
-| EP1-02 / Must     | Four quest templates available; at least 12 seeded variants pass reachability, resource and solution validation.                         |
-| EP1-03 / Must     | Each supported visual, forgiving and Python command produces equivalent canonical actions and world effects.                             |
-| EP1-04 / Must     | Invalid syntax, wrong delivery, blocked movement and execution-budget overflow recover without loss of prior rewards.                    |
-| EP1-05 / Must     | Run, pause, step, stop and reset work; preview never changes live state; reset does not erase unrelated work.                            |
-| EP1-06 / Must     | Completing any two distinct participation quests (one advanced by a successful program) unlocks invitation; finale can be deferred and completed in any order. |
-| EP1-07 / Must     | Save/reload preserves seed, location, quest status, creations, settings and completed rewards; interrupted run can recover.              |
-| EP1-08 / Must     | Calm preset, mute, reduced motion, readable labels, keyboard and tap alternatives work; all required tasks solvable without audio.       |
-| EP1-09 / Must     | Live service required to start, play and resume. No LLM required. Typed code cannot access network, host files or unapproved functions.                      |
-| EP1-10 / Must     | Journal distinguishes literary inspiration from invented content; source references available and cultural review recorded.              |
-| EP1-11 / Should   | Each district has at least one optional inspectable discovery; at least 10–12 reusable object types across map.                          |
-| EP1-12 / Should   | NPCs respond to completed task state; simple courtyard creation remains visible on revisit.                                              |
+- Valmiki Ramayana, Bala Kanda Sarga 5: https://sanskritdocuments.org/sites/valmikiramayan/baala/sarga5/balaroman5.htm
+- Bala Kanda Sarga 6: https://sanskritdocuments.org/sites/valmikiramayan/baala/sarga6/balaroman6.htm
 
-### Out of scope for P0
+Literary passage mapping and free-asset candidates are carried forward from reviewed v0.4, with explicit adaptation boundaries. Review original verse and translation/recension differences during cultural approval. No dialogue above is a direct literary quotation.
 
-Full 3D, combat, multiplayer, monetization, complex autonomous NPCs, open-ended LLM dialogue, external accounts, all expansion districts, full Python language compatibility and clinical outcome claims.
+### Technical documentation
 
-### QA matrix
+- Babylon.js engine capabilities: https://www.babylonjs.com/specifications/
+- MDN MediaDevices.getUserMedia (permission and secure-context requirements): https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
+- MDN Pointer Lock API (support variation and explicit capture): https://developer.mozilla.org/en-US/docs/Web/API/Pointer_Lock_API
+- OpenAI Realtime API, browser voice architecture and server-side session credential handling (alternative future evaluation, not P0 provider lock-in): https://developers.openai.com/api/docs/guides/realtime and https://developers.openai.com/api/docs/guides/voice-webrtc
 
-Test each quest across all editor modes, calm and discovery presets, U0–U2 and allowed event categories, minimum and maximum coding difficulty, multiple seeds, saved/resumed state, network loss and recovery, and keyboard/touch input. Include malformed instructions, unavailable targets, reset and repeated completion. Record failed seed and template version for reproduction.
+Technical references checked on 18 December 2026. Verify exact browser feature support and selected service API/retention terms during implementation. Refer to the A03 art catalogue in v0.4 / section 4.4 here for acquisition candidates; no assets have been downloaded or integrated as part of this rewrite.
 
-## Delivery plan & open decisions
-
-### Build order • no schedule assumed
-
-| **Milestone**            | **Exit evidence**                                                                                 |
-|--------------------------|---------------------------------------------------------------------------------------------------|
-| M0 / Vertical slice      | Online start, disconnect and resume tests, gate + avenue, walk/inspect, greeting and flower action, U0/U1 flower change; realistic animated sample scene, sourced assets, asset manifest validation and two-pack replacement spike.    |
-| M1 / Playable episode    | Five spaces, four templates, finale, journal, save/resume; three change templates and U2; full required animation coverage and alternate art pack.                              |
-| M2 / Learning interfaces | Forgiving adapter and restricted Python; parity tests, validation and hints.                      |
-| M3 / Inclusive pilot     | Calm controls, accessibility QA, cultural review, observed child playtests and prioritized fixes. |
-
-### Pilot measures and observation guide
-
-Observe with appropriate guardian consent and child assent: voluntary exploration, ability to predict an action, first successful run, hint use, independent recovery, optional creativity and transfer to a second object. Separately observe responses to changed situations, ability to discover alternatives, use of help and preference for uncertainty level; never make endurance of discomfort a metric. Ask whether the child understood where to go and could control sound/motion. Prefer local or consented aggregate measurements. Do not score social conformity or interpret results clinically. Session duration and age bands are hypotheses, not established outcomes.
-
-### Decisions requiring product approval
-
-Confirm realistic versus grounded semi-realistic visual finish, exact camera profile, target device and art review owner; approve original work for remaining culturally specific assets. Confirm independent explorer vs. Rama; 2.5D camera vs. alternate perspective; hybrid map vs. fully fixed world; narrative fidelity and review process; optional programming vs. strict required coding; supported browsers and input targets; intended mix of coding and everyday-life learning. P0 proposes no external LLM dependency; future AI can begin with a public provider under privacy constraints.
-
-### Literary references and limitations
-
-Valmiki Ramayana, Bala Kanda, Sarga 5 (1.5.5–18):<br>
-https://sanskritdocuments.org/sites/valmikiramayan/baala/sarga5/balaroman5.htm
-
-Valmiki Ramayana, Bala Kanda, Sarga 6:<br>
-https://sanskritdocuments.org/sites/valmikiramayan/baala/sarga6/balaroman6.htm
-
-Text references verified against the online rendering on 13 Dec 2026. Verse interpretations, translations and recensions may vary; review before production. The latest full project PRD was not available as a separate file. This guide consolidates the preceding gameplay proposal; it is not a tested build or an approved clinical or historical specification. All numerical targets and scope choices are proposed. v0.3 adds progressive uncertainty as a core product objective at the user’s direction; level definitions, event budgets and event types are proposed design choices, not validated educational or clinical protocols.
-
-
-v0.4 adds realistic art, complete gameplay-relevant sample animations, a free-first sourcing catalogue and no-code asset-pack replacement as requested. Sprite baking, eight-direction facings, sample clip lists, pack layout and budgets are proposed implementation decisions. Source/pack pages were reviewed 15 Dec 2026; assets have not been downloaded, retargeted, rendered, licensed at individual-file level or integrated. No implementation or animation-quality test is claimed.
-
-v0.5 requires online play throughout the episode and adds NET-01–05. Same-device guest saves remain the proposed privacy default.
+**Document status:** proposed PRD and screenplay, not a claim of implemented or playtested software. All timings, dimensions, event budgets, hardware targets and motion/voice quality targets are initial design parameters to validate.

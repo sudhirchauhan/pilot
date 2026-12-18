@@ -1,55 +1,23 @@
-# Explore Ayodhya · Project plan
+# Explore Ayodhya · Episode 01
 
-**Current state** — Repository initialized. Online-only play is required. Architecture and milestones below are proposals for [PRD v0.5](PRD.md). Implementation, licensing and playtests have yet to start.
+[PRD v0.6](PRD.md) governs requirements. [Screenplay](SCREENPLAY.md) defines scenes, line IDs and fixtures. The original Hindi samples need expansion and review before release. Work directly on master.
 
-## Product review
+## Architecture
 
-The first test of the idea is whether a child can predict what a flower instruction will do, see it happen and recover when a colour changes. Build that interaction before expanding the city. A network failure must never look like a learning challenge or consume a change allowance.
+Serve the public page with Django 5.2 on Render. Vite bundles TypeScript and Babylon.js. Profile a real rig before confirming engine choice. Export licensed Blender assets as GLB with role manifests, sockets, gaze limits and clip contracts. Require per-file evidence. Measure startup, memory and rendering on an integrated GPU and tablet.
 
-The draft names three editors and four learning bands. Treat Hybrid as a visual preset with editable values. Follow EP1-06 for now. Exploration stays open after greeting or skip, while the finale invitation requires two distinct participation quests and successful program evidence in at least one. Confirm that condition before M1 because the guide also discusses optional coding.
+Resolve physical input, assisted input and all editors through one deterministic simulation. Preview on copies. Validate actions against current facts, atomically persist local state and receipts in IndexedDB, then render events. Never execute arbitrary text. A live same-origin check every five seconds expires after fifteen. Pause immediately on loss, preserve drafts and require explicit resume. AI failures alone use authored lines. Keep credentials server-side and reject stale turns.
 
-## Proposed architecture
-
-| Part | Choice and rationale |
-| --- | --- |
-| Web | One Django 5.2 LTS service on Render. Server-render the public episode page with metadata and a launch route. Use Datastar for page fragments where needed. Keep game frames out of the server request cycle. |
-| Connection | Django issues a short-lived play confirmation through a same-origin, uncached request. Start with a 15-second validity window and check every 5 seconds during play. Pause immediately on detected loss or expiry. Validate the interval on slow connections. |
-| Game | Bundle scoped TypeScript with Vite. Use PixiJS for depth-sorted 2.5D sprites and semantic HTML for controls, status and editor access. Keep simulation independent of the renderer and clock. |
-| State | IndexedDB transactions store versioned checkpoints, action IDs and rewards together. Keep drafts separate. Guest saves avoid server collection of child content. Clearing browser data loses saves. No account database or cross-device sync in P0. |
-| Content | Validate authored JSON against schemas at build time. Fix district connections and vary only approved parameters. Record seed and template version for replay. Reject unreachable or unsolvable variants and fall back to a known valid one. |
-| Verification | Django tests for views and security, Vitest for deterministic state transitions and Playwright for public SEO, accessibility, guest journeys and service interruptions. |
-
-The connection check enforces the intended browser experience. It cannot prevent a modified client from bypassing it. Revisit server-authoritative simulation if competitive or shared state is introduced. Never treat a client reward as proof for an external system.
-
-### One action from input to save
-
-1. Normalize direct interaction, blocks or text to allowlisted actions. Parse the Python subset without eval, imports or host access. Start with 100 actions, 50 loop iterations and a time limit.
-2. Check connection freshness, target capabilities and resources. Preview on a copy. Validate again before committing a live action.
-3. Write the outcome and reward ledger atomically. If the write fails, pause and explain recovery. Animate committed events only. A skipped animation cannot grant a second reward.
-4. At eligible boundaries, apply at most one opted-in change per activity. U0 stays stable. U1 waits for confirmation. U2 permits a surprise within selected categories. Always offer an accessible alternative and restore.
-
-## Milestones and exit evidence
+## Delivery and exit evidence
 
 ### M0 · Gate and avenue
+M0.1–03 reconcile documents, initialize the stack and test public metadata and launch denial. M0.4–08 validate two interchangeable art packs, collision, walk and drag look, animated Jayanta and Malati, optional gaze and silent walk-away. M0.9–12 demonstrate consented English and Hindi speech recognition, validated model dialogue, synthesis, print(), disconnect and resume. Measure median transcription ≤2 s and first safe audio median ≤3 s, p95 ≤7 s. Record asset budgets before expanding.
 
-**Next task** — Build the Django episode page and guest launch check. Document pinned setup and test commands. Verify public metadata, keyboard launch, cached-page denial, service failure and explicit resume with browser tests.
+### M1 · Flowers
+Scenes 00–03. Pick up, carry and place flowers directly or through visual instructions. Preview, run, step, pause, stop and reset. Exercise three variants, stable U0 and announced U1 with decline, alternative and restore. Save a design and verify code evidence from committed placement.
 
-Then implement walk, inspect, greeting or skip, and a visual flower program with step and preview. Exercise U0 and U1 stock changes, decline and restore. Disconnect mid-run and verify NET-01–05. In parallel with design work, establish the camera profile and per-file rights records. Demonstrate an animated sample and swap explorer, NPC and prop by manifest while preserving results (ART-01, 03, 10). Do this before expanding the map.
+### M2 · Complete city
+Scenes 04–12. Add market delivery, linked stock, grove watering, quiet nook, courtyard, journal and replay. Validate twelve fixtures and opted-in U2 with two recoveries per change. Compare traces across blocks, forgiving and strict editors. Require two distinct completed activities among Q02–04 with meaningful code in one, a saved lit lamp or flower, a meeting or silent acknowledgment and explicit ledger confirmation. Allow early creation and continued exploration.
 
-### M1 · Complete the episode
-
-Add market delivery, garden watering and courtyard creation. Validate three variants per quest across four templates. Verify linked flower delivery credits stock once, saved patterns reach the courtyard and the player triggers the finale. Add journal, Home, map, U2 and the three required changes to flowers, delivery and garden routes. Exercise B08 paths, B09 branches, interrupted saves and full alternate-pack coverage.
-
-### M2 · Equivalent programming modes
-
-Add forgiving input with visible repairs and restricted Python with line hints. Compare canonical traces and final state across all editors. Test malformed input, blocked paths, budget exhaustion, isolation and reset. Run the event matrix across all levels and editors (UC-01–10).
-
-### M3 · Inclusive pilot
-
-Verify EP1-01–10 and ART-01–10 on agreed devices. Track EP1-11–12 separately as desirable. Test silent play, reduced motion, calm controls, touch and keyboard from M0 onward. Record cultural and accessibility review before supervised sessions. Obtain guardian consent and child assent. Observe comprehension, help use and recovery, including UC-11, without clinical scoring.
-
-## Decisions before production
-
-- Choose the lowest supported tablet and browser, camera angle, art finish and named art and cultural reviewers. The source catalogue does not establish redistribution rights. Budget original work for missing clothing and architecture.
-- Confirm the independent explorer and literary boundaries. Mark invented activities in the journal. Confirm the learning balance and invitation rule before finalizing progression.
-- Confirm same-browser saves and shared-device privacy messaging. Monitor service availability, p95 latency and failures with request IDs. Exclude editor text, aliases and child behavior from service logs.
+### M3 · Release
+Rehearse three routes including silent unassisted completion. Verify all 45 original PRD checks, NET-01–05 and S-01–32 across desktop and tablet. Require sustained 30 FPS, English and Hindi parity throughout, safe provider failure, verified rights and cultural and accessibility review. Obtain guardian consent and child assent for supervised pilots. Record usability without clinical claims.
