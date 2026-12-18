@@ -101,7 +101,11 @@ async function check() {
       pause();
       return;
     }
-    live = true;
+    if (!live) {
+      live = true;
+      // Resolve the saved location before input can open a draft on a slow first frame.
+      frame(0);
+    }
     el("intro").hidden = true;
     el("hud").hidden = el("journal").hidden = el("pause").hidden = false;
   } catch {
