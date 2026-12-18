@@ -43,3 +43,9 @@ The browser test switches appearances at Jayanta and checks the saved draft. An 
 - The controller slides against scenery and residents. Mouse capture is optional. Direct taps test a scene ray. Keyboard and assisted interaction still use proximity. A committed action drives the hand, flower travel, basket carry and delivery, lamp reach and water stream. The arm has a maximum extension. Objects beyond arm length move with helper animation. This is not full-body inverse kinematics or continuous grasp simulation.
 - The player can hear 16 authored lines in both languages using bundled synthetic speech. Microphone capture and hosted intent classification remain disabled by default. The adapter uses restricted context labels and local replies. Live provider credentials, child privacy review and supervised speech testing are outstanding.
 - Performance work is deferred by product direction. Remaining M0 evidence includes independent visual and cultural review, natural speech and facial timing, walk cycles, physical contact and accessibility review on devices. No release or clinical assessment is implied.
+
+### M0 arrival graphics
+
+The launch screen uses a still illustration of Jayanta at the gate. The playable avenue uses carved solar and lotus door panels, layered mango foliage and warm directional light. Chromium screenshots at 840 × 560 confirmed legible launch text and transparent leaf edges. See the [artwork record](art/licenses/arrival.md).
+
+Next, compare Jayanta and Malati with the illustration at conversation distance and refine the character models, fabrics and facial detail. Cultural review is pending.

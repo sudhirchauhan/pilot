@@ -1,4 +1,8 @@
 {
+  "avenue/arrival.png": {
+    "sha256": "ffee1b60fe3daa3f9cd595991774709cb18482191d0d4a9b210234a9b72e9164",
+    "register": "arrival.md"
+  },
   "avenue/bark_brown_01.jpg": {
     "sha256": "4213441aebcb72b9911f5a860e9ce74a61a8f6ce3b9c23d1f204173e7e7f6066",
     "register": "surfaces.md"
@@ -15,6 +19,10 @@
     "sha256": "76a44c0d6840746779e521d47628a539ba96578dca3fc17fc21a9f27eb2487c7",
     "register": "avenue-original.md"
   },
+  "avenue/lotus-door.png": {
+    "sha256": "89acd990d4aaf1e3643f8b5b8747b52d7ea67b45fa43daea540751d9fc99e567",
+    "register": "arrival.md"
+  },
   "avenue/lotus-jayanta.glb": {
     "sha256": "ed8b83dde4c808d062e5daf1a4499753dcc2cbee847fc36e849299c01f2fb418",
     "register": "avenue-original.md"
@@ -22,6 +30,10 @@
   "avenue/lotus-malati.glb": {
     "sha256": "e6b37076bc752355bf0b26ef50efdc8571584a369abe132bc9c85ec0e721b460",
     "register": "avenue-original.md"
+  },
+  "avenue/mango.png": {
+    "sha256": "13949a45f3208fee4f0a4cf111e00b23daf4de99615600ed0010dd04bd8003bc",
+    "register": "arrival.md"
   },
   "avenue/patterned_paving.jpg": {
     "sha256": "c0c72a8b6223356fb9988ae0dcf35caeefa618b76abc792e647a37312faa3498",

@@ -76,7 +76,7 @@ The [art register](art/licenses/avenue-original.md) lists original geometry and 
 
 ### Rebuilding artwork and dialogue
 
-The release contains four GLBs, four CC0 surface textures and 32 synthetic clips under backend/static. The prebuild check rejects missing or changed registered files and incomplete character rigs. No Blender, voice keys or synthesis software are needed to launch the game.
+The release contains four GLBs, four CC0 surface textures, three [original arrival images](art/licenses/arrival.md) and 32 synthetic clips under backend/static. The prebuild check rejects missing or changed registered files and incomplete character rigs. No Blender, voice keys or synthesis software are needed to launch the game.
 
 - Use `npm run art` to regenerate the two guard and two gardener rigs. The GLB nodes use metres. Moving parts rotate around rigid joints. Greet, offer and idle animate both shoulders and elbows. Head, eye and mouth nodes remain available to the runtime.
 - To regenerate the dialogue on Linux, install FFmpeg and `espeakng-loader==0.2.4` in a development environment and run `python art/tools/speech.py` with that environment active.

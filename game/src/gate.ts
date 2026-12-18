@@ -40,24 +40,6 @@ export function gate(parent: TransformNode, mat: StandardMaterial, p: Palette) {
           [0.1, 0.22],
         ]);
     }
-    for (let i = -2; i <= 2; i++) {
-      const x = side * (4 + i * 0.43);
-      m.profile(
-        x,
-        0,
-        -1.515,
-        i % 2 ? shadow : p.guard,
-        [
-          [0.61, 0.001],
-          [0.8, 0.299],
-          [3.45, 0.299],
-          [3.46, 0],
-        ],
-        4,
-      );
-      for (let j = 0; j < 7; j++)
-        m.oval(x, 1 + j * 0.34, -1.735, 0.044, 0.08, 0.026, gold, 0, 8);
-    }
     for (let j = 0; j < 3; j++) {
       const x = side * (3 + j);
       for (let k = -2; k <= 2; k++)
@@ -135,30 +117,14 @@ export function gate(parent: TransformNode, mat: StandardMaterial, p: Palette) {
           8,
         );
     }
-    for (const z of [6, 12, 18, 25, 31, 37]) {
-      for (let j = 0; j < 21; j++) {
-        const a = j * 2.4;
-        m.oval(
-          side * 3 + Math.sin(a) * 1.23,
-          3 + rand() * 1.7,
-          z + Math.cos(a) * 1.15,
-          0.65,
-          0.68,
-          0.72,
-          ["#427444", "#285d39", "#77923c"][j % 3],
-          0,
-          8,
-        );
-      }
-    }
   }
   for (let i = -40; i <= 40; i++) {
     const x = i * 0.055,
-      y = 3.92 + 0.38 * Math.pow(x / 2.2, 2);
+      y = 3.94 + 0.28 * Math.cos(x * 4.25 + Math.PI);
     m.oval(
       x,
       y,
-      -1.72,
+      -1.81,
       0.052,
       0.061,
       0.05,
@@ -167,7 +133,7 @@ export function gate(parent: TransformNode, mat: StandardMaterial, p: Palette) {
       8,
     );
     if (i % 4 === 0)
-      m.oval(x, y - 0.137, -1.71, 0.049, 0.123, 0.023, "#326238", 0.18, 8);
+      m.oval(x, y - 0.137, -1.81, 0.049, 0.123, 0.023, "#326238", 0.18, 8);
   }
   for (let i = 0; i < 24; i++) {
     const a = (i * Math.PI) / 12;

@@ -6,6 +6,11 @@ test("switch appearance without resetting the visit", async ({
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/?profile");
+  await expect(page.locator("#intro")).toHaveCSS(
+    "background-image",
+    /arrival.png/,
+  );
+  await page.screenshot({ path: info.outputPath("arrival.png") });
   await page.locator("#start").click();
   await expect(page.locator("#guide")).toBeVisible();
   await expect(page.locator("#world")).toHaveAttribute(

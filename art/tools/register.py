@@ -9,6 +9,8 @@ for folder in ("avenue", "speech"):
     for file in sorted(Path("backend/static", folder).iterdir()):
         digest = hashlib.sha256(file.read_bytes()).hexdigest()
         entry = {"sha256": digest, "register": "avenue-original.md"}
+        if file.suffix == ".png":
+            entry["register"] = "arrival.md"
         if file.suffix == ".jpg":
             entry["register"] = "surfaces.md"
             assert digest in Path("art/licenses/surfaces.md").read_text()

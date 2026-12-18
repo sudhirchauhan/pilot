@@ -1,3 +1,6 @@
+import { avenueArt } from "./arrival";
+import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent";
+import { ShadowGenerator } from "@babylonjs/core/Lights/Shadows/shadowGenerator";
 import { speaking } from "./voice";
 import "@babylonjs/core/Culling/ray";
 import { equipment } from "./interaction";
@@ -40,8 +43,11 @@ export function world(
   const sky = new HemisphericLight("sky", new Vector3(0, 1, 0), scene);
   sky.intensity = 0.77;
   sky.groundColor = new Color3(0.39, 0.32, 0.31);
-  new DirectionalLight("sun", new Vector3(-0.8, -1, 0.5), scene).intensity =
-    0.77;
+  const sun = new DirectionalLight("sun", new Vector3(-0.6, -1, 0.48), scene);
+  sun.position.set(12, 20, -7);
+  sun.diffuse = new Color3(1, 0.89, 0.73);
+  sun.intensity = 1.03;
+  const tree = avenueArt(scene);
   const sandstone = "#cc7149",
     cream = "#ffcc85",
     gold = "#f9ab2d",
@@ -110,12 +116,9 @@ export function world(
     return m;
   }
   shape(0, -0.12, 16, 40, 0.22, 62, "#adad66");
-  shape(0, -0.05, 16, 7, 0.1, 60, "#e4b77d").material = finish(
-    "patterned_paving",
-    17,
-    2,
-    "#ffedcf",
-  );
+  const road = shape(0, -0.05, 16, 7, 0.1, 60, "#e4b77d");
+  road.receiveShadows = true;
+  road.material = finish("patterned_paving", 17, 2, "#ffdaae");
 
   function tower(x: number, z: number, h: number) {
     shape(x, h / 2, z, 3, h, 3, sandstone);
@@ -130,6 +133,8 @@ export function world(
   }
   for (const a of [-1, 1]) {
     tower(a * 4, 0, 6);
+    shape(a * 3.75, 1.55, -5, 0.43, 3.1, 0.43, dark, 2);
+    tree(a * 3.75, -5);
     shape(a * 9, 2, 0, 7, 4, 1, sandstone);
     for (const z of [5, 11, 17, 24, 30, 36, 42]) {
       let x = a * 6;
@@ -140,7 +145,7 @@ export function world(
         shape(a * 3.65, 1.65, z + dz, 0.27, 3.3, 0.27, cream, 2);
       if (z % 2) {
         shape(a * 3, 1.6, z + 1, 0.34, 3.2, 0.34, dark, 2);
-        shape(a * 3, 3.5, z + 1, 3, 3, 3, green, 1);
+        tree(a * 3, z + 1);
       }
     }
   }
@@ -171,6 +176,19 @@ export function world(
   surface.specularColor = Color3.Black();
   const swing = gate(new TransformNode("avenue", scene), surface, pack);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // Only fixed scenery casts into this map. Rebuild after alpha textures load.
+  const shade = new ShadowGenerator(2048, sun);
+  shade.setDarkness(0.18);
+  shade.bias = 0.0004;
+  shade.usePercentageCloserFiltering = engine.webGLVersion > 1;
+  shade.transparencyShadow = true;
+  for (const mesh of scene.meshes)
+    if (mesh !== road && mesh.position.y > 1 && mesh.position.z < 25)
+      shade.addShadowCaster(mesh);
+  scene.executeWhenReady(() => {
+    const map = shade.getShadowMap();
+    if (map) map.refreshRate = 0;
+  });
   const actorsUpdate: ReturnType<typeof resident>[] = [];
   const shadows: ReturnType<typeof shape>[] = [];
   const actors: TransformNode[] = [];

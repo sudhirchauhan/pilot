@@ -71,16 +71,18 @@ main {
   justify-content: center;
   align-items: flex-start;
   padding: 5vw;
-  background: linear-gradient(90deg, #092c2eee, #102c28aa 32%, transparent 78%);
+  background:
+    linear-gradient(90deg, #06201fe6, #0b2422bd 31%, transparent 62%),
+    url("/static/avenue/arrival.png") center center / cover no-repeat #102c28;
 }
 small {
   color: #ffd891;
 }
 h1 {
   font: normal clamp(3.5rem, 8vw, 8rem)/0.99 Georgia;
-  max-width: 7em;
+  max-width: 5em;
   letter-spacing: -0.045em;
-  margin: 0.3em 0 0.1em;
+  margin: 0.22em 0 0.1em;
 }
 p {
   max-width: 24rem;
@@ -154,7 +156,9 @@ output {
     bottom: 10rem;
   }
   main {
-    background: #122f328a;
+    background:
+      linear-gradient(0deg, #061c1cef, #132d2c86 75%, #132d2c22),
+      url("/static/avenue/arrival.png") 78% center / cover;
   }
   button {
     padding: 0.55rem 0.85rem;
@@ -298,4 +302,23 @@ output {
   width: 6px;
   height: 6px;
   pointer-events: none;
+}
+main {
+  overflow-y:auto;
+  padding-block:5.2rem 2rem;
+  justify-content:safe center;
+}
+#summary{max-width:min(22rem,90vw);text-shadow:0 1px 6px #0d211e}
+#status:empty{display:none}
+main small {text-shadow:0 1px 5px #0d211e}
+@media(max-height:660px){
+  main{display:block;padding-top:4.8rem}
+  main h1{font-size:clamp(2.6rem,6vw,4rem)}
+  #summary{margin:.75rem 0 1.15rem;font-size:1rem}
+  main select{display:block;font-size:.92rem;padding:.55rem 1rem}
+}
+@media(max-height:490px) and (min-width:640px){
+  main h1{max-width:none;font-size:2.5rem}
+  main select{display:inline-block}
+  #start{display:block}
 }
