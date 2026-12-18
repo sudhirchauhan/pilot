@@ -137,8 +137,9 @@ export function world(
     }
     part(0, 1.43, -0.21, 0.1, 0.025, 0.02, dark);
   }
-  shape(-2.7, 0.3, 16, 2, 0.6, 2, dark);
-  shape(-2.7, 2.5, 16, 2, 0.18, 2, blue);
+  const barrier = shape(0.88, 0.6, 20.4, 1.1, 1.2, 0.25, dark);
+  const counter = shape(-2.7, 0.3, 16, 2, 0.6, 2, dark);
+  const canopy = shape(-2.7, 2.5, 16, 2, 0.18, 2, blue);
   shape(-1.7, 0.25, 5.9, 2, 0.5, 0.8, dark);
   const blooms = Array.from({ length: 4 }, (_, i) =>
     ["#ffcc10", "#da3031", "#ffffff"].map((c) =>
@@ -157,6 +158,10 @@ export function world(
     update(Math.min(engine.getDeltaTime() / 1000, 0.08));
     camera.position.set(s.x, 1.62, s.z);
     camera.rotation.y = s.yaw;
+    const direction = s.changed.includes(3) ? 1 : -1;
+    actors[2].position.x = direction * 1.7;
+    canopy.position.x = counter.position.x = direction * 2.7;
+    barrier.setEnabled(s.changed.includes(4));
     for (const a of actors) {
       const angle = Math.atan2(a.position.x - s.x, a.position.z - s.z);
       a.rotation.y += Math.max(
@@ -171,7 +176,7 @@ export function world(
     );
     rice.setEnabled(s.rice !== 1);
     rice.position.z = s.rice === 2 ? 16 : 12;
-    rice.position.x = s.rice === 2 ? -2.65 : 1.7;
+    rice.position.x = s.rice === 2 ? direction * 2.65 : 1.7;
     trees.forEach((m, i) => (m.scaling.y = i < s.water ? 1.8 : 1));
     lamp.setEnabled(s.lamp);
     scene.render();

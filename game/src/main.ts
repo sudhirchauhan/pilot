@@ -1,5 +1,14 @@
 import "./style.css";
-import { fresh, act, commands, parse, invited, State } from "./game";
+import {
+  fresh,
+  act,
+  commands,
+  parse,
+  encounter,
+  resolve,
+  invited,
+  State,
+} from "./game";
 import { world } from "./world";
 import places from "../content/places.json";
 const el = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -22,6 +31,7 @@ let db: IDBDatabase,
   confirmEnd = false;
 const keys = new Set<string>();
 function save() {
+  if (editor.open) s.drafts[at] = s.draft;
   const tx = db.transaction("guest", "readwrite");
   tx.onabort = () => pause(t("Save failed. Reload.", "सेव विफल। फिर लोड करें।"));
   tx.objectStore("guest").put(s, "v1");
@@ -79,17 +89,54 @@ async function check() {
     if (id === generation) offline();
   }
 }
+const level = el<HTMLSelectElement>("level");
+function changePanel() {
+  const box = el("change");
+  const n = s.pending;
+  box.hidden = !n;
+  if (!n) return;
+  const active = s.changed.includes(n);
+  const label =
+    n === 1
+      ? t(
+          "Yellow unavailable. Try red or white.",
+          "पीले फूल नहीं हैं। लाल या सफ़ेद चुनें।",
+        )
+      : n === 3
+        ? t(
+            "Blue stall moves east. Walk right.",
+            "नीली दुकान पूर्व में। दाईं ओर जाएँ।",
+          )
+        : t(
+            "East path closed. Approach from the left.",
+            "पूर्व रास्ता बंद। बाईं ओर से जाएँ।",
+          );
+  box.querySelector("span")!.textContent =
+    (active ? "" : t("Try a change? ", "बदलाव आज़माएँ? ")) + label;
+  el("accept").textContent = active
+    ? t("Adapt", "अपनाएँ")
+    : t("Accept", "स्वीकारें");
+  el("restore").textContent = active
+    ? t("Restore", "बहाल करें")
+    : t("Decline", "अस्वीकारें");
+}
 function command() {
   return commands[
     (
-      { 1: 1 + (s.bed.length % 3), 2: 4, 3: 5, 4: 6, 6: 7 } as Record<
-        number,
-        number
-      >
+      {
+        1: s.changed.includes(1)
+          ? 2 + (s.bed.length % 2)
+          : 1 + (s.bed.length % 3),
+        2: 4,
+        3: 5,
+        4: 6,
+        6: 7,
+      } as Record<number, number>
     )[at] ?? 0
   ];
 }
 function show() {
+  changePanel();
   const site = places[at],
     hi = Number(s.hi);
   el("guide").textContent =
@@ -111,6 +158,24 @@ function show() {
     return;
   }
   el("caption").textContent = site[hi] + " · " + site[4 + hi];
+  if (at === 1 && s.changed.includes(1))
+    el("caption").textContent = t(
+      "Use red or white flowers.",
+      "लाल या सफ़ेद फूल लगाएँ।",
+    );
+  if (at === 3 && s.changed.includes(3))
+    el("caption").textContent = t(
+      "Face the avenue and move east →",
+      "पूर्व में जाएँ →",
+    );
+  if (at === 4 && s.changed.includes(4))
+    el("caption").textContent = t("Water from the west ←", "पश्चिम से पानी दें ←");
+  if (at === 1 && s.bed.length === 4 && !s.program.includes(0))
+    el("caption").textContent =
+      t("Replay with code to plant a new design", "नई क्यारी के लिए कोड चलाएँ") +
+      " · " +
+      s.replay.length +
+      "/4";
   el("use").textContent =
     "E · " +
     (s.hi
@@ -138,7 +203,7 @@ function show() {
         ])[at];
 }
 function use() {
-  if (!ready() || at < 0) return;
+  if (!ready() || s.pending || at < 0) return;
   if (at === 5) {
     pause();
     return;
@@ -156,21 +221,23 @@ function use() {
     act(s, at, at === 7 || at === 8 ? "" : command(), false);
     save();
     show();
-    el("caption").textContent = s.finished
-      ? t("Visit complete. Keep exploring!", "यात्रा पूरी हुई। घूमते रहें!")
-      : at === 7
-        ? t("Rama returns your greeting.", "राम ने अभिवादन स्वीकार किया।")
-        : "✓ " + places[at][Number(s.hi)];
+    el("caption").textContent =
+      s.finished && at === 8
+        ? t("Visit complete. Keep exploring!", "यात्रा पूरी हुई। घूमते रहें!")
+        : at === 7
+          ? t("Rama returns your greeting.", "राम ने अभिवादन स्वीकार किया।")
+          : "✓ " + places[at][Number(s.hi)];
   } catch {
     show();
   }
 }
 function openCode() {
+  if (s.pending) return;
   if (!ready()) return;
   keys.clear();
   index = 0;
   block.value = command();
-  if (!s.draft) s.draft = command();
+  s.draft = s.drafts[at] ?? command();
   draft.value = s.draft;
   el("result").textContent = "";
   editor.showModal();
@@ -218,6 +285,13 @@ function execute(preview = false) {
   }
 }
 function labels() {
+  level.replaceChildren(
+    ...(s.hi
+      ? ["U0 · स्थिर", "U1 · पहले पूछें", "U2 · अचानक बदलाव"]
+      : ["U0 · Stable", "U1 · Ask before changes", "U2 · Surprise changes"]
+    ).map((l) => new Option(l)),
+  );
+  level.selectedIndex = s.level;
   document.documentElement.lang = s.hi ? "hi" : "en";
   el("language").textContent = t("हिन्दी", "English");
   document.querySelector("h1")!.textContent = t(
@@ -292,11 +366,19 @@ function frame(dt: number) {
       s.x + speed * (forward * Math.sin(s.yaw) + side * Math.cos(s.yaw)),
     ),
   );
-  const next = places.findIndex(
-    (p) => Math.hypot(+p[2] - s.x, +p[3] - s.z) < 2.54,
+  if (s.changed.includes(4) && s.z > 19.9 && s.z < 20.9 && s.x > 0.15)
+    s.x = 0.15;
+  const next = places.findIndex((p, i) =>
+    i === 4 && s.changed.includes(4)
+      ? Math.abs(s.z - 21) < 1.6
+      : Math.hypot(
+          (i === 3 && s.changed.includes(3) ? 1.7 : +p[2]) - s.x,
+          +p[3] - s.z,
+        ) < 2.54,
   );
   if (next !== at) {
     at = next;
+    if (encounter(s, at)) save();
     confirmEnd = false;
     show();
   }
@@ -317,6 +399,26 @@ async function boot() {
   world(canvas, s, frame);
   labels();
   start.disabled = false;
+  level.onchange = () => {
+    s.level = level.selectedIndex;
+    if (s.pending) resolve(s, false);
+    save();
+    show();
+  };
+  el("accept").onclick = () => {
+    if (ready()) {
+      resolve(s, true);
+      save();
+      show();
+    }
+  };
+  el("restore").onclick = () => {
+    if (ready()) {
+      resolve(s, false);
+      save();
+      show();
+    }
+  };
   start.onclick = check;
   el("language").onclick = () => {
     s.hi = !s.hi;

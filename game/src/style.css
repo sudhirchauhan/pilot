@@ -178,3 +178,36 @@ output {
     margin: 0.5rem 0;
   }
 }
+#level {
+  margin-bottom: 1rem;
+  max-width: 95%;
+}
+#change {
+  position: fixed;
+  top: 10rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1rem;
+  background: #173736;
+  border-radius: 1rem;
+  width: min(94vw, 32rem);
+  z-index: 1;
+}
+#change span {
+  display: block;
+  margin-bottom: 0.7rem;
+}
+@media (max-height: 540px) {
+  #change {
+    top: 4rem;
+  }
+  #level {
+    margin-bottom: 0.25rem;
+  }
+  main {
+    padding-top: 4rem;
+  }
+  main small {
+    display: none;
+  }
+}

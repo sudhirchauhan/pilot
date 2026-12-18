@@ -10,9 +10,14 @@ export const commands = [
 export function fresh() {
   return {
     v: 1,
+    level: 0,
+    offered: [] as number[],
+    pending: 0,
+    changed: [] as number[],
     x: 0,
     z: -7,
     yaw: 0,
+    replay: [] as string[],
     bed: [] as string[],
     rice: 0,
     water: 0,
@@ -20,6 +25,7 @@ export function fresh() {
     lamp: false,
     met: false,
     finished: false,
+    drafts: {} as Record<string, string>,
     draft: "",
     hi: false,
   };
@@ -63,16 +69,37 @@ export function act(s: State, at: number, cmd: string, code: boolean) {
   if (/^print\("[^"\\]{0,100}"\)$/.test(cmd)) return cmd.slice(7, -2);
   const i = commands.indexOf(cmd);
   let task = -1;
+  // A replay starts a separate design. Keep completed work until the new bed is full.
+  if (
+    at === 1 &&
+    i >= 1 &&
+    i <= 3 &&
+    code &&
+    s.bed.length === 4 &&
+    !s.program.includes(0)
+  ) {
+    if (i === 1 && s.changed.includes(1)) throw Error("red / white");
+    s.replay.push(flowers[i - 1]);
+    if (s.replay.length === 4) {
+      s.bed = s.replay;
+      s.replay = [];
+      s.program.push(0);
+    }
+    return "✓";
+  }
   if (at === 1 && i >= 1 && i <= 3 && s.bed.length < 4) {
+    if (i === 1 && s.changed.includes(1)) throw Error("red / white");
     s.bed.push(flowers[i - 1]);
     task = 0;
   } else if (at === 2 && i === 4 && !s.rice) {
     s.rice = 1;
     task = 1;
   } else if (at === 3 && i === 5 && s.rice === 1) {
+    if (s.changed.includes(3) && s.x < 0.35) throw Error("→");
     s.rice = 2;
     task = 1;
   } else if (at === 4 && i === 6 && s.water < 3) {
+    if (s.changed.includes(4) && s.x > -0.35) throw Error("←");
     s.water++;
     task = 2;
   } else if (at === 6 && i === 7 && !s.lamp) s.lamp = true;
@@ -82,4 +109,29 @@ export function act(s: State, at: number, cmd: string, code: boolean) {
   else throw Error("×");
   if (code && task >= 0 && !s.program.includes(task)) s.program.push(task);
   return "✓";
+}
+
+// A single decision at an activity boundary. No timers or offline catch-up.
+export function encounter(s: State, n: number) {
+  if (!s.level || s.pending || s.offered.includes(n)) return false;
+  if (!(
+    (n === 1 && s.bed.length < 4) ||
+    (n === 3 && s.rice === 1) ||
+    (n === 4 && s.water < 3)
+  ))
+    return false;
+  s.offered.push(n);
+  s.pending = n;
+  if (s.level === 2) s.changed.push(n);
+  return true;
+}
+export function resolve(s: State, accept: boolean) {
+  const n = s.pending;
+  if (!n) return;
+  if (accept && !s.changed.includes(n)) {
+    s.changed.push(n);
+    return;
+  }
+  if (!accept) s.changed = s.changed.filter((id) => id !== n);
+  s.pending = 0;
 }

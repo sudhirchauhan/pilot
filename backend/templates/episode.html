@@ -24,11 +24,15 @@
         Through the city gates, a garden awaits. Help its keeper plant a
         pattern, one instruction at a time.
       </p>
+      <select id="level" aria-label="Changes / बदलाव"></select>
       <button id="start" class="gold" disabled>Loading…</button>
       <p id="status" role="status"></p>
     </main>
     <section id="hud" hidden>
       <div id="guide"></div>
+      <aside id="change" hidden>
+        <span></span><button id="accept"></button><button id="restore"></button>
+      </aside>
       <div id="caption" role="status"></div>
       <div id="pad">
         <button data-key="a">←</button><button data-key="w">↑</button
