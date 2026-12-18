@@ -1447,7 +1447,7 @@ Captions always available for required information. Use timeline utterance/actio
 
 - Added fictional names for the six main supporting roles and optional characters, separate avenue/grove gardeners and a market guide, plus a small fictional courtyard gathering. They are content proposals and subject to cultural approval.
 - Expanded the existing 13-scene PRD rather than splitting it into separate loading levels. Proposed reference fixture uses four flower spaces, one required rice delivery and three target trees, with all three task threads fully scripted.
-- Selected a minimal saved contribution of at least one visibly lit lamp or placed flower; optional multi-lamp/design creativity remains available. Confirm this goal criterion with the product owner.
+- Selected a minimal saved contribution of at least one visibly lit lamp or placed flower; optional multi-lamp/design creativity remains available.
 - Proposed `east_stall` as a constrained destination alias, plus route-picker-driven helper rerouting without adding unsupported Python syntax. Finalize during interpreter implementation.
 - Full English and Hindi coverage and cultural review are release gates. Translation beyond the samples remains outstanding.
 - The embedded numeracy, language, creative, environmental and cultural opportunities use existing P0 scenes; no new mandatory curriculum or untested mastery metric is introduced. The 12 fixtures, action guards and dialogue IDs are content specifications. Actual animation/voice provider implementation, camera-targeted eye/head rig validation, fixture validation, device tests, playtesting, safety and cultural review remain outstanding. This is a screenplay, not a claim of a working prototype.

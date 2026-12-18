@@ -1,0 +1,405 @@
+import "./style.css";
+import { fresh, act, commands, parse, invited, State } from "./game";
+import { world } from "./world";
+import places from "../content/places.json";
+const el = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
+const start = el<HTMLButtonElement>("start"),
+  draft = el<HTMLTextAreaElement>("draft"),
+  editor = el<HTMLDialogElement>("editor"),
+  mode = el<HTMLSelectElement>("mode"),
+  block = el<HTMLSelectElement>("block"),
+  canvas = el<HTMLCanvasElement>("world");
+const s = fresh();
+const t = (a: string, b: string) => (s.hi ? b : a);
+let db: IDBDatabase,
+  live = false,
+  expiry = 0,
+  generation = 0,
+  at = -1,
+  timer = 0,
+  index = 0,
+  confirmEnd = false;
+const keys = new Set<string>();
+function save() {
+  const tx = db.transaction("guest", "readwrite");
+  tx.onabort = () => pause(t("Save failed. Reload.", "सेव विफल। फिर लोड करें।"));
+  tx.objectStore("guest").put(s, "v1");
+}
+function stop() {
+  clearInterval(timer);
+  timer = 0;
+}
+function pause(message = "") {
+  live = false;
+  generation++;
+  expiry = 0;
+  keys.clear();
+  stop();
+  editor.close();
+  window.speechSynthesis?.cancel();
+  el("intro").hidden = false;
+  el("hud").hidden = el("pause").hidden = true;
+  el("status").textContent = message;
+  start.disabled = false;
+  start.textContent = message
+    ? t("Retry", "फिर कोशिश करें")
+    : t("Resume", "जारी रखें");
+}
+const offline = () =>
+  pause(
+    t("Connection lost. Your visit is paused.", "कनेक्शन टूट गया। यात्रा रुकी है।"),
+  );
+function ready() {
+  if (live && performance.now() >= expiry) offline();
+  return live;
+}
+async function check() {
+  const id = ++generation;
+  start.disabled = true;
+  try {
+    const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+      n.toString(16).padStart(2, "0"),
+    ).join("");
+    const r = await fetch("/connection/?nonce=" + nonce, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!r.ok || (await r.json()).nonce !== nonce) throw Error();
+    if (id !== generation) return;
+    expiry = performance.now() + 15000;
+    if (!live && el("status").textContent) {
+      pause();
+      return;
+    }
+    live = true;
+    el("intro").hidden = true;
+    el("hud").hidden = el("pause").hidden = false;
+  } catch {
+    if (id === generation) offline();
+  }
+}
+function command() {
+  return commands[
+    (
+      { 1: 1 + (s.bed.length % 3), 2: 4, 3: 5, 4: 6, 6: 7 } as Record<
+        number,
+        number
+      >
+    )[at] ?? 0
+  ];
+}
+function show() {
+  const site = places[at],
+    hi = Number(s.hi);
+  el("guide").textContent =
+    t("WASD · Drag to look", "WASD · देखने के लिए खींचें") +
+    "   ✿ " +
+    s.bed.length +
+    "/4   ◈ " +
+    s.rice +
+    "/2   ♧ " +
+    s.water +
+    "/3" +
+    (invited(s) ? "   ✦ " + t("Invited", "आमंत्रित") : "");
+  el("use").hidden = !site;
+  if (!site) {
+    el("caption").textContent = t(
+      "Walk along the avenue to meet the residents.",
+      "नगरवासियों से मिलने के लिए आगे चलें।",
+    );
+    return;
+  }
+  el("caption").textContent = site[hi] + " · " + site[4 + hi];
+  el("use").textContent =
+    "E · " +
+    (s.hi
+      ? [
+          "स्वागत",
+          "फूल लगाएँ",
+          "चावल उठाएँ",
+          "पहुँचाएँ",
+          "पानी दें",
+          "आराम",
+          "दीप जलाएँ",
+          "अभिवादन",
+          confirmEnd ? "पुष्टि" : "समापन",
+        ]
+      : [
+          "Greet",
+          "Plant",
+          "Pick up",
+          "Deliver",
+          "Water",
+          "Rest",
+          "Light lamp",
+          "Acknowledge",
+          confirmEnd ? "Confirm" : "Finish",
+        ])[at];
+}
+function use() {
+  if (!ready() || at < 0) return;
+  if (at === 5) {
+    pause();
+    return;
+  }
+  if (at === 8 && !confirmEnd && s.met && s.lamp) {
+    confirmEnd = true;
+    show();
+    return;
+  }
+  if (at === 0) {
+    el("caption").textContent = String(places[0][s.hi ? 5 : 4]);
+    return;
+  }
+  try {
+    act(s, at, at === 7 || at === 8 ? "" : command(), false);
+    save();
+    show();
+    el("caption").textContent = s.finished
+      ? t("Visit complete. Keep exploring!", "यात्रा पूरी हुई। घूमते रहें!")
+      : at === 7
+        ? t("Rama returns your greeting.", "राम ने अभिवादन स्वीकार किया।")
+        : "✓ " + places[at][Number(s.hi)];
+  } catch {
+    show();
+  }
+}
+function openCode() {
+  if (!ready()) return;
+  keys.clear();
+  index = 0;
+  block.value = command();
+  if (!s.draft) s.draft = command();
+  draft.value = s.draft;
+  el("result").textContent = "";
+  editor.showModal();
+}
+function execute(preview = false) {
+  if (!ready()) return;
+  const result = el("result");
+  try {
+    const lines = parse(draft.value, mode.selectedIndex === 1);
+    if (mode.selectedIndex === 1 && lines.join("\n") !== draft.value) {
+      draft.value = s.draft = lines.join("\n");
+      save();
+      stop();
+      result.textContent = t(
+        "Review repair and run again.",
+        "सुधार जाँचें और फिर चलाएँ।",
+      );
+      return;
+    }
+    if (preview) {
+      const copy = structuredClone(s);
+      result.textContent =
+        lines.map((c) => act(copy, at, c, true)).join(" ") +
+        " · " +
+        copy.bed.join(" ") +
+        " · " +
+        copy.water;
+      return;
+    }
+    if (index >= lines.length) index = 0;
+    const output = act(s, at, lines[index], true);
+    index++;
+    save();
+    show();
+    result.textContent = index + "/" + lines.length + " " + output;
+    if (index === lines.length) {
+      stop();
+      index = 0;
+    }
+  } catch (e) {
+    stop();
+    result.textContent =
+      t("Check instruction or location ", "निर्देश या स्थान जाँचें ") +
+      (e as Error).message;
+  }
+}
+function labels() {
+  document.documentElement.lang = s.hi ? "hi" : "en";
+  el("language").textContent = t("हिन्दी", "English");
+  document.querySelector("h1")!.textContent = t(
+    "Explore Ayodhya",
+    "अयोध्या की यात्रा",
+  );
+  el("summary").textContent = t(
+    "Through the city gates, a garden awaits. Help its keeper plant a pattern, one instruction at a time.",
+    "नगर के द्वार के आगे एक बगीचा है। एक-एक निर्देश देकर मालती के साथ फूलों का पैटर्न बनाएँ।",
+  );
+  start.textContent = t("Enter Ayodhya →", "नगर में प्रवेश करें →");
+  el("pause").textContent = t("Pause", "विराम");
+  el("code").textContent = t("C · Code", "C · कोड");
+  document.querySelector("h2")!.textContent = t(
+    "Helper instructions",
+    "सहायक के निर्देश",
+  );
+  mode.replaceChildren(
+    ...(s.hi ? ["ब्लॉक", "सरल", "सख्त"] : ["Blocks", "Forgiving", "Strict"]).map(
+      (l) => new Option(l),
+    ),
+  );
+  const actions = [
+    () => execute(true),
+    () => {
+      stop();
+      timer = window.setInterval(() => execute(), 550);
+      execute();
+    },
+    () => {
+      stop();
+      execute();
+    },
+    stop,
+    () => {
+      stop();
+      index = 0;
+    },
+    () => {
+      stop();
+      index = 0;
+      draft.value = s.draft = "";
+      save();
+    },
+  ];
+  document.querySelector("footer")!.replaceChildren(
+    ...(s.hi
+      ? ["पूर्वावलोकन", "चलाएँ", "एक कदम", "विराम", "रोकें", "साफ़ करें"]
+      : ["Preview", "Run", "Step", "Pause", "Stop", "Reset"]
+    ).map((l, i) => {
+      const b = document.createElement("button");
+      b.textContent = l;
+      b.onclick = actions[i];
+      return b;
+    }),
+  );
+  show();
+}
+function frame(dt: number) {
+  if (!ready() || editor.open) return;
+  const held = (k: string) => Number(keys.has(k));
+  s.yaw += (held("arrowright") - held("arrowleft")) * dt * 2;
+  const forward = held("w") - held("s"),
+    side = held("d") - held("a"),
+    speed = (dt * 3.6) / Math.max(1, Math.hypot(forward, side));
+  const z = s.z + speed * (forward * Math.cos(s.yaw) - side * Math.sin(s.yaw));
+  s.z = Math.min(41, Math.max(-9, z));
+  s.x = Math.min(
+    1.22,
+    Math.max(
+      -1.22,
+      s.x + speed * (forward * Math.sin(s.yaw) + side * Math.cos(s.yaw)),
+    ),
+  );
+  const next = places.findIndex(
+    (p) => Math.hypot(+p[2] - s.x, +p[3] - s.z) < 2.54,
+  );
+  if (next !== at) {
+    at = next;
+    confirmEnd = false;
+    show();
+  }
+}
+async function boot() {
+  db = await new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open("yatra", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("guest");
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => resolve(req.result);
+  });
+  const req = db.transaction("guest").objectStore("guest").get("v1");
+  const stored = await new Promise<State>((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  if (stored?.v === 1) Object.assign(s, stored);
+  world(canvas, s, frame);
+  labels();
+  start.disabled = false;
+  start.onclick = check;
+  el("language").onclick = () => {
+    s.hi = !s.hi;
+    labels();
+    save();
+  };
+  el("pause").onclick = () => {
+    save();
+    pause();
+  };
+  el("use").onclick = use;
+  el("code").onclick = openCode;
+  block.replaceChildren(...commands.map((c) => new Option(c)));
+  draft.oninput = () => {
+    stop();
+    index = 0;
+    s.draft = draft.value;
+    save();
+  };
+  el("add").onclick = () => {
+    draft.value += (draft.value ? "\n" : "") + block.value;
+    draft.dispatchEvent(new Event("input"));
+  };
+  editor.onclose = stop;
+  window.onkeydown = (e) => {
+    if (editor.open || !ready()) return;
+    const k = e.key.toLowerCase();
+    keys.add(k);
+    if (e.repeat) return;
+    if (k === "e") use();
+    if (k === "c") openCode();
+    if (k === "escape") pause();
+  };
+  window.onkeyup = (e) => {
+    keys.delete(e.key.toLowerCase());
+    if (live) save();
+  };
+  document.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((b) => {
+    b.onpointerdown = (e) => {
+      b.setPointerCapture(e.pointerId);
+      keys.add(b.dataset.key!);
+    };
+    b.onlostpointercapture = () => {
+      keys.delete(b.dataset.key!);
+      if (live) save();
+    };
+  });
+  let last = 0,
+    drag = 0;
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    last = e.clientX;
+    drag = 0;
+  };
+  canvas.onpointermove = (e) => {
+    if (ready() && canvas.hasPointerCapture(e.pointerId)) {
+      s.yaw += (e.clientX - last) * 0.006;
+      drag += Math.abs(e.clientX - last);
+      last = e.clientX;
+    }
+  };
+  canvas.onpointerup = () => {
+    if (drag < 5) use();
+  };
+  window.onoffline = offline;
+  window.onblur = () => {
+    if (live) {
+      save();
+      pause();
+    }
+  };
+  document.onvisibilitychange = () => {
+    if (document.hidden) pause();
+  };
+  setInterval(() => {
+    if (ready()) {
+      save();
+      void check();
+    }
+  }, 5000);
+}
+boot().catch((e) => {
+  console.error(e);
+  el("status").textContent =
+    "Enable WebGL and browser storage, then reload. / WebGL और संग्रहण चालू करें।";
+});

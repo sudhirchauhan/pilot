@@ -1,0 +1,180 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #173736;
+  color: #fff7de;
+  font: 17px/1.5 system-ui;
+}
+canvas {
+  width: 100%;
+  height: 100dvh;
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+}
+header,
+nav,
+#pad,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+header {
+  position: fixed;
+  z-index: 2;
+  inset: 0 0 auto;
+  padding: 1.2rem 4vw;
+  background: linear-gradient(#132925aa, transparent);
+}
+strong,
+small {
+  letter-spacing: 0.18em;
+  font-size: 0.77rem;
+  font-weight: 750;
+}
+strong {
+  margin-right: auto;
+}
+button,
+select,
+dialog {
+  background: #173736;
+  color: inherit;
+  border: 1px solid #ffffff5c;
+  border-radius: 2rem;
+  padding: 0.7rem 1.1rem;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible {
+  outline: 3px solid #ffcc74;
+}
+.gold {
+  background: #ffcc74;
+  color: #352513;
+  font-weight: 700;
+  border: none;
+}
+main {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 5vw;
+  background: linear-gradient(90deg, #092c2eee, #102c28aa 32%, transparent 78%);
+}
+small {
+  color: #ffd891;
+}
+h1 {
+  font: normal clamp(3.5rem, 8vw, 8rem)/0.99 Georgia;
+  max-width: 7em;
+  letter-spacing: -0.045em;
+  margin: 0.3em 0 0.1em;
+}
+p {
+  max-width: 24rem;
+  margin: 1rem 0 2rem;
+}
+#status {
+  margin: 1em 0;
+}
+#guide,
+#caption {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.6rem 1.2rem;
+  text-align: center;
+  background: #102f30eb;
+  border-radius: 1rem;
+  width: max-content;
+  max-width: 95vw;
+}
+#guide {
+  top: 5.8rem;
+  font-size: 0.9rem;
+}
+#caption {
+  bottom: 6rem;
+}
+nav,
+#pad {
+  position: fixed;
+  bottom: 1.3rem;
+  right: 3vw;
+}
+#pad {
+  left: 3vw;
+  right: auto;
+  touch-action: none;
+  user-select: none;
+}
+dialog {
+  color: white;
+  border-radius: 1rem;
+  width: min(95vw, 32rem);
+  cursor: auto;
+}
+dialog::backdrop {
+  background: #10252166;
+}
+form {
+  float: right;
+}
+textarea {
+  display: block;
+  width: 100%;
+  margin: 1rem 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #fef5da;
+  font: 16px/1.6 monospace;
+  padding: 1rem;
+}
+output {
+  display: block;
+  margin-bottom: 1rem;
+}
+@media (max-width: 650px) {
+  #pad {
+    bottom: 5.5rem;
+  }
+  #caption {
+    bottom: 10rem;
+  }
+  main {
+    background: #122f328a;
+  }
+  button {
+    padding: 0.55rem 0.85rem;
+  }
+}
+@media (max-height: 520px) {
+  h1 {
+    font-size: 3rem;
+    max-width: none;
+  }
+  main {
+    padding-top: 6rem;
+  }
+  #guide {
+    top: 4rem;
+  }
+  #caption {
+    bottom: 5rem;
+  }
+  p {
+    margin: 0.5rem 0;
+  }
+}

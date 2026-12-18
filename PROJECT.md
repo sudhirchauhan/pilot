@@ -21,3 +21,7 @@ Scenes 04–12. Add market delivery, linked stock, grove watering, quiet nook, c
 
 ### M3 · Release
 Rehearse three routes including silent unassisted completion. Verify all 45 original PRD checks, NET-01–05 and S-01–32 across desktop and tablet. Require sustained 30 FPS, English and Hindi parity throughout, safe provider failure, verified rights and cultural and accessibility review. Obtain guardian consent and child assent for supervised pilots. Record usability without clinical claims.
+
+## Implementation record
+
+The first engineering prototype uses a single straight avenue with geometric stand-ins and proximity actions. It exercises the live service check, browser save, English and Hindi prompts, short programs, three activities and the ledger. It does not establish M0 production feasibility. Next validate a rights-cleared gate pack and provider consent, latency and multilingual quality. Outstanding work includes physical targeting and rigged interactions, complete dialogue, voice, variants, event coverage, full editor semantics and M3 review.

@@ -1,0 +1,11 @@
+[
+ ["Jayanta","जयन्त",-1.8,0,"Welcome to Ayodhya! Look for Malati’s flower beds ahead.","अयोध्या में स्वागत है! आगे मालती की क्यारी है।"],
+ ["Malati","मालती",-1.7,7,"Plant four flowers. Try Code to make a pattern.","चार फूल लगाएँ। पैटर्न के लिए कोड आज़माएँ।"],
+ ["Rice basket","चावल की टोकरी",1.7,12,"Carry the rice to the blue stall ahead.","चावल आगे नीली दुकान तक ले जाएँ।"],
+ ["Dhananjaya","धनंजय",-1.7,16,"Bring the rice from the market basket.","बाज़ार की टोकरी से चावल लाएँ।"],
+ ["Mango grove","आम का बाग",1.7,21,"Water three young trees.","तीन छोटे पेड़ों को पानी दें।"],
+ ["Quiet nook","शांत कोना",-1.7,25,"Rest here for as long as you like.","यहाँ जितनी देर चाहें आराम करें।"],
+ ["Display","सजावट",1.7,30,"Light a lamp for the gathering.","सभा के लिए एक दीप जलाएँ।"],
+ ["Rama","राम",-1.7,34,"Complete two tasks. Use code to help with one.","दो काम पूरे करें। एक में कोड की मदद लें।"],
+ ["Visit ledger","यात्रा लेखा",1.7,38,"Light the lamp and acknowledge Rama before finishing.","समापन से पहले दीप जलाएँ और राम का अभिवादन करें।"]
+]

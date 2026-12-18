@@ -2,7 +2,7 @@
 
 Children explore a Ramayana-inspired city, help its residents and see how a sequence of instructions changes the world. The proposed pilot supports ages 6–16 and requires a live connection throughout play.
 
-**Status** — Planning and repository structure only. There is no runnable application yet.
+**Status** — Playable first-person prototype. Original geometric stand-ins, authored captions and a small command subset. No live AI or recording. Full production requirements remain in the PRD.
 
 - [Project plan and next task](PROJECT.md)
 - [Episode guide, v0.6](PRD.md)
@@ -22,6 +22,30 @@ Children explore a Ramayana-inspired city, help its residents and see how a sequ
 | art/ | Camera profiles, role contracts, packs, rights records and tooling |
 | tests/e2e/ | Browser journeys across the site and game |
 
-## First development session
+## Local development
 
-Read the M0 section of the plan. Start with the public episode page and a keyboard-accessible launch path. Add pinned dependencies, setup commands and test instructions with that first implementation. No Render credentials are required for development.
+Use Python 3.12+, Node 24 and Chromium. From the repository root run
+
+```sh
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+npm ci
+npm run build
+LOCAL_DEV=1 .venv/bin/python -m django runserver 127.0.0.1:8000 --settings=backend.settings
+```
+
+Visit http://127.0.0.1:8000/ with WebGL and IndexedDB enabled. Rebuild after client edits. Local development serves static files via Django. Do not expose debug mode publicly.
+
+Walk forward with W or the up button. Drag or use left and right arrow keys to turn. Use E to interact and C to program. At Malati, run a flower command and plant the remaining flowers manually. Pick up rice, deliver it at the blue stall, then continue to the lamp, Rama and the ledger. Watering may substitute for either activity. Pause with Escape. Progress is stored in this browser.
+
+## Verification
+
+```sh
+.venv/bin/python -m django test --settings=backend.settings
+.venv/bin/python -m django makemigrations --check --dry-run --settings=backend.settings
+npm test
+npm run build
+CHROMIUM=/usr/bin/chromium npm run e2e
+```
+
+Set CHROMIUM to your Chromium binary. Playwright starts a separate development server on port 8081.

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Explore Ayodhya · Code Yatra</title>
+    <meta
+      name="description"
+      content="Walk through a Ramayana-inspired city, help its gardeners and learn programming by making things happen."
+    />
+    <link rel="stylesheet" href="/static/dist/main.css" />
+    <script type="module" src="/static/dist/episode.js"></script>
+  </head>
+  <body>
+    <canvas id="world" aria-label="Ayodhya"></canvas>
+    <header>
+      <strong>✺ &nbsp; CODE YATRA</strong><button id="language">हिन्दी</button
+      ><button id="pause" hidden>Pause</button>
+    </header>
+    <main id="intro">
+      <small>01 &nbsp; / &nbsp; RAMAYANA ADVENTURES</small>
+      <h1>Explore Ayodhya</h1>
+      <p id="summary">
+        Through the city gates, a garden awaits. Help its keeper plant a
+        pattern, one instruction at a time.
+      </p>
+      <button id="start" class="gold" disabled>Loading…</button>
+      <p id="status" role="status"></p>
+    </main>
+    <section id="hud" hidden>
+      <div id="guide"></div>
+      <div id="caption" role="status"></div>
+      <div id="pad">
+        <button data-key="a">←</button><button data-key="w">↑</button
+        ><button data-key="s">↓</button><button data-key="d">→</button>
+      </div>
+      <nav>
+        <button id="use" class="gold"></button
+        ><button id="code">C &nbsp; Code</button>
+      </nav>
+    </section>
+    <dialog id="editor">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2></h2>
+      <select id="mode"></select>
+      <select id="block"></select
+      ><button id="add">+</button>
+      <textarea
+        id="draft"
+        rows="6"
+        spellcheck="false"
+        maxlength="2000"
+      ></textarea>
+      <output id="result" aria-live="polite"></output>
+      <footer></footer>
+    </dialog>
+  </body>
+</html>
