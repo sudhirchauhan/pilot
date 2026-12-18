@@ -5,6 +5,11 @@ test("switch appearance without resetting the visit", async ({
   await page.setViewportSize({ width: 840, height: 560 });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  const textures = new Set();
+  page.on("response", (response) => {
+    if (response.ok() && /\/(skin|brocade)\.png$/.test(response.url()))
+      textures.add(response.url());
+  });
   await page.goto("/?profile");
   await expect(page.locator("#intro")).toHaveCSS(
     "background-image",
@@ -21,6 +26,7 @@ test("switch appearance without resetting the visit", async ({
     "data-rig1",
     "dawn-malati.glb",
   );
+  await expect.poll(() => textures.size, { timeout: 15000 }).toBe(2);
   await page.screenshot({ path: info.outputPath("gate.png") });
   await page.keyboard.down("w");
   await expect(page.locator("#caption")).toContainText("Jayanta", {

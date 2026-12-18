@@ -1,3 +1,4 @@
+import { complexion, expression, textileUV } from "./face";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial";
 import { Sculpt, Palette } from "./sculpt";
@@ -45,8 +46,7 @@ export function resident(
     linen = "#ffe4ac";
   const body = new Sculpt(),
     face = new Sculpt(),
-    eyes = new Sculpt(),
-    mouth = new Sculpt();
+    cloth = new Sculpt();
   for (const a of [-1, 1]) {
     body.oval(0.105 * a, 0.065, -0.036, 0.066, 0.058, 0.135, "#5b2c1b");
     body.profile(0.105 * a, 0, 0, skin, [
@@ -56,7 +56,7 @@ export function resident(
       [0.75, 0.085],
     ]);
   }
-  body.profile(
+  cloth.profile(
     0,
     0,
     0,
@@ -85,7 +85,7 @@ export function resident(
       40,
       0.062,
     );
-  body.profile(
+  cloth.profile(
     0,
     0,
     0,
@@ -102,8 +102,8 @@ export function resident(
     0.018,
   );
   body.profile(0, 0, 0, skin, [
-    [1.36, 0.078],
-    [1.56, 0.067],
+    [1.36, 0.066],
+    [1.53, 0.059],
   ]);
   // Drape the sash over the torso, with contrasting woven selvedges.
   for (let k = -5; k <= 5; k++) {
@@ -163,30 +163,61 @@ export function resident(
       0,
       8,
     );
-  const torso = body.build("costume", root, mat);
-  face.profile(
+  if (guard)
+    body.profile(
+      0,
+      1.423,
+      0,
+      gold,
+      [
+        [0, 0.094, 0.089],
+        [0.005, 0.093, 0.088],
+      ],
+      32,
+    );
+  body.oval(0, 1.234, -0.161, 0.019, 0.025, 0.007, gold);
+  body.oval(
     0,
-    0,
-    0,
-    skin,
-    [
-      [-0.056, 0.009, 0.012, 0, -0.07],
-      [-0.047, 0.042, 0.044, 0, -0.05],
-      [-0.028, gardener ? 0.061 : 0.069, 0.072, 0, -0.03],
-      [0.003, 0.084, 0.086, 0, -0.015],
-      [0.038, 0.097, 0.099, 0, -0.006],
-      [0.057, 0.106, 0.105],
-      [0.081, 0.109, 0.101],
-      [0.105, 0.111, 0.109],
-      [0.146, 0.112, 0.107],
-      [0.2, 0.089, 0.087],
-      [0.23, 0],
-    ],
-    24,
+    1.234,
+    -0.168,
+    0.011,
+    0.016,
+    0.005,
+    gardener ? "#14725d" : "#ad2434",
   );
+  const torso = body.build("costume", root, mat);
+  textileUV(cloth.build("brocade", torso, mat), 2.8);
   face.oval(0, 0.128, 0.045, 0.124, 0.145, 0.106, ink);
-  face.oval(0, 0.19, 0, 0.123, 0.073, 0.116, ink);
+  face.oval(0, 0.19, 0, 0.123, 0.073, 0.116, ink, 0, 36);
   if (gardener) {
+    // Sweep locks from a central part back towards the jasmine garland.
+    for (const side of [-1, 1]) {
+      for (let n = 0; n < 7; n++) {
+        const t = n / 6;
+        face.oval(
+          side * (0.052 + t * 0.007),
+          0.183 + t * 0.03,
+          -0.072 + t * 0.029,
+          0.072,
+          0.031,
+          0.044,
+          n % 2 ? "#34202a" : ink,
+          -side * (0.29 + t * 0.23),
+          24,
+        );
+      }
+      face.oval(
+        side * 0.102,
+        0.134,
+        -0.036,
+        0.018,
+        0.069,
+        0.029,
+        ink,
+        -side * 0.13,
+        24,
+      );
+    }
     face.oval(0, 0.112, 0.153, 0.076, 0.078, 0.075, ink);
     for (let i = -4; i <= 4; i++)
       face.oval(
@@ -216,7 +247,30 @@ export function resident(
               ? fabric
               : p.sash,
         i % 2 ? 0.18 : -0.15,
+        32,
       );
+    if (guard) {
+      for (const [h, tilt] of [
+        [0.173, -0.15],
+        [0.2, 0.18],
+        [0.227, -0.15],
+      ]) {
+        const r = 0.141 - (h - 0.173) * 0.19;
+        face.profile(
+          0,
+          h,
+          0,
+          gold,
+          [
+            [-0.002, r + 0.002, 0.144],
+            [0.002, r + 0.002, 0.144],
+          ],
+          48,
+          0,
+          tilt,
+        );
+      }
+    }
     face.oval(0.038, 0.211, -0.138, 0.021, 0.025, 0.011, gold);
     face.oval(0.038, 0.211, -0.149, 0.011, 0.016, 0.005, "#9e1328");
     for (let k = -7; k < 8; k++) {
@@ -238,18 +292,6 @@ export function resident(
     face.oval(a * 0.111, 0.054, 0.003, 0.022, 0.041, 0.022, skin);
     face.oval(a * 0.12, 0.007, -0.011, 0.012, 0.022, 0.013, gold);
     for (let i = 0; i < 6; i++) {
-      const x = 0.019 + i * 0.01;
-      face.oval(
-        a * x,
-        0.105 + 0.006 * Math.sin(i * 0.63),
-        -0.109 + x * x * 4.1,
-        0.009,
-        0.0045,
-        0.005,
-        ink,
-        a * 0.32 * Math.cos(i * 0.63),
-        10,
-      );
       if (gardener) {
         face.oval(
           a * 0.125,
@@ -271,36 +313,38 @@ export function resident(
       ]);
       face.oval(a * 0.12, -0.043, -0.01, 0.006, 0.009, 0.006, linen);
     }
-    eyes.oval(a * 0.041, 0, -0.094, 0.022, 0.009, 0.008, "#fff1d7");
-    eyes.oval(a * 0.04, 0, -0.102, 0.009, 0.009, 0.004, ink);
-    eyes.oval(a * 0.04 - 0.003, 0.004, -0.106, 0.0025, 0.0025, 0.002, linen);
-    if (guard)
-      face.oval(a * 0.023, 0.016, -0.106, 0.027, 0.009, 0.008, ink, -a * 0.24);
   }
-  face.oval(0, 0.053, -0.107, 0.014, 0.033, 0.018, skin);
-  face.oval(0, 0.034, -0.119, 0.018, 0.011, 0.013, skin);
-  for (let k = -4; k <= 4; k++) {
-    mouth.oval(
-      0.006 * k,
-      0.00042 * k * k,
-      -0.105 + 0.00028 * k * k,
-      0.005,
-      0.004,
-      0.004,
-      "#722825",
-      k * 0.12,
-      10,
-    );
-  }
-  const head = face.build("head", torso, mat, 0, 1.48, 0),
-    lids = eyes.build("eyes", head, mat, 0, 0.079, 0),
-    lips = mouth.build("mouth", head, mat, 0, 0.005, 0);
+  const features = expression(guard, gardener);
+  const head = face.build("head", torso, mat, 0, 1.48, 0);
+  head.scaling.set(0.83, 0.89, 0.87);
+  complexion(head, mat, gardener, skin);
+  features.brows.build("brows", head, mat);
+  features.detail.build("nose", head, mat);
+  const lids = features.lids.build("eyes", head, mat, 0, 0.078, 0);
+  const lips = features.lips.build("mouth", head, mat, 0, 0.004, 0);
+  features.jaw.build("lowerLip", head, mat, 0, 0.004, 0);
   const arms = [-1, 1].map((a) => {
     const upper = new Sculpt(),
       lower = new Sculpt(),
       hand = new Sculpt();
     upper.oval(0, -0.156, 0, 0.055, 0.18, 0.062, skin);
-    upper.oval(0, -0.065, 0, 0.072, 0.111, 0.084, fabric);
+    const sleeve = new Sculpt();
+    sleeve.profile(
+      0,
+      0,
+      0,
+      fabric,
+      [
+        [-0.144, 0.06, 0.066],
+        [-0.128, 0.066, 0.074],
+        [-0.06, 0.074, 0.084],
+        [0.006, 0.067, 0.074],
+        [0.039, 0.042, 0.048],
+        [0.05, 0],
+      ],
+      32,
+      0.025,
+    );
     upper.oval(0, -0.14, 0, 0.062, 0.019, 0.065, gold);
     lower.profile(0, 0, 0, skin, [
       [-0.264, 0.028],
@@ -321,6 +365,7 @@ export function resident(
       1.32,
       0,
     );
+    textileUV(sleeve.build("sleeve" + a, shoulder, mat), 2.8);
     const elbow = lower.build("elbow" + a, shoulder, mat, 0, -0.301, 0);
     hand.build("palm" + a, elbow, mat, 0, -0.256, 0);
     return { shoulder, elbow, a };

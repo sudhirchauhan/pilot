@@ -1,3 +1,8 @@
+import { Texture } from "@babylonjs/core/Materials/Textures/texture";
+import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
+import { Color3 } from "@babylonjs/core/Maths/math.color";
+import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import "@babylonjs/loaders/glTF";
 import "@babylonjs/core/Animations/animatable";
 import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader";
@@ -24,6 +29,10 @@ export async function rig(
     const head = node("head"),
       eyes = node("eyes"),
       mouth = node("mouth"),
+      brows = node("brows"),
+      lower = node("lowerLip"),
+      face = node("complexion"),
+      cloth = [node("brocade"), node("sleeve1"), node("sleeve-1")],
       body = node("costume");
     for (const side of [-1, 1])
       for (const joint of ["palm", "elbow", "shoulder"]) node(joint + side);
@@ -34,6 +43,27 @@ export async function rig(
       if (clips.get(name)?.targetedAnimations.length !== 4)
         throw Error("Missing motion " + name);
     assets.animationGroups.forEach((g) => g.stop());
+    const scene = root.getScene();
+    const material = (name: string, roughness: number, tint: Color3) => {
+      const m = new PBRMaterial(name, scene);
+      m.metallic = 0;
+      m.roughness = roughness;
+      m.albedoColor = tint;
+      m.albedoTexture = new Texture("/static/avenue/" + name + ".png", scene);
+      m.albedoTexture.anisotropicFilteringLevel = 4;
+      return m;
+    };
+    face.material = material("skin", 0.65, new Color3(1.06, 2.34, 3.65));
+    const weave = material("brocade", 0.82, new Color3(1.06, 1.16, 1.35));
+    for (const mesh of cloth) mesh.material = weave;
+    const bounce = new HemisphericLight(
+      "portrait fill",
+      new Vector3(-0.4, 0.6, -1),
+      scene,
+    );
+    bounce.intensity = 0.48;
+    bounce.groundColor = new Color3(0.48, 0.33, 0.27);
+    bounce.includedOnlyMeshes = assets.meshes.slice();
     assets.rootNodes[0].parent = root;
     assets.addAllToScene();
     head.rotationQuaternion = null;
@@ -79,10 +109,16 @@ export async function rig(
       eyes.scaling.y = reduced
         ? 1
         : Math.min(1, 0.04 + Math.abs(((time + role * 0.51) % 3.8) - 2) * 15);
-      mouth.scaling.y =
-        engaged && speaking && !reduced
-          ? 1 + 1.6 * Math.abs(Math.sin(time * 14))
-          : 1;
+      const talking = engaged && speaking && !reduced;
+      const opening = talking
+        ? Math.abs(Math.sin(time * 13)) * (0.65 + 0.35 * Math.sin(time * 5))
+        : 0;
+      const lift = reduced ? 0 : Math.sin((nod * Math.PI) / 1.25);
+      brows.position.y = 0.005 * lift + 0.002 * opening;
+      lower.position.y = 0.004 - 0.009 * opening;
+      mouth.position.y = 0.004 - 0.003 * opening;
+      mouth.scaling.y = 1 + opening;
+      mouth.scaling.x = lower.scaling.x = 1 + 0.055 * lift - 0.12 * opening;
       body.position.y = reduced ? 0 : 0.003 * Math.sin(time * 3);
       const next =
         reduced || !near

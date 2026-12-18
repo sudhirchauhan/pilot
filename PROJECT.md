@@ -55,3 +55,11 @@ Next, compare Jayanta and Malati with the illustration at conversation distance 
 Dawn and Lotus now include shaped brows, curved smiles, layered sashes, wrist ornaments and a short greeting nod. Malati wears jasmine and bell earrings. Jayanta’s Dawn turban uses saffron folds. The two dialogue portraits use Dawn clothing across both packs. Shopfronts use a shared facade texture. Potted marigolds flank the planting bed and the fruit display moves with the market stall when the route changes.
 
 The 3D characters remain stylized rigid-joint models. Next, refine skin and cloth materials at conversation distance and review the designs with cultural advisers. Performance tuning remains deferred.
+
+### M0 character close-ups
+
+Jayanta and Malati now use continuous face meshes sculpted around the nose, cheeks and eye sockets. Both packs have independent brow and lower-lip controls, a skin texture, floral brocade and dedicated fill lighting. The art check requires these controls and texture coordinates. The browser test checks delivery of both maps. Reproduce the close-ups with `npm run e2e -- --grep "conversation and stall"`.
+
+Speech motion follows playback state with a timed rhythm. The next animation task is to time mouth shapes to individual sounds in English and Hindi. The models remain stylized. The two additional textures total about 6.4 MB and each exported model is roughly 2 MB. Device performance and cultural review are pending.
+
+Chromium captures at 900 × 600 show [Jayanta at the gate](art/review/jayanta.png) and [Malati in the garden](art/review/malati.png). These are in-game screenshots from the Dawn test visit.

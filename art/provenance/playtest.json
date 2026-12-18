@@ -7,16 +7,20 @@
     "sha256": "4213441aebcb72b9911f5a860e9ce74a61a8f6ce3b9c23d1f204173e7e7f6066",
     "register": "surfaces.md"
   },
+  "avenue/brocade.png": {
+    "sha256": "1be9960374c2a60f26912591022eeaa5b2839e42a3d69f177883c47c5d3bfbd8",
+    "register": "arrival.md"
+  },
   "avenue/clay_plaster.jpg": {
     "sha256": "82e43c68bddebb55a18577ae3cb0d01c02c23f086d342a854ff8a174d9f4fd73",
     "register": "surfaces.md"
   },
   "avenue/dawn-jayanta.glb": {
-    "sha256": "f1b58283269219ef3cb46cc0fa724789af2f6097023d64fc4dcbda2f56eca88e",
+    "sha256": "a5246dddecc88bbda21cfb13270aa4b88e17907b7a8a36e918c59c8a9eb3cdd6",
     "register": "avenue-original.md"
   },
   "avenue/dawn-malati.glb": {
-    "sha256": "77b3359353ae1a253bbc5fd4100d75bc5946c06b387fef985c9f15c410251a36",
+    "sha256": "973befd8eb800d4118b72cbe0e850709302c489060691a0a8bf21b9d550ab63e",
     "register": "avenue-original.md"
   },
   "avenue/facade.png": {
@@ -28,11 +32,11 @@
     "register": "arrival.md"
   },
   "avenue/lotus-jayanta.glb": {
-    "sha256": "5cf9be09a2bbb072553b59b314d4f69ccbb33910de7f89f5efa1352ba28a067d",
+    "sha256": "961d4f1e568978bf1f4b3cb57a0a4f2a5e1ea0a07b13314a3848e89cabf61b89",
     "register": "avenue-original.md"
   },
   "avenue/lotus-malati.glb": {
-    "sha256": "c1854426274f388db50012aed1d00fbf5cae59dcb31dde59cbb0817e3b0ee228",
+    "sha256": "9d77bc6ec06818dcd04ee014f2b5b81b1b83322ca6abfc56d40f431ad5139083",
     "register": "avenue-original.md"
   },
   "avenue/mango.png": {
@@ -50,6 +54,10 @@
   "avenue/sandstone_blocks_05.jpg": {
     "sha256": "d17c322d9e793ab9fc198948a34f2632595560471ff8714f2b0e052bc75c9ee3",
     "register": "surfaces.md"
+  },
+  "avenue/skin.png": {
+    "sha256": "be0008d34f5ebda8aac809ad66ab0d577c80f154ea0465f647cd3d2874325a45",
+    "register": "arrival.md"
   },
   "speech/en-bloom.mp3": {
     "sha256": "86caf3b3d7379c211de5693a64b92618c47762f1802070a9267b67f8182e02c9",

@@ -27,6 +27,12 @@ for (const [key, entry] of Object.entries(files)) {
         "head",
         "eyes",
         "mouth",
+        "lowerLip",
+        "brows",
+        "complexion",
+        "brocade",
+        "sleeve1",
+        "sleeve-1",
         "shoulder1",
         "shoulder-1",
         "elbow1",
@@ -36,6 +42,12 @@ for (const [key, entry] of Object.entries(files)) {
     ]) {
         const joint = model.nodes.find((n) => n.name === role);
         assert(joint, key + " missing " + role);
+        if (/^(brocade|complexion|sleeve)/.test(role))
+            assert(
+                model.meshes[joint.mesh].primitives[0].attributes.TEXCOORD_0 !==
+                    undefined,
+                key + " missing UVs on " + role,
+            );
         if (role === "head")
             assert(Math.abs(joint.translation[1] - 1.48) < 0.05);
     }

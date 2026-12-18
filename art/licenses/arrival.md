@@ -9,3 +9,5 @@ Original images generated with OpenAI image generation for Code Yatra. The promp
 | mango.png | Transparent branch for layered tree canopies |
 | portraits.png | Side-by-side dialogue portraits of fictional Jayanta and Malati in Dawn clothing |
 | facade.png | Shopfront with carved sandstone relief and lattice shutters |
+| brocade.png | Floral silk weave for the 3D tunic, sari and sleeves |
+| skin.png | Generated cheek microtexture for the continuous 3D face surface |

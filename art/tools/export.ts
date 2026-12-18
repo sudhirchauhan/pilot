@@ -55,6 +55,7 @@ for (const pack of ["dawn", "lotus"])
     const name = pack + "-" + (i ? "malati" : "jayanta");
     const glb = await GLTF2Export.GLBAsync(scene, name, {
       exportWithoutWaitingForScene: true,
+      exportUnusedUVs: true,
     });
     const bytes = new Uint8Array(
       await glb.glTFFiles[name + ".glb"].arrayBuffer(),
