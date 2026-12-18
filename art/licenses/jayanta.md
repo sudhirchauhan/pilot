@@ -11,3 +11,5 @@ The [MakeHuman source directory](https://github.com/makehumancommunity/makehuman
 | male2.target | targets/macrodetails/asian-male-young.target | ed2e8c191cb6b87b4a2d97c80486acb2604fa549316c7aa2a738a5d5a14334dc |
 
 The face.png texture in art/jayanta was generated using OpenAI image generation from the project's fictional [portrait](arrival.md). The Blender script authors the costume, rig, animation tracks, facial shape keys and UV fit. Cultural review remains pending.
+
+The head wrap, scale pattern, armlets, shoulder cloth and pleated lower garment are original geometry in build.py. The front, greeting and profile renders are from this Blender scene. The [Dawn dialogue portrait](arrival.md) uses a render as a costume reference.

@@ -96,6 +96,10 @@ export function talk(at: number, s: State, ready: () => boolean) {
       "कृत्रिम आवाज़ · ऑडियो इसी उपकरण पर चलता है",
     );
   }
+  get("speaker").dataset.pack =
+    new URLSearchParams(location.search).get("pack") === "lotus"
+      ? "lotus"
+      : "dawn";
   get("speaker").dataset.portrait = ["jayanta", "malati"][at] ?? "";
   get("speaker").textContent = String(actor[Number(s.hi)]);
   select("help");

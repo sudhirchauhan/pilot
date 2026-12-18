@@ -16,7 +16,7 @@
     "register": "surfaces.md"
   },
   "avenue/dawn-jayanta.glb": {
-    "sha256": "d7e753fcc267d8afc54c66de5a76349dbd3b58c5562345fe762249401a3aa7e4",
+    "sha256": "c3a0b4ddf74940683887e17208e2fc98a625191da3c033155df8afc8af2f5f58",
     "register": "jayanta.md"
   },
   "avenue/dawn-malati.glb": {
@@ -25,6 +25,10 @@
   },
   "avenue/facade.png": {
     "sha256": "50c3341f9966af84c0f8f012d458a2113c062fe6ea241fb55f3c11880a67dad6",
+    "register": "arrival.md"
+  },
+  "avenue/guard-portrait.png": {
+    "sha256": "974ab3a6574dff036443ddea6658c9a49f0fd131c5248c4b17a05c770b974d7b",
     "register": "arrival.md"
   },
   "avenue/lotus-door.png": {

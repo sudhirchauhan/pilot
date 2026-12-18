@@ -169,8 +169,8 @@ def headuv(x, y, z):
     u = 638 + x * np.interp(
         y, [1.52, 1.55, 1.59, 1.66, 1.73], [4600, 5230, 5270, 5050, 4780]
     )
-    if z < 0.063 or y < 1.529 or (z < 0.1 and y < 1.544):
-        u, v = 631 + 1900 * x, 1190 + 200 * (y - 1.56)
+    # Keep the ear and jaw on the same cheek patch, clear of the
+    # moustache and hair in the frontal texture.
     return u / 1254, 1 - v / 1254
 
 
@@ -181,17 +181,29 @@ def neck(x, y, z):
 
 head, vs = skinpart(
     "Face",
-    lambda x, y, z: (
-        y > 1.464 and abs(x) < 0.109 and (y > 1.508 or (abs(x) < 0.059 and z < 0.099))
-    ),
+    lambda x, y, z: y > 1.463 and abs(x) < 0.11,
     face,
     neck,
     headuv,
 )
+# Split UVs at the jaw instead of interpolating across the mouth and hair.
+uv_layer = head.data.uv_layers.active.data
+for poly in head.data.polygons:
+    if poly.center.z < 1.534 or -poly.center.y < 0.094:
+        for index in poly.loop_indices:
+            x, y, z = vs[head.data.loops[index].vertex_index]
+            uv_layer[index].uv = (
+                (640 + 1500 * x) / 1254,
+                1 - (1184 + 220 * (y - 1.55)) / 1254,
+            )
 # Tuck the lower neck inside the raised collar.
 for i, (x, y, z) in enumerate(vs):
     if y < 1.534 or (y < 1.56 and z < 0.1):
-        scale = min(1, 0.045 / max(0.001, np.hypot(x, z - 0.035)))
+        scale = min(
+            1,
+            (0.053 + 0.01 * min(1, abs(y - 1.524) * 30))
+            / max(0.001, np.hypot(x, z - 0.035)),
+        )
         head.data.vertices[i].co = xyz((x * scale, y, 0.035 + (z - 0.035) * scale))
 head.shape_key_add(name="Basis")
 for key in ("Blink", "Speak", "Smile"):
@@ -238,190 +250,253 @@ for s, side in [(1, "l"), (-1, "r")]:
     )
     ell("Sideburn", s * 0.071, 1.665, 0.092, 0.009, 0.037, 0.018, hair, "head")
     ell("Gold stud", s * 0.078, 1.607, 0.058, 0.004, 0.005, 0.005, gold, "head")
-ell("Hair", 0, 1.681, 0.009, 0.083, 0.096, 0.07, hair, "head")
-ell("Turban crown", 0, 1.742, 0.056, 0.105, 0.075, 0.123, orange, "head", 0.15, 48)
-for i in range(7):
-    slope = [0.38, 0.38, 0.38, -0.33, -0.33, 0.28, 0.28][i]
-    y = 1.706 + 0.012 * i
-    r = 0.108 - 0.001 * i
-    d = 0.122 - 0.001 * i
-    rows = [
-        (y + h, r + t, d + t)
-        for h, t in [
-            (-0.015, -0.014),
-            (-0.011, 0),
-            (-0.003, 0.003),
-            (0.009, 0),
-            (0.016, -0.01),
+ell("Hair", 0, 1.678, 0.016, 0.079, 0.089, 0.063, hair, "head")
+
+
+# An elliptical wrap tilted towards the nape, with a rounded fabric crown.
+# The lower edge sits above the eyebrows in front and covers the hairline behind.
+def wrap_row(level, bulge=0, sweep=0):
+    def row(a):
+        radius = 1 - 0.53 * max(0, level - 0.47) ** 1.4
+        ripple = 0.0012 * cos(10 * a + level * 3)
+        return (
+            (0.093 * radius + bulge + ripple) * cos(a),
+            1.676
+            + 0.10 * level
+            + (0.029 - 0.015 * level) * sin(a)
+            + sweep * cos(a)
+            + 0.004 * cos(2 * a + level * 4),
+            0.052 + (0.113 * radius + bulge + ripple) * sin(a),
+        )
+
+    return row
+
+
+ell("Cloth cap", 0, 1.729, 0.053, 0.091, 0.073, 0.11, orange, "head", 0, 56)
+rings(
+    "Fitted turban",
+    [
+        wrap_row(h, r)
+        for h, r in [
+            (0, -0.023),
+            (0.012, -0.004),
+            (0.19, 0.002),
+            (0.48, 0.004),
+            (0.74, 0.004),
+            (0.92, 0.001),
+            (1.05, -0.016),
+            (1.16, -0.034),
+            (1.155, -0.042),
         ]
-    ]
-    band(
-        "Turban pleat",
-        rows,
-        [orange, saffron, orange, red, saffron, orange, saffron][i],
+    ],
+    orange,
+    "head",
+    96,
+)
+for i in range(6):
+    level = 0.135 + i * 0.158
+    sweep = 0.011 * sin(i * 0.8 - 1)
+    rings(
+        "Wrapped silk",
+        [
+            wrap_row(level + h, r, sweep)
+            for h, r in [
+                (-0.106, -0.008),
+                (-0.076, 0.003),
+                (-0.027, 0.008),
+                (0.035, 0.009),
+                (0.084, 0.004),
+                (0.118, -0.009),
+            ]
+        ],
+        (saffron, orange, saffron, orange, saffron, orange)[i],
         "head",
-        z=0.055,
-        slant=slope,
+        96,
     )
-    if i in [1, 3, 5]:
-        band(
-            "Woven braid",
-            [(y - 0.008, r + 0.002, d + 0.002), (y - 0.005, r + 0.003, d + 0.003)],
+    if i in (0, 3):
+        rings(
+            "Gilt piping",
+            [wrap_row(level + h, 0.010, sweep) for h in [-0.018, 0.001]],
             gold,
             "head",
-            z=0.055,
-            slant=slope,
+            96,
         )
-ell("Sun badge", 0.024, 1.742, 0.18, 0.014, 0.017, 0.005, gold, "head")
-ell("Ruby", 0.024, 1.742, 0.185, 0.008, 0.01, 0.004, gem, "head")
-for i in range(12):
-    a = i * pi / 6
-    ell(
-        "Filigree",
-        0.024 + 0.014 * cos(a),
-        1.742 + 0.017 * sin(a),
-        0.182,
-        0.002,
-        0.002,
-        0.002,
-        gold,
-        "head",
-        N=8,
-    )
+
+
+def sun(name, x, h, z, r, b):
+    ell(name, x, h, z, r * 0.74, r * 0.74, 0.006, gold, b)
+    for j in range(14):
+        a = pi * j / 7
+        ell(
+            "Sunray",
+            x + r * 0.76 * cos(a),
+            h + r * 0.76 * sin(a),
+            z,
+            r * 0.195,
+            r * 0.195,
+            0.004,
+            gold,
+            b,
+            N=10,
+        )
+    ell("Inset", x, h, z + 0.006, r * 0.43, r * 0.43, 0.005, gem, b)
+
+
+sun("Solar crest", 0, 1.738, 0.175, 0.017, "head")
 ch = "chest"
-band(
-    "Neck",
-    [
-        (1.48, 0.059, 0.058),
-        (1.522, 0.054, 0.055),
-        (1.546, 0.051, 0.054),
-        (1.57, 0.055, 0.057),
-        (1.583, 0.048, 0.052),
-    ],
-    skin,
-    "head",
-    z=0.035,
+# A sleeveless cuirass fitted to a wider ribcage with a tapered waist.
+bronze = material("Bronze", (0.48, 0.19, 0.044), metal=0.46)
+silk = material("Vermilion silk", (0.62, 0.048, 0.012))
+armor = [
+    (0.973, 0.176, 0.132),
+    (1.08, 0.164, 0.133),
+    (1.19, 0.192, 0.143),
+    (1.277, 0.222, 0.16),
+    (1.332, 0.237, 0.168),
+    (1.397, 0.235, 0.145),
+    (1.446, 0.224, 0.112),
+    (1.48, 0.148, 0.092),
+    (1.498, 0.058, 0.071),
+    (1.501, 0.044, 0.040),
+]
+band("Kavacha", armor, teal, ch, z=0.023)
+
+
+def chest_point(a, h, off=0):
+    w, d = [np.interp(h, [v[0] for v in armor], [v[k] for v in armor]) for k in (1, 2)]
+    return ((w + off) * cos(a), h, 0.023 + (d + off) * sin(a))
+
+
+# Overlapping hammered scales conform to the chest instead of floating above it.
+for parity, m in enumerate([edge, teal]):
+    verts, faces = [], []
+    for j in range(parity, 10, 2):
+        h = 1.084 + j * 0.034
+        for i in range(32):
+            a = (i + 0.5 * parity) * pi / 16
+            start = len(verts)
+            for u, v, d in [
+                (-1, 1, 0.002),
+                (-1, 0.2, 0.005),
+                (-0.65, -0.22, 0.008),
+                (0, -0.42, 0.009),
+                (0.65, -0.22, 0.008),
+                (1, 0.2, 0.005),
+                (1, 1, 0.002),
+                (0, 0.35, 0.012),
+            ]:
+                verts.append(chest_point(a + 0.096 * u, h + 0.034 * v, d))
+            for k in range(7):
+                faces.append((start + 7, start + (k + 1) % 7, start + k))
+    obj("Scales", verts, faces, m, ch)
+for i in range(4):
+    h = 1.408 + i * 0.016
+    rings(
+        "Gorget",
+        [
+            lambda a, v=v, off=off: chest_point(a, h + v - 0.029 * sin(a) ** 4, off)
+            for v, off in [(0, 0.001), (0.002, 0.013), (0.009, 0.013), (0.013, 0.001)]
+        ],
+        bronze if i % 2 else gold,
+        ch,
+        96,
+    )
+sun("Royal insignia", 0, 1.354, 0.203, 0.043, ch)
+# Shoulder cloth in one continuous folded panel across the chest and back.
+path = [
+    (-0.113, 1.018, 0.065),
+    (-0.112, 1.121, 0.158),
+    (-0.038, 1.232, 0.2),
+    (0.086, 1.341, 0.203),
+    (0.15, 1.409, 0.163),
+    (0.176, 1.485, 0.101),
+    (0.177, 1.509, 0.064),
+    (0.177, 1.516, 0.022),
+    (0.177, 1.507, -0.022),
+    (0.175, 1.479, -0.066),
+    (0.136, 1.405, -0.128),
+    (0.044, 1.284, -0.153),
+    (-0.09, 1.139, -0.134),
+    (-0.144, 1.006, -0.084),
+]
+for i in range(-6, 7):
+
+    def edge_row(x, h, d):
+        return lambda a: (
+            x + i * 0.009 + 0.007 * cos(a),
+            h + 0.006 * sin(a),
+            d + 0.009 * sin(a) + 0.004 * cos(i * 2),
+        )
+
+    rings(
+        "Uttariya",
+        [edge_row(*pt) for pt in path],
+        gold if abs(i) in (5, 6) else silk if i % 3 else orange,
+        ch,
+        14,
+    )
+
+
+# A shared folded waist and central fan overlap the moving leg panels.
+def drape_row(t, offset=0):
+    def row(a):
+        fold = 1 + 0.036 * cos(18 * a + 3 * t)
+        return (
+            (0.188 + 0.075 * t + offset) * fold * cos(a),
+            0.973 - t * (0.242 + 0.203 * abs(sin(a)) ** 3),
+            0.018 + (0.146 + 0.03 * t + offset) * fold * sin(a),
+        )
+
+    return row
+
+
+rings(
+    "Dhoti hip wrap",
+    [drape_row(t) for t in [1, 0.85, 0.66, 0.5, 0.33, 0]],
+    ivory,
+    "hips",
+    108,
 )
+for t in [0.89, 0.97]:
+    rings(
+        "Woven hem",
+        [drape_row(t, 0.003), drape_row(t - 0.023, 0.003)],
+        gold,
+        "hips",
+        108,
+    )
+for i in range(-7, 8):
+
+    def pleat_row(t):
+        return lambda a: (
+            (0.0038 + 0.007 * t) * (i + cos(a)),
+            0.976 - 0.518 * t + 0.018 * cos(i * 0.48) * t,
+            0.182 + 0.019 * sin(t * pi) + 0.012 * sin(a) + 0.007 * cos(i * 1.8),
+        )
+
+    rings(
+        "Fan pleat",
+        [pleat_row(t) for t in [1, 0.92, 0.67, 0.33, 0]],
+        gold if abs(i) == 7 else ivory,
+        "hips",
+        12,
+    )
 band(
-    "Angarkha",
+    "Waist sash",
     [
-        (0.81, 0.239, 0.172),
-        (0.83, 0.237, 0.17),
-        (0.98, 0.183, 0.148),
-        (1.09, 0.158, 0.133),
-        (1.26, 0.19, 0.145),
-        (1.364, 0.217, 0.129),
-        (1.428, 0.231, 0.093),
-        (1.46, 0.19, 0.079),
-        (1.496, 0.071, 0.068),
-    ],
-    teal,
-    ch,
-    0.018,
-    z=0.024,
-)
-band(
-    "Collar",
-    [
-        (1.462, 0.122, 0.095),
-        (1.49, 0.088, 0.082),
-        (1.517, 0.072, 0.071),
-        (1.518, 0.049, 0.042),
-    ],
-    edge,
-    ch,
-    z=0.035,
-)
-band("Collar trim", [(1.509, 0.078, 0.077), (1.514, 0.076, 0.075)], gold, ch, z=0.035)
-for h, w, d in [
-    (0.831, 0.241, 0.177),
-    (0.849, 0.238, 0.175),
-    (1.02, 0.175, 0.155),
-    (1.073, 0.173, 0.154),
-]:
-    band("Border", [(h, w, d), (h + 0.005, w, d)], gold, ch, z=0.024)
-band(
-    "Belt",
-    [
-        (0.987, 0.185, 0.16),
-        (1.04, 0.177, 0.155),
-        (1.087, 0.167, 0.149),
-        (1.089, 0.147, 0.128),
+        (0.932, 0.209, 0.2),
+        (0.97, 0.205, 0.207),
+        (1.01, 0.187, 0.189),
+        (1.057, 0.183, 0.175),
+        (1.061, 0.15, 0.12),
     ],
     red,
-    ch,
-    0.008,
-    z=0.024,
+    "hips",
+    0.017,
 )
-
-
-# A curved stole follows chest depth down to the belt.
-def sash(offset, width, depth, m):
-    path = [
-        (-0.108, 1.041, 0.11),
-        (-0.078, 1.121, 0.163),
-        (0.04, 1.272, 0.178),
-        (0.122, 1.376, 0.146),
-        (0.161, 1.437, 0.112),
-        (0.158, 1.472, 0.058),
-        (0.155, 1.474, 0.012),
-        (0.141, 1.448, -0.04),
-    ]
-
-    def row(x, h, d):
-        return lambda a: (x + offset + width * cos(a), h, d + depth + 0.009 * sin(a))
-
-    rings("Stole", [row(*pt) for pt in path], m, ch, 16)
-
-
-for i in range(-5, 6):
-    sash(
-        i * 0.009,
-        0.007,
-        0.003 * cos(i),
-        gold if abs(i) == 4 else red if i % 2 else orange,
-    )
-# Raised gold leaf embroidery anchored to the front of the tunic.
-vine = material("Thread", (0.68, 0.34, 0.066), metal=0.26)
-verts = []
-faces = []
-for j in range(8):
-    y = 1.108 + j * 0.044
-    w = np.interp(y, [1.09, 1.26, 1.364, 1.428], [0.158, 0.19, 0.217, 0.231])
-    d = np.interp(y, [1.09, 1.26, 1.364, 1.428], [0.133, 0.145, 0.129, 0.093])
-    for i in range(-4, 5):
-        x = i * 0.041 + 0.018 * (j % 2)
-        if (
-            abs(x) > w * 0.88
-            or abs(x + 0.013) < 0.013
-            or abs(x - (y - 1.22) * 0.8) < 0.045
-        ):
-            continue
-        for tilt in [-0.8, 0, 0.8]:
-            start = len(verts)
-            for k in range(10):
-                a = k * pi / 5
-                h = 0.007 * (1 + sin(a))
-                u = x + sin(tilt) * h + 0.002 * cos(a)
-                v = y + cos(tilt) * h
-                angle = np.arccos(u / w)
-                r = 1 + 0.018 * cos(angle * 14)
-                verts.append((u, v, 0.027 + d * np.sqrt(max(0, r * r - (u / w) ** 2))))
-            faces.append(tuple(range(start, start + 10)))
-obj("Embroidery", verts, faces, vine, ch)
-for i in range(7):
-    ell(
-        "Button",
-        -0.013,
-        1.145 + i * 0.048,
-        0.174 - 0.004 * abs(i - 3),
-        0.006,
-        0.006,
-        0.004,
-        gold,
-        ch,
-        N=12,
-    )
+for h, w, d in [(0.944, 0.213, 0.206), (1.04, 0.19, 0.184)]:
+    band("Girdle edge", [(h, w, d), (h + 0.012, w, d)], gold, "hips")
+sun("Girdle clasp", 0, 0.994, 0.205, 0.042, "hips")
 for s, side in [(1, "l"), (-1, "r")]:
     sh = joint(side + "-shoulder")
     el = joint(side + "-elbow")
@@ -437,42 +512,84 @@ for s, side in [(1, "l"), (-1, "r")]:
             return lambda a: (
                 start
                 + t * axis
-                + r * (u * cos(a) + v * sin(a)) * (1 + 0.02 * cos(a * 10))
+                + r
+                * (u * cos(a) + v * sin(a))
+                * (
+                    1
+                    + (0.072 if m == ivory else 0) * cos(a * 10 + t * 2)
+                    + (
+                        0.17 * exp(-(((t - 0.55) / 0.19) ** 2)) * sin(a) ** 4
+                        if name == "Upper arm"
+                        else 0
+                    )
+                )
             )
 
         rings(name, [row(*r) for r in levels], m, b, 40)
 
     arm = "arm" + side
+    # Shoulder cap, biceps and triceps follow the upper arm through the wave.
+    ell("Deltoid", *sh, 0.095, 0.091, 0.102, skin, arm, N=36)
     tube(
-        "Sleeve",
+        "Upper arm",
         sh,
         el,
         [
-            (-0.22, 0.006),
-            (-0.15, 0.06),
-            (0, 0.087),
-            (0.28, 0.078),
-            (0.6, 0.069),
-            (0.9, 0.061),
-            (1.06, 0.059),
-            (1.07, 0.001),
+            (-0.08, 0.068),
+            (0.12, 0.09),
+            (0.26, 0.086),
+            (0.34, 0.077),
+            (0.49, 0.081),
+            (0.62, 0.077),
+            (0.78, 0.065),
+            (0.95, 0.052),
+            (1.08, 0.046),
         ],
-        teal,
+        skin,
         arm,
     )
-    for h in [0.81, 0.91, 0.986]:
-        tube("Sleeve braid", sh, el, [(h, 0.067), (h + 0.026, 0.066)], gold, arm)
     tube(
-        "Cuff",
+        "Keyura",
+        sh,
+        el,
+        [(0.23, 0.08), (0.24, 0.094), (0.4, 0.091), (0.404, 0.077)],
+        bronze,
+        arm,
+    )
+    for t, r in [(0.24, 0.097), (0.31, 0.096), (0.39, 0.094)]:
+        tube("Armlet rim", sh, el, [(t, r), (t + 0.018, r)], gold, arm)
+    fore = "fore" + side
+    ell("Elbow", *el, 0.055, 0.057, 0.055, skin, fore)
+    tube(
+        "Forearm",
         el,
         wr,
-        [(-0.08, 0.045), (0.04, 0.062), (0.23, 0.055), (0.28, 0.05), (0.29, 0.01)],
-        edge,
-        "fore" + side,
+        [(0, 0.053), (0.19, 0.064), (0.3, 0.06), (0.55, 0.047), (0.75, 0.036)],
+        skin,
+        fore,
     )
-    for t, r in [(0.16, 0.06), (0.23, 0.056), (0.79, 0.037), (0.84, 0.035)]:
-        tube("Bangle", el, wr, [(t, r), (t + 0.033, r)], gold, "fore" + side)
-    # Billowing trousers with overlapping knee folds.
+    tube(
+        "Vambrace",
+        el,
+        wr,
+        [(0.37, 0.05), (0.38, 0.061), (0.5, 0.056), (0.83, 0.037), (0.843, 0.026)],
+        edge,
+        fore,
+    )
+    for t, r in [(0.38, 0.065), (0.43, 0.063), (0.74, 0.046), (0.82, 0.042)]:
+        tube(
+            "Bracer rim",
+            el,
+            wr,
+            [
+                (t - 0.001, r - 0.008),
+                (t, r),
+                (t + 0.032, r - 0.001),
+                (t + 0.033, r - 0.011),
+            ],
+            gold,
+            fore,
+        )
     leg = "thigh" + side
     tube(
         "Pleats",
@@ -558,7 +675,7 @@ for clip in ["idle", "greet", "offer", "walk", "talk"]:
                 "shoulder",
                 "elbow",
                 (
-                    s * (0.21 + 0.55 * raised),
+                    s * (0.29 + 0.47 * raised),
                     -0.97 + 0.76 * raised,
                     0.04 + 0.54 * reach + 0.17 * stride * s,
                 ),
@@ -603,7 +720,7 @@ for tr in rig.animation_data.nla_tracks:
     tr.mute = tr.name != "idle"
 scene.frame_set(1)
 scene.render.engine = "CYCLES"
-scene.cycles.samples = 48
+scene.cycles.samples = 36
 scene.cycles.use_denoising = False
 scene.render.resolution_percentage = 100
 scene.render.resolution_x = 620
@@ -640,7 +757,7 @@ render("guard")
 cam.location = (1.8, -4, 1.6)
 look(cam, (0, 0, 0.93))
 cam.data.lens = 72
-scene.cycles.samples = 24
+scene.cycles.samples = 32
 render("guard-full")
 
 for tr in rig.animation_data.nla_tracks:
@@ -649,3 +766,8 @@ scene.frame_set(37)
 cam.location = (0.15, -2.4, 1.5)
 look(cam, (0, 0, 1.32))
 render("guard-greet")
+
+scene.frame_set(1)
+cam.location = (1.12, -0.32, 1.65)
+look(cam, (0, 0, 1.585))
+render("guard-profile")

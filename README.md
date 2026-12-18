@@ -76,7 +76,7 @@ The [art register](art/licenses/avenue-original.md) lists original geometry and 
 
 ### Rebuilding artwork and dialogue
 
-The release contains four GLBs, four CC0 surface textures, seven [original images and material maps](art/licenses/arrival.md) and 32 synthetic clips under backend/static. The prebuild check rejects missing or changed registered files and incomplete character rigs. No Blender, voice keys or synthesis software are needed to launch the game.
+The release contains four GLBs, four CC0 surface textures, eight [original images and material maps](art/licenses/arrival.md) and 32 synthetic clips under backend/static. The prebuild check rejects missing or changed registered files and incomplete character rigs. No Blender, voice keys or synthesis software are needed to launch the game.
 
 - Use `npm run art` to regenerate the Lotus guard and both gardener rigs. The GLB nodes use metres. Moving parts rotate around rigid joints. Greet, offer and idle animate both shoulders and elbows. The runtime drives head, eyes, brows, mouth and lower lip. It applies separate skin and brocade textures to the exported UV coordinates.
 - To regenerate the dialogue on Linux, install FFmpeg and `espeakng-loader==0.2.4` in a development environment and run `python art/tools/speech.py` with that environment active.
@@ -84,4 +84,4 @@ The release contains four GLBs, four CC0 surface textures, seven [original image
 
 ### Dawn Jayanta
 
-The [Blender guard](art/licenses/jayanta.md) ships in the default pack. To rebuild it from the repository root, run `blender -b -t 2 --python-exit-code 1 -P art/jayanta/build.py` with Blender 4.3.2. This writes the GLB under backend/static/avenue and an editable scene and three Cycles previews under /tmp. The reviewed [packed scene](art/jayanta/jayanta.blend) includes the face texture. Review the previews before updating the register with `python art/tools/register.py`. Run `npm run build` and `npm run e2e -- --grep "conversation and stall"` to inspect gameplay.
+The [Blender guard](art/licenses/jayanta.md) ships in the default pack. To rebuild it from the repository root, run `blender -b -t 2 --python-exit-code 1 -P art/jayanta/build.py` with Blender 4.3.2. This writes the GLB under backend/static/avenue and an editable scene and four Cycles previews under /tmp. The reviewed [packed scene](art/jayanta/jayanta.blend) includes the face texture. Review the previews before updating the register with `python art/tools/register.py`. Run `npm run build` and `npm run e2e -- --grep "conversation and stall"` to inspect gameplay.

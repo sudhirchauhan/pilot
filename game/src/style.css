@@ -371,3 +371,7 @@ main small {
 #speaker[data-portrait="malati"]::before {
   background-position: right center;
 }
+#speaker[data-portrait="jayanta"][data-pack="dawn"]::before {
+  background-image: var(--guard);
+  background-size: cover;
+}

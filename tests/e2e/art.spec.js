@@ -46,6 +46,13 @@ test("switch appearance without resetting the visit", async ({
   await page.keyboard.up("ArrowLeft");
   await page.screenshot({ path: info.outputPath("greeting.png") });
   await page.locator("#talk").click();
+  await expect
+    .poll(() =>
+      page
+        .locator("#speaker")
+        .evaluate((el) => getComputedStyle(el, "::before").backgroundImage),
+    )
+    .toContain("guard-portrait.png");
   await page.screenshot({ path: info.outputPath("dialogue.png") });
   await page.keyboard.press("Escape");
   await page.keyboard.press("c");
