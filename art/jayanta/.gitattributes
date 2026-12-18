@@ -1,0 +1,3 @@
+# Keep the exact upstream bytes and license headers for the hash-verified inputs.
+*.target binary
+*.obj binary

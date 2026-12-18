@@ -15,6 +15,7 @@ import { resident } from "../../game/src/resident";
 import { palette } from "../../game/src/sculpt";
 for (const pack of ["dawn", "lotus"])
   for (const i of [0, 1]) {
+    if (pack === "dawn" && i === 0) continue; // Built by art/jayanta/build.py
     const scene = new Scene(new NullEngine());
     const material = new StandardMaterial("cloth", scene);
     material.specularColor = Color3.Black();

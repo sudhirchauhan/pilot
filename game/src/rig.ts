@@ -1,3 +1,4 @@
+import { guard } from "./guard";
 import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
@@ -21,6 +22,7 @@ export async function rig(
     root.getScene(),
   );
   try {
+    if (file === "dawn-jayanta.glb") return guard(root, assets);
     const node = (name: string) => {
       const n = assets.meshes.find((m) => m.name === name);
       if (!n) throw Error("Missing joint " + name);

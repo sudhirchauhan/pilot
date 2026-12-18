@@ -73,7 +73,7 @@ test("conversation and stall views from saved visits", async ({
   await page.goto("/");
   await expect(page.locator("#start")).toBeEnabled();
   for (const [name, x, z, yaw, pitch] of [
-    ["jayanta", -1.8, -0.98, 0, 0.14],
+    ["jayanta", -1.8, -0.98, 0, 0.065],
     ["malati", -0.72, 7, -Math.PI / 2, 0.13],
     ["market", 0, 14.15, -0.97, 0.26],
   ]) {
@@ -98,6 +98,12 @@ test("conversation and stall views from saved visits", async ({
       { timeout: 15000 },
     );
     await expect(page.locator("#guide")).toBeVisible();
+    if (name === "jayanta")
+      await expect(page.locator("#world")).toHaveAttribute(
+        "data-rig0",
+        "dawn-jayanta.glb",
+        { timeout: 15000 },
+      );
     await page.waitForTimeout(2500);
     await page.screenshot({ path: info.outputPath(name + ".png") });
     if (name === "malati") {

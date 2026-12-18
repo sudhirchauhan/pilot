@@ -63,3 +63,9 @@ Jayanta and Malati now use continuous face meshes sculpted around the nose, chee
 Speech motion follows playback state with a timed rhythm. The next animation task is to time mouth shapes to individual sounds in English and Hindi. The models remain stylized. The two additional textures total about 6.4 MB and each exported model is roughly 2 MB. Device performance and cultural review are pending.
 
 Chromium captures at 900 × 600 show [Jayanta at the gate](art/review/jayanta.png) and [Malati in the garden](art/review/malati.png). These are in-game screenshots from the Dawn test visit.
+
+### M0 Jayanta benchmark
+
+Dawn now uses an [editable Blender scene](art/jayanta/jayanta.blend) and an exported [skinned GLB](backend/static/avenue/dawn-jayanta.glb). The body uses CC0 MakeHuman anatomy with a custom costume, turban, skeleton and portrait-derived face texture. See the [source record](art/licenses/jayanta.md). The [greeting render](art/review/jayanta-greet.png) and [full-body render](art/review/jayanta-full.png) use Blender lighting. The [game capture](art/review/jayanta.png) shows the Babylon.js view.
+
+The 15-bone guard has idle, greeting, offer, walk and talk clips. He stays at the gate, so walk is available in the file only. Blink, smile and speech use facial shape keys. Speech timing follows a rhythm during playback and still needs sound-specific lip sync. The previous rigid model remains in Lotus. Review the likeness, clothing, animation and device rendering before replacing Malati.
