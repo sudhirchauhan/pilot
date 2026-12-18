@@ -61,3 +61,7 @@ With explicit consent, Record sends up to eight seconds of WebM audio to OpenAI 
 Each visit has a separate local checkpoint. Visit 1 needs four flowers, one rice delivery and three trees. Visit 2 needs three flowers, rice and mango deliveries and four trees. Visit 3 needs six flowers, two rice deliveries and a mango delivery and six trees. Completing any two activities with meaningful code in one unlocks the invitation. If you completed everything by hand, program a new flower design to qualify.
 
 U0 keeps the plan stable. U1 asks before a change. U2 introduces a change on arrival without prior notice. Select Restore to undo the change or Adapt to keep it. The journal lists places visited and offers three character orientation settings.
+
+## Render playtest
+
+Use a Python web service tracking master with Node 24. Build with `bash build.sh` and start with `gunicorn backend.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4`. Keep LOCAL_DEV and YATRA_VOICE unset. WhiteNoise serves collected game assets. The browser requires HTTPS and a live connection.
